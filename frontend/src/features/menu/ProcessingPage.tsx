@@ -14,7 +14,12 @@ export function ProcessingPage({ settings, onBack }: { settings: Settings; onBac
   });
 
   return (
-    <SettingsPage title="Verarbeitung" onBack={onBack} status={saver.status} error={saver.error}>
+    <SettingsPage
+      title="Verarbeitungsgrad von Lebensmitteln (NOVA)"
+      onBack={onBack}
+      status={saver.status}
+      error={saver.error}
+    >
       <p className={styles['hint']}>
         Der Verlauf zeigt, wie viel deiner Kalorien aus unverarbeiteten, verarbeiteten und hochverarbeiteten
         Lebensmitteln kam, mit kurzen Tipps. Die Einordnung (NOVA) stammt von Open Food Facts und gilt für

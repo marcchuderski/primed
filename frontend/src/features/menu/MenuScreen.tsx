@@ -155,7 +155,7 @@ export function MenuScreen({ user, onClose }: { user: User; onClose: () => void 
     },
     {
       id: 'processing',
-      name: 'Verarbeitung',
+      name: 'Verarbeitungsgrad von Lebensmitteln (NOVA)',
       meta: data === null ? null : data.settings.processingEnabled ? 'Analyse im Verlauf an' : 'Aus',
     },
   ];
