@@ -23,6 +23,7 @@ const day = (date: string, kcal: number, protein: number, over: Partial<HistoryD
   eaten: { kcal, protein, carbs: 0, fat: 0, sugar: 0 },
   entryCount: kcal > 0 ? 3 : 0,
   statsExcluded: false,
+  processing: { min: 0, proc: 0, upf: 0, sport: 0 },
   ...over,
 });
 

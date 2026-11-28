@@ -10,6 +10,7 @@ const banana: OffProduct = {
   nutrients: { kcal: 95, protein: 1, carbs: 21, sugar: 17, fat: 0.2 },
   packageAmount: null,
   servingAmount: null,
+  novaGroup: 1,
 };
 
 describe('draftFromOff', () => {
@@ -22,6 +23,7 @@ describe('draftFromOff', () => {
     expect(draft.barcode).toBeNull();
     expect(draft.name).toBe('Banane');
     expect(draft.source).toBe('off');
+    expect(draft.novaGroup).toBe(1);
   });
 });
 
@@ -32,5 +34,16 @@ describe('parseOffProduct', () => {
     const withoutServing: Record<string, unknown> = { ...raw };
     delete withoutServing['servingAmount'];
     expect(parseOffProduct(withoutServing).servingAmount).toBeNull();
+  });
+});
+
+describe('parseOffProduct novaGroup (D-190)', () => {
+  it('accepts only NOVA groups 1–4', () => {
+    expect(parseOffProduct({ ...banana, novaGroup: 4 }).novaGroup).toBe(4);
+    expect(parseOffProduct({ ...banana, novaGroup: 5 }).novaGroup).toBeNull();
+    expect(parseOffProduct({ ...banana, novaGroup: '4' }).novaGroup).toBeNull();
+    const without: Record<string, unknown> = { ...banana };
+    delete without['novaGroup'];
+    expect(parseOffProduct(without).novaGroup).toBeNull();
   });
 });

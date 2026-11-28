@@ -1,5 +1,6 @@
 import { formatInt } from './format.ts';
 import { rateKcal, type KcalRating } from './rating.ts';
+import type { Processing } from './processing.ts';
 import type { Macros, Targets } from './types.ts';
 
 /** One day of the history as delivered by GET /history. */
@@ -13,6 +14,8 @@ export interface HistoryDay {
   entryCount: number;
   /** Left out of ratings, sums and averages (D-180). */
   statsExcluded: boolean;
+  /** kcal by degree of processing (D-190). */
+  processing: Processing;
 }
 
 /** "/" for days without entries, "läuft" for today (BRIEFING §11), ⊘ for days left out (D-180). */

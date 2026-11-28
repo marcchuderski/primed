@@ -44,6 +44,8 @@ export interface OffProduct {
   packageAmount: number | null;
   /** One serving in g or ml (the basis unit), if Open Food Facts knows it. */
   servingAmount: number | null;
+  /** NOVA group 1–4 from Open Food Facts, null if unknown (D-190). */
+  novaGroup: number | null;
 }
 
 export interface FoodDraft {
@@ -60,6 +62,8 @@ export interface FoodDraft {
   fat: number;
   packageAmount: number | null;
   source?: 'manual' | 'off';
+  /** Only sent for Open Food Facts products; editing without it keeps the stored value (D-190). */
+  novaGroup?: number | null;
 }
 
 const CATEGORIES = [
@@ -147,6 +151,10 @@ export function parseFood(v: unknown): Food {
   };
 }
 
+function novaGroup(v: unknown): number | null {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 4 ? v : null;
+}
+
 export function parseOffProduct(v: unknown): OffProduct {
   const p = rec(v);
   return {
@@ -158,6 +166,7 @@ export function parseOffProduct(v: unknown): OffProduct {
     nutrients: nutrients(p['nutrients']),
     packageAmount: optNum(p['packageAmount']),
     servingAmount: p['servingAmount'] === undefined ? null : optNum(p['servingAmount']),
+    novaGroup: novaGroup(p['novaGroup']),
   };
 }
 
@@ -276,5 +285,6 @@ export function draftFromOff(product: OffProduct, category: Category = product.c
     ...product.nutrients,
     packageAmount: product.packageAmount,
     source: 'off',
+    novaGroup: product.novaGroup,
   };
 }

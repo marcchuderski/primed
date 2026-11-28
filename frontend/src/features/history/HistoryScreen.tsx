@@ -20,6 +20,8 @@ import {
 } from '../../domain/history.ts';
 import { berlinLogicalDate } from '../../domain/time.ts';
 import { BalanceCard } from './BalanceCard.tsx';
+import { ProcessingCard } from './ProcessingCard.tsx';
+import { summarizeProcessing } from '../../domain/processing.ts';
 import { MonthView } from './MonthView.tsx';
 import { WeekView } from './WeekView.tsx';
 import { MonthList, YearBars } from './YearView.tsx';
@@ -113,6 +115,7 @@ export function HistoryScreen({
   const tolerance = settings?.tolerancePct ?? 5;
   const days = useMemo(() => new Map((history?.days ?? []).map((d) => [d.date, d])), [history]);
   const summary = useMemo(() => summarize(history?.days ?? [], tolerance), [history, tolerance]);
+  const processing = useMemo(() => summarizeProcessing(history?.days ?? []), [history]);
 
   const segment = (
     <div className={styles['segment']} role="group" aria-label="Zeitraum">
@@ -240,6 +243,7 @@ export function HistoryScreen({
             />
           )}
           {view === 'year' && <MonthList months={months} />}
+          <ProcessingCard summary={processing} periodKey={key} />
         </>
       )}
       <Footer />

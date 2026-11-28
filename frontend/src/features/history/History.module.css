@@ -528,3 +528,87 @@
 .cellButton:focus-visible {
   outline: 3px solid var(--accent);
 }
+
+/* Degree of processing (D-190) */
+.processingHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.processingBar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--bar-track);
+}
+
+/* Neutral shades only: colour is reserved for protein and the status pill (DESIGN.md §3). */
+.segMin {
+  background: var(--bar-fill);
+}
+
+.segProc {
+  background: var(--bar-fill);
+  opacity: 0.5;
+}
+
+.segUpf {
+  background: var(--bar-fill);
+  opacity: 0.22;
+}
+
+.processingLegend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.processingLegend dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.processingLegend dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.processingHint {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.processingNote {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}

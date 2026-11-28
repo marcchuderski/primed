@@ -1,4 +1,5 @@
 import type { HistoryDay } from '../domain/history.ts';
+import { ZERO_PROCESSING, type Processing } from '../domain/processing.ts';
 import { ApiError, apiRequest, isRecord } from './client.ts';
 
 const invalid = () => new ApiError(200, 'invalid_response', 'Unerwartete Antwort vom Server.');
@@ -44,7 +45,17 @@ function parseDay(v: unknown): HistoryDay {
     },
     entryCount: num(d['entryCount']),
     statsExcluded: d['statsExcluded'] === true,
+    processing: parseProcessing(d['processing']),
   };
+}
+
+/** Older servers send no processing; then every bucket is 0 (no rating shown). */
+function parseProcessing(v: unknown): Processing {
+  if (v === undefined) {
+    return { ...ZERO_PROCESSING };
+  }
+  const p = rec(v);
+  return { min: num(p['min']), proc: num(p['proc']), upf: num(p['upf']), sport: num(p['sport']) };
 }
 
 export interface History {

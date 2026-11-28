@@ -128,6 +128,7 @@ export function ProductSheet({
         fat,
         packageAmount: packageAmount === null || packageAmount === 0 ? null : packageAmount,
         ...(initial?.source === undefined ? {} : { source: initial.source }),
+        ...(initial?.novaGroup === undefined ? {} : { novaGroup: initial.novaGroup }),
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');

@@ -20,7 +20,7 @@ const october = [
   day('2026-10-16', 2000, 160), // ok
   day('2026-10-17', 0, 0), // empty
   day('2026-10-18', 2300, 120, { dayTypeName: 'Normal · Basketball', isTraining: true }), // high
-  day('2026-10-19', 1950, 150), // ok
+  day('2026-10-19', 1950, 150, { processing: { min: 1000, proc: 300, upf: 450, sport: 200 } }), // ok
   day('2026-10-20', 900, 60, { isToday: true }), // running
 ];
 
@@ -88,6 +88,20 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(fatRow).toHaveTextContent('60/ ~67');
     const sugarRow = within(table).getByRole('row', { name: /^Zucker/ });
     expect(sugarRow).toHaveTextContent('40/ ~50');
+
+    // Degree of processing (D-190): 450 of 1750 rated kcal ultra-processed = 26 %, supplements apart.
+    const processing = screen.getByRole('region', { name: 'Verarbeitung' });
+    expect(processing).toHaveTextContent('mittel');
+    expect(processing).toHaveTextContent('hochverarbeitet26 %');
+    expect(processing).toHaveTextContent('Proteinpulver und Supplements (200 kcal) zählen nicht mit.');
+  });
+
+  it('shows a note instead of shares when no NOVA data exists (D-190)', async () => {
+    render(<HistoryScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Vorherige Woche' }));
+    expect(await screen.findByRole('region', { name: 'Verarbeitung' })).toHaveTextContent(
+      'Noch keine Angaben.',
+    );
   });
 
   it('opens a day from the week table; days older than the edit window are only viewed (D-178)', async () => {
