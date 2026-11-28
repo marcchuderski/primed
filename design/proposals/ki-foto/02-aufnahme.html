@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Foto · 02 Aufnahme</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>02 · Foto aufnehmen</h1>
+  <span class="badge ok">Ablauf nach deinen Vorgaben</span>
+  <p class="lead">Ein Sheet für beide Fälle: Essen fotografieren oder die Nährwerttabelle abfotografieren. Erst Foto, dann optional Hinweis und Gewicht, dann „Auswerten“.</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<template id="food">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="scrim"></div>
+  <div class="sheet full">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <div><h2 class="sheetTitle">Mit Foto erfassen</h2><div class="sheetSub">KI schätzt, du bestätigst</div></div>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="seg2" style="position:relative"><span class="on"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#camera"/></svg>Essen</span><span><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#table"/></svg>Nährwerttabelle</span><span class="n" style="right:-8px;top:-10px">1</span></div>
+    <div class="photo">
+      <svg class="i" width="30" height="30" stroke-width="1.8"><use href="#camera"/></svg>
+      Teller, Snack oder Gebäck fotografieren
+      <div class="photoBtns" style="margin-top:6px"><span class="btn primary" style="min-height:46px">Kamera</span><span class="btn tonal" style="min-height:46px">Aus Fotos</span></div>
+      <span class="n" style="right:12px;top:12px">2</span>
+    </div>
+    <div class="field">
+      <span class="label">Hinweis (optional)</span>
+      <div class="input ph">z. B. Zupfkuchen von Bäckerei Schwerdtner</div>
+    </div>
+    <div class="field" style="position:relative">
+      <span class="label">Gewicht</span>
+      <div class="seg2"><span class="on">KI schätzt</span><span>Ich gebe an</span></div>
+      <span class="n" style="right:-8px;top:18px">3</span>
+    </div>
+    <div class="fine"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#info"/></svg><span>Schätzung, kann deutlich danebenliegen. Keine Personen fotografieren. Das Foto geht nur zur Auswertung an Google Gemini und wird nicht gespeichert.</span></div>
+    <span class="btn primary" style="opacity:.45">Auswerten</span>
+    <div class="counter">Heute noch 18 von 20 Fotos</div>
+  </div>
+</template>
+
+<template id="weight">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="scrim"></div>
+  <div class="sheet full">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <div><h2 class="sheetTitle">Mit Foto erfassen</h2><div class="sheetSub">KI schätzt, du bestätigst</div></div>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="seg2"><span class="on"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#camera"/></svg>Essen</span><span><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#table"/></svg>Nährwerttabelle</span></div>
+    <div class="photo taken" style="height:170px">
+      <span class="tag">Foto · Kuchenstück auf Teller</span>
+      <span class="retake"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#retake"/></svg>Neu</span>
+    </div>
+    <div class="field">
+      <span class="label">Hinweis (optional)</span>
+      <div class="input">Zupfkuchen von Bäckerei Schwerdtner</div>
+    </div>
+    <div class="field">
+      <span class="label">Gewicht</span>
+      <div class="seg2"><span>KI schätzt</span><span class="on">Ich gebe an</span></div>
+      <div class="stepRow" style="position:relative"><span class="round">−</span><span class="v num">140<small>g</small></span><span class="round">+</span><span class="n" style="right:-8px;top:-10px">4</span></div>
+    </div>
+    <span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#sparkles"/></svg>Auswerten</span>
+    <div class="counter">Heute noch 18 von 20 Fotos</div>
+  </div>
+</template>
+
+<template id="label">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="scrim"></div>
+  <div class="sheet full">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <div><h2 class="sheetTitle">Mit Foto erfassen</h2><div class="sheetSub">KI liest die Tabelle ab</div></div>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="seg2"><span><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#camera"/></svg>Essen</span><span class="on"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#table"/></svg>Nährwerttabelle</span></div>
+    <div class="photo taken" style="height:190px">
+      <span class="tag">Foto · Nährwerttabelle</span>
+      <span class="retake"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#retake"/></svg>Neu</span>
+      <span class="n" style="right:12px;top:12px">5</span>
+    </div>
+    <div class="field">
+      <span class="label">Produktname (optional)</span>
+      <div class="input">Proteinriegel Cookie Dough</div>
+    </div>
+    <div class="fine"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#info"/></svg><span>Tabelle gerade und vollständig aufnehmen. Hat die Packung einen Barcode, ist Scannen meist genauer.</span></div>
+    <span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#sparkles"/></svg>Auswerten</span>
+    <div class="counter">Heute noch 18 von 20 Fotos</div>
+  </div>
+</template>
+
+<h2 style="text-align:center;margin-top:28px">Essen · noch kein Foto, KI schätzt das Gewicht</h2>
+<div class="frames" data-screen="food"></div>
+<h2 style="text-align:center;margin-top:28px">Essen · Foto da, eigenes Gewicht, Hinweis</h2>
+<div class="frames" data-screen="weight"></div>
+<h2 style="text-align:center;margin-top:28px">Nährwerttabelle</h2>
+<div class="frames" data-screen="label"></div>
+
+<section class="notes">
+  <h2>Erklärung</h2>
+  <ol>
+    <li><strong>Zwei Modi:</strong> „Essen“ (KI erkennt, was es ist, und schätzt Nährwerte) und „Nährwerttabelle“ (KI liest die Werte ab). Ausgewählt wird oben, Standard ist „Essen“.</li>
+    <li><strong>Foto:</strong> Kamera oder aus der Fotomediathek. Primed verkleinert das Bild vor dem Senden auf höchstens 1024 px (schneller, günstiger, weniger Daten). Danach steht das Foto als Vorschau da, „Neu“ nimmt es erneut auf.</li>
+    <li><strong>Gewicht:</strong> „KI schätzt“ → die KI schätzt die Portion und ihr Gewicht. „Ich gebe an“ → die KI liefert Werte pro 100 g, Primed rechnet mit deinem Gewicht (genauer, wenn du wiegst).</li>
+    <li><strong>Eigenes Gewicht</strong> mit −/+ wie im Mengen-Sheet, Zahl antippen öffnet die Tastatur.</li>
+    <li><strong>Nährwerttabelle:</strong> optional mit Produktname; Gewicht wird hier nicht abgefragt, das kommt danach im normalen Mengen-Sheet.</li>
+  </ol>
+  <p>Hinweis und Zähler: „Heute noch 18 von 20 Fotos“ zeigt das Tageslimit (Kosten- und Missbrauchsschutz). Der Hinweis zum Datenschutz steht immer sichtbar über dem Button, die ausführliche Einwilligung kommt beim ersten Benutzen (Screen 05).</p>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>

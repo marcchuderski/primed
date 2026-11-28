@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Foto · 03 Ergebnis Essen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>03 · Ergebnis beim Essen</h1>
+  <span class="badge trade">Entscheidung: wohin speichern</span>
+  <p class="lead">„Sieht nach … aus“ mit den Makros, wie sicher die KI ist, und drei Wege: eintragen, vorher bearbeiten, neu aufnehmen.</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<template id="loading">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="scrim"></div>
+  <div class="sheet full">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <div><h2 class="sheetTitle">Mit Foto erfassen</h2><div class="sheetSub">Zupfkuchen von Bäckerei Schwerdtner</div></div>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="photo taken" style="height:170px"><span class="tag">Foto · Kuchenstück auf Teller</span></div>
+    <div class="loading"><span class="spinner"></span>Wird ausgewertet … meist 3–8 Sekunden</div>
+    <div class="result">
+      <div class="bone" style="width:40%"></div>
+      <div class="bone" style="width:70%;height:24px"></div>
+      <div class="macros"><div style="height:56px"></div><div></div><div></div><div></div></div>
+    </div>
+    <span class="btn tonal" style="margin-top:auto">Abbrechen</span>
+  </div>
+</template>
+
+<template id="estimated">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="scrim"></div>
+  <div class="sheet full">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <div><h2 class="sheetTitle">Sieht nach Zupfkuchen aus</h2><div class="sheetSub">KI-Schätzung · Snacks &amp; Riegel</div></div>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="result">
+      <div style="display:flex;justify-content:space-between;align-items:center;position:relative">
+        <span class="kicker">1 Stück · ca. 140 g geschätzt</span>
+        <span class="pill mid">Sicherheit mittel</span>
+        <span class="n" style="right:-8px;top:-14px">1</span>
+      </div>
+      <div class="macros" style="position:relative">
+        <div><b class="num">434</b><span>kcal</span></div>
+        <div class="p"><b class="num">10</b><span>Protein g</span></div>
+        <div><b class="num">53</b><span>KH g</span></div>
+        <div><b class="num">20</b><span>Fett g</span></div>
+        <span class="n" style="right:-8px;top:-10px">2</span>
+      </div>
+      <div class="conv num" style="text-align:left">pro 100 g: 310 kcal · 7 g P · 38 g KH (davon 22 g Zucker) · 14 g F</div>
+      <div class="why" style="position:relative">Russischer Zupfkuchen: Mürbeteig mit Kakao, Quarkfüllung. Größe geschätzt am Teller (ca. 9 × 7 cm). Typische Bäckerwerte, Hinweis berücksichtigt.<span class="n" style="right:-8px;top:-6px">3</span></div>
+    </div>
+    <div class="stack" style="margin-top:auto;position:relative">
+      <span class="btn primary">Jetzt hinzufügen · 15:30</span>
+      <div class="footRow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#pencil"/></svg>Bearbeiten</span><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#retake"/></svg>Neues Foto</span></div>
+      <span class="n" style="right:-8px;top:-10px">4</span>
+    </div>
+  </div>
+</template>
+
+<template id="own">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="scrim"></div>
+  <div class="sheet full">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <div><h2 class="sheetTitle">Sieht nach Hähnchen-Reis-Bowl aus</h2><div class="sheetSub">KI-Schätzung · Fertigessen</div></div>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="result">
+      <div style="display:flex;justify-content:space-between;align-items:center;position:relative">
+        <span class="kicker">420 g · von dir gewogen</span>
+        <span class="pill ok">Sicherheit hoch</span>
+      </div>
+      <div class="macros">
+        <div><b class="num">588</b><span>kcal</span></div>
+        <div class="p"><b class="num">46</b><span>Protein g</span></div>
+        <div><b class="num">71</b><span>KH g</span></div>
+        <div><b class="num">13</b><span>Fett g</span></div>
+      </div>
+      <div class="conv num" style="text-align:left">pro 100 g: 140 kcal · 11 g P · 17 g KH · 3 g F</div>
+      <div class="why">Erkannt: Basmatireis, gebratene Hähnchenbrust, Paprika, Brokkoli, wenig Soße. Werte pro 100 g als Mischung geschätzt, Menge von dir.</div>
+    </div>
+    <div class="result" style="gap:6px;position:relative">
+      <span class="kicker">Danach offen</span>
+      <div class="conv num" style="text-align:left;color:var(--text)">1.214 kcal · <b style="color:var(--accent-text)">58 g Protein</b> · 151 g KH</div>
+      <span class="n" style="right:-8px;top:-10px">5</span>
+    </div>
+    <div class="stack" style="margin-top:auto">
+      <span class="btn primary">Jetzt hinzufügen · 13:00</span>
+      <div class="footRow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#pencil"/></svg>Bearbeiten</span><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#retake"/></svg>Neues Foto</span></div>
+    </div>
+  </div>
+</template>
+
+<h2 style="text-align:center;margin-top:28px">Auswertung läuft</h2>
+<div class="frames" data-screen="loading"></div>
+<h2 style="text-align:center;margin-top:28px">Ergebnis · KI hat das Gewicht geschätzt</h2>
+<div class="frames" data-screen="estimated"></div>
+<h2 style="text-align:center;margin-top:28px">Ergebnis · eigenes Gewicht</h2>
+<div class="frames" data-screen="own"></div>
+
+<section class="notes">
+  <h2>Erklärung</h2>
+  <ol>
+    <li><strong>Sicherheit</strong> als Pill in den Statusfarben (DESIGN.md §3): hoch = Oliv, mittel = Ocker, niedrig = Altrosa mit Warnung (Screen 05). Die KI gibt sie mit; ist das Gewicht geschätzt, ist sie höchstens „mittel“.</li>
+    <li><strong>Makros der ganzen Portion</strong> groß, Protein in Akzentschrift wie überall; darunter die Werte pro 100 g.</li>
+    <li><strong>Begründung</strong> in einem Satz: was erkannt wurde, woher die Größe kommt. Hilft, Fehlschätzungen zu erkennen.</li>
+    <li><strong>Drei Wege:</strong> „Jetzt hinzufügen · Uhrzeit“ trägt sofort ein (Uhrzeit wie im Mengen-Sheet, an vergangenen Tagen „Für Mo, 19.10. …“). „Bearbeiten“ öffnet das Produktformular vorausgefüllt (Name, Kategorie, Werte pro 100 g), danach das Mengen-Sheet. „Neues Foto“ zurück zu Screen 02.</li>
+    <li><strong>Danach offen</strong> wie im Mengen-Sheet, an Trainingstagen mit den Strichen für das Ziel bis zum Training (D-188).</li>
+  </ol>
+  <h2>Zu entscheiden: Was passiert mit dem Ergebnis?</h2>
+  <table>
+    <tr><th>Option</th><th>Bibliothek</th><th>Vor- und Nachteile</th></tr>
+    <tr><td><strong>A (Empfehlung)</strong></td><td>wird als „Richtwert“ mit Markierung „KI-Schätzung“ gespeichert</td><td>Nächstes Mal schnell über Suche und „Häufig“, wie alles andere (BRIEFING §6). Kennzeichnung zeigt, dass die Werte geschätzt sind.</td></tr>
+    <tr><td>B</td><td>nur der Eintrag, nichts in der Bibliothek</td><td>Bibliothek bleibt sauber, aber dasselbe Stück Kuchen kostet jedes Mal ein neues Foto.</td></tr>
+    <tr><td>C</td><td>fragen: „Auch in der Bibliothek speichern?“</td><td>flexibel, aber ein zusätzlicher Tipp bei jedem Foto.</td></tr>
+  </table>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>

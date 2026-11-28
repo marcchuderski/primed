@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Foto · 04 Ergebnis Nährwerttabelle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>04 · Ergebnis bei der Nährwerttabelle</h1>
+  <span class="badge ok">Kein Trade-off</span>
+  <p class="lead">Die abgelesenen Werte stehen da wie auf der Packung. Unsichere Zahlen sind markiert. Gespeichert wird als normales Produkt, danach kommt das gewohnte Mengen-Sheet.</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<template id="label">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="scrim"></div>
+  <div class="sheet full">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <div><h2 class="sheetTitle">Proteinriegel Cookie Dough</h2><div class="sheetSub">Von der Nährwerttabelle gelesen</div></div>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="result">
+      <div style="display:flex;justify-content:space-between;align-items:center;position:relative">
+        <span class="kicker">pro 100 g · Packung 60 g</span>
+        <span class="pill ok">Gut lesbar</span>
+        <span class="n" style="right:-8px;top:-14px">1</span>
+      </div>
+      <div class="rows" style="position:relative">
+        <div><span>Kalorien</span><span>368 kcal <svg class="i ok" width="16" height="16" stroke-width="2.6"><use href="#check"/></svg></span></div>
+        <div><span>Protein</span><span style="color:var(--accent-text);font-weight:600">33 g <svg class="i ok" width="16" height="16" stroke-width="2.6"><use href="#check"/></svg></span></div>
+        <div><span>Kohlenhydrate</span><span>27 g <svg class="i ok" width="16" height="16" stroke-width="2.6"><use href="#check"/></svg></span></div>
+        <div><span>davon Zucker</span><span class="q">1,8 g ?</span></div>
+        <div><span>Fett</span><span>12 g <svg class="i ok" width="16" height="16" stroke-width="2.6"><use href="#check"/></svg></span></div>
+        <span class="n" style="right:-8px;top:120px">2</span>
+      </div>
+      <div class="why">„Zucker“ war unscharf (1,8 oder 1,3). Bitte kurz prüfen.</div>
+    </div>
+    <div class="field">
+      <span class="label">Kategorie</span>
+      <div class="chips"><span class="chip" style="background:var(--surface);border:1px solid var(--accent)">Snacks</span><span class="chip">Supplements</span><span class="chip">Sonstiges</span></div>
+    </div>
+    <div class="stack" style="margin-top:auto;position:relative">
+      <span class="btn primary">Speichern und Menge wählen</span>
+      <div class="footRow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#pencil"/></svg>Werte ändern</span><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#retake"/></svg>Neues Foto</span></div>
+      <span class="n" style="right:-8px;top:-10px">3</span>
+    </div>
+  </div>
+</template>
+
+<div class="frames" data-screen="label"></div>
+
+<section class="notes">
+  <h2>Erklärung</h2>
+  <ol>
+    <li><strong>Basis und Packung</strong> wie auf dem Etikett (pro 100 g, 100 ml oder Portion). „Gut lesbar“ bzw. „Teilweise unscharf“ in den Statusfarben.</li>
+    <li><strong>Unsichere Werte</strong> mit Fragezeichen in Ocker; sicher gelesene mit Haken. Plausibilität prüft der Server wie bei Open Food Facts (z. B. Zucker ≤ Kohlenhydrate, Summe ≤ 100 g pro 100 g).</li>
+    <li><strong>„Speichern und Menge wählen“</strong> legt ein normales Markenprodukt an (Quelle „Foto“), dann das gewohnte Mengen-Sheet. „Werte ändern“ öffnet das Produktformular vorausgefüllt.</li>
+  </ol>
+  <p>Hat die Packung einen Barcode, kann Primed ihn auf dem Foto mitlesen und verknüpfen, dann findet der Scanner das Produkt beim nächsten Mal.</p>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>
