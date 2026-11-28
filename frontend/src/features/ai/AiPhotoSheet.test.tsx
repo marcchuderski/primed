@@ -139,7 +139,7 @@ describe('Photo + AI (10.8, D-197)', () => {
     await userEvent.click(within(sheet).getByRole('button', { name: /Auswerten/ }));
 
     const result = await screen.findByRole('dialog', {
-      name: 'Sieht nach Zupfkuchen Bäckerei Schwerdtner aus',
+      name: 'Zupfkuchen Bäckerei Schwerdtner',
     });
     expect(body('/ai/food-photo')).toEqual({
       mode: 'food',
@@ -154,7 +154,7 @@ describe('Photo + AI (10.8, D-197)', () => {
     const name = within(result).getByLabelText('Name in der Bibliothek');
     await userEvent.clear(name);
     await userEvent.type(name, 'Zupfkuchen');
-    await userEvent.click(within(result).getByRole('button', { name: /^Jetzt hinzufügen/ }));
+    await userEvent.click(within(result).getByRole('button', { name: /^Hinzufügen · / }));
     await waitFor(() => {
       expect(onAdded).toHaveBeenCalled();
     });

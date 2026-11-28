@@ -116,9 +116,7 @@ export function AiPhotoSheet(props: AiPhotoSheetProps) {
 
   const title =
     phase === 'result' && answer?.result != null
-      ? mode === 'label'
-        ? answer.result.name
-        : `Sieht nach ${answer.result.name} aus`
+      ? answer.result.name
       : phase === 'result'
         ? 'Nichts erkannt'
         : 'Mit Foto erfassen';
@@ -573,7 +571,7 @@ function ResultView({
               busy={busy}
               onClick={() => void act(() => onAddNow(draft(), result.portionAmount ?? 0))}
             >
-              {offMatches.length > 0 ? 'Schätzung hinzufügen' : 'Jetzt hinzufügen'} · {addLabel}
+              {offMatches.length > 0 ? 'Schätzung hinzufügen' : 'Hinzufügen'} · {addLabel}
             </Button>
           )
         )}

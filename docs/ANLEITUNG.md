@@ -60,7 +60,7 @@ Danach einfach das Primed-Icon antippen. Ohne Internet zeigt die App „Keine Ve
 
 ### Essen per Foto (nur Betreiber-Konto)
 
-Unter Einstellungen › KI-Funktionen einschalten. Danach im „+“ auf das Kamera-Symbol neben „Barcode scannen“ tippen, „Essen“ oder „Nährwerttabelle“ wählen, fotografieren, optional einen Hinweis und das Gewicht angeben, „Auswerten“. Werte prüfen, Namen anpassen, dann „Jetzt hinzufügen“ oder „Bearbeiten“. Findet Primed das Produkt bei Open Food Facts, nimm lieber diese echten Werte. Bis zu 5 Fotos am Tag.
+Unter Einstellungen › KI-Funktionen einschalten. Danach im „+“ auf das Kamera-Symbol neben „Barcode scannen“ tippen, „Essen“ oder „Nährwerttabelle“ wählen, fotografieren, optional einen Hinweis und das Gewicht angeben, „Auswerten“. Werte prüfen, Namen anpassen, dann „Hinzufügen“ oder „Bearbeiten“. Findet Primed das Produkt bei Open Food Facts, nimm lieber diese echten Werte. Bis zu 5 Fotos am Tag.
 
 ## 4. Einstellungen (Menü)
 
