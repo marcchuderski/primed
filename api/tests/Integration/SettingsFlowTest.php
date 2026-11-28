@@ -68,6 +68,23 @@ final class SettingsFlowTest extends ApiTestCase
         }
     }
 
+    public function testProcessingAnalysisCanBeSwitchedOff(): void
+    {
+        $settings = self::json($this->call('GET', '/api/v1/settings'))['settings'];
+        self::assertIsArray($settings);
+        self::assertTrue($settings['processingEnabled']);
+        $off = self::json($this->call('PATCH', '/api/v1/settings', ['processingEnabled' => false]))['settings'];
+        self::assertIsArray($off);
+        self::assertFalse($off['processingEnabled']);
+        $other = self::json($this->call('GET', '/api/v1/settings', null, 'freund'))['settings'];
+        self::assertIsArray($other);
+        self::assertTrue($other['processingEnabled']);
+        foreach ([0, 'false', null] as $value) {
+            $status = $this->call('PATCH', '/api/v1/settings', ['processingEnabled' => $value])->status;
+            self::assertSame(422, $status, (string) json_encode($value));
+        }
+    }
+
     public function testSettingsRejectOutOfRangeAndOffStepValues(): void
     {
         foreach (

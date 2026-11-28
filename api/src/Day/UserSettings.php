@@ -27,6 +27,8 @@ final class UserSettings
         public readonly ?int $bodyWeightKg = null,
         /** Carbs of the current rest day type; training intensity = difference to it (D-188). */
         public readonly ?int $restDayCarbs = null,
+        /** Processing analysis in the history shown (D-195). */
+        public readonly bool $processingEnabled = true,
     ) {
     }
 
@@ -54,6 +56,7 @@ final class UserSettings
             'thresholds' => $this->thresholds,
             'bodyWeightKg' => $this->bodyWeightKg,
             'restDayCarbs' => $this->restDayCarbs,
+            'processingEnabled' => $this->processingEnabled,
         ];
     }
 }

@@ -20,6 +20,7 @@ import { RELEASES } from './changelog.ts';
 import { DayTypesPage } from './DayTypesPage.tsx';
 import { checkpointSummary, shakesSummary, weekSummary } from './menuSummaries.ts';
 import { ProfilePage } from './ProfilePage.tsx';
+import { ProcessingPage } from './ProcessingPage.tsx';
 import { RatingPage } from './RatingPage.tsx';
 import { ShakesPage } from './ShakesPage.tsx';
 import { applyTheme } from './theme.ts';
@@ -27,7 +28,8 @@ import { WeekTemplatePage } from './WeekTemplatePage.tsx';
 import styles from './MenuScreen.module.css';
 import common from './Settings.module.css';
 
-type Page = 'profile' | 'dayTypes' | 'week' | 'shakes' | 'checkpoints' | 'rating' | 'changelog';
+type Page =
+  'profile' | 'dayTypes' | 'week' | 'shakes' | 'checkpoints' | 'rating' | 'processing' | 'changelog';
 
 const THEMES: { id: Settings['theme']; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -114,6 +116,8 @@ export function MenuScreen({ user, onClose }: { user: User; onClose: () => void 
         return <CheckpointsPage {...props} />;
       case 'rating':
         return <RatingPage {...props} />;
+      case 'processing':
+        return <ProcessingPage {...props} />;
     }
   }
   const subPage = page === null ? null : renderPage(page);
@@ -148,6 +152,11 @@ export function MenuScreen({ user, onClose }: { user: User; onClose: () => void 
       id: 'shakes',
       name: 'Shakes',
       meta: data === null ? null : data.settings.shakesEnabled ? shakesSummary(data.settings) : 'Aus',
+    },
+    {
+      id: 'processing',
+      name: 'Verarbeitung',
+      meta: data === null ? null : data.settings.processingEnabled ? 'Analyse im Verlauf an' : 'Aus',
     },
   ];
 

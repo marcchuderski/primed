@@ -16,4 +16,5 @@ export const testSettings: Settings = {
   shakesEnabled: true,
   bodyWeightKg: null,
   restDayCarbs: null,
+  processingEnabled: true,
 };

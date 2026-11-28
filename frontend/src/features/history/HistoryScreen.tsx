@@ -243,7 +243,7 @@ export function HistoryScreen({
             />
           )}
           {view === 'year' && <MonthList months={months} />}
-          <ProcessingCard summary={processing} periodKey={key} />
+          {settings?.processingEnabled !== false && <ProcessingCard summary={processing} periodKey={key} />}
         </>
       )}
       <Footer />

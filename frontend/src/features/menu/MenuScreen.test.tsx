@@ -155,6 +155,16 @@ describe('Menu and settings (7.1)', () => {
     });
   });
 
+  it('switches the processing analysis off (D-195)', async () => {
+    renderMenu();
+    await userEvent.click(await screen.findByRole('button', { name: /^Verarbeitung/ }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Verarbeitung analysieren' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
+    await waitFor(() => {
+      expect(body('/settings', 'PATCH')).toEqual({ processingEnabled: false });
+    });
+  });
+
   it('opens the changelog; its newest version is the app version', async () => {
     renderMenu();
     const link = await screen.findByRole('button', { name: /^Changelog/ });
@@ -297,7 +307,14 @@ describe('Menu and settings (7.1)', () => {
     const names = within(card ?? document.body)
       .getAllByRole('button')
       .map((b) => b.textContent);
-    const order = ['Tagesarten & Sollwerte', 'Wochenvorlage', 'Checkpoints', 'Bewertung', 'Shakes'];
+    const order = [
+      'Tagesarten & Sollwerte',
+      'Wochenvorlage',
+      'Checkpoints',
+      'Bewertung',
+      'Shakes',
+      'Verarbeitung',
+    ];
     expect(names).toHaveLength(order.length);
     expect(names.map((n, idx) => n.startsWith(order[idx] ?? '-'))).toEqual(order.map(() => true));
   });

@@ -96,6 +96,21 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(processing).toHaveTextContent('Proteinpulver und Supplements (200 kcal) zählen nicht mit.');
   });
 
+  it('hides the processing card when the analysis is switched off (D-195)', async () => {
+    fetchMock.mockImplementation((input) => {
+      const url = new URL(urlOf(input), 'https://primed.test');
+      if (url.pathname.endsWith('/settings')) {
+        return respond({ settings: { ...testSettings, processingEnabled: false } });
+      }
+      return respond({ today: '2026-10-20', days: october });
+    });
+    render(<HistoryScreen />);
+    expect(await screen.findByRole('region', { name: 'Wochenbilanz' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Verarbeitung' })).not.toBeInTheDocument();
+    });
+  });
+
   it('shows a note instead of shares when no NOVA data exists (D-190)', async () => {
     render(<HistoryScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Vorherige Woche' }));

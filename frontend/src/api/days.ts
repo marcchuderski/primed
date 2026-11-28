@@ -39,6 +39,8 @@ export interface Settings {
   bodyWeightKg: number | null;
   /** Carbs of the rest day type (read only), training intensity = difference to it (D-188). */
   restDayCarbs: number | null;
+  /** Processing analysis in the history shown (D-195). */
+  processingEnabled: boolean;
 }
 
 /** Suggestion thresholds (BRIEFING §10), editable under "Vorschläge". */
@@ -74,6 +76,7 @@ export interface SettingsPatch {
   theme?: Settings['theme'];
   proteinDefault?: number;
   bodyWeightKg?: number | null;
+  processingEnabled?: boolean;
   earliestTrainingMin?: number;
   checkpoint?: Settings['checkpoint'];
   tolerancePct?: number;
@@ -200,6 +203,7 @@ export function parseSettings(value: unknown): Settings {
     shakesEnabled: s['shakesEnabled'] !== false,
     bodyWeightKg: optionalNum(s['bodyWeightKg']),
     restDayCarbs: optionalNum(s['restDayCarbs']),
+    processingEnabled: s['processingEnabled'] !== false,
   };
 }
 
