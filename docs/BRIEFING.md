@@ -115,7 +115,7 @@ Oben auf „Heute“: „Hey, [Display-Name].“ als Überschrift, darunter ein 
 
 ## 6. Bibliothek
 
-**Typen:** Markenprodukt (meist mit Barcode), Richtwert (unverpackt, Standard-Nährwerte ohne Etikett), Zutat (nur im Meal-Prep-Editor sichtbar, nie im Schnell-Eintrag). Ein im Meal-Prep-Editor neu gescanntes Produkt wird als Zutat angelegt; der Typ ist später in der Bibliothek änderbar.
+**Typen:** Markenprodukt (meist mit Barcode), Richtwert (unverpackt, Standard-Nährwerte ohne Etikett), Zutat (nur im Meal-Prep-Editor sichtbar, nie im Schnell-Eintrag). Im Gericht-Editor neu angelegte oder gescannte Lebensmittel sind normale Markenprodukte und auch beim Hinzufügen auffindbar (D-193); „Zutat“ wählt man nur bewusst. Der Typ ist in der Bibliothek änderbar.
 
 **Kategorien:** Eiweiß & Fleisch (Fleisch, Fisch, Eier & pflanzliches Eiweiß) · Milchprodukte & Quark · Getreide & Beilagen (Getreide, Brot & Beilagen) · Obst & Gemüse · Öle & Saucen (Öle, Fette & Saucen) · Snacks & Riegel · Getränke & Shakes · Fertigessen · Supplements · Sonstiges (D-172; Pill-Kurzform jeweils vorne)
 

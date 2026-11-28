@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unveröffentlicht – Version 1.7.0 (Phase 10)
+- Zutaten (D-193): Lebensmittel aus dem Gericht-Editor (Scan, Online, Neu anlegen) werden als Markenprodukt angelegt und erscheinen beim Hinzufügen; Migration `021_ingredients_visible` stellt bestehende Zutaten um.
 - Entwürfe (D-192): Produkt- und Gericht-Editor behalten Eingaben im Gerät (`features/drafts`, `localStorage` `primed.draft.*`, 24 h, an die User-ID gebunden, gelöscht bei Speichern/Schließen/Verwerfen/Abmelden/Kontolöschung/Userwechsel); Hinweis „Entwurf wiederhergestellt. Verwerfen“.
 - Aktualisieren (D-191): API-Anfragen brechen nach 20 s ab (`REQUEST_TIMEOUT_MS`, Fehler `timeout`); Runterziehen oben lädt den aktuellen Screen neu (`usePullToRefresh`, Anzeige in `AppShell`); nach ≥ 60 s im Hintergrund automatisches Neuladen (`useRefreshOnResume`), beides nur ohne offenes Sheet.
 - Verarbeitungsgrad (D-190): Migration `020_processing` (`foods.nova_group`, `reference_foods.nova_group` mit Einordnung der Richtwerte, `entries`/`dishes` `proc_min/proc_proc/proc_upf/proc_sport`, OFF-Cache geleert). OFF liefert `nova_group` (`novaGroup` in Barcode/Suche); `POST/PATCH /foods` nimmt `novaGroup` 1–4/null an, ohne Feld bleibt der Wert. Einträge, Gerichte und Shakes speichern kcal je Stufe; `GET /history` liefert `processing` je Tag. Verlauf: Karte „Verarbeitung“ mit Anteilen, Einordnung (< 20 / 20–40 / ≥ 40 %) und Hinweistexten. CLI `bin/processing-backfill.php` für Bestandsdaten.

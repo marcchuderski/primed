@@ -126,12 +126,12 @@ export function DishEditorSheet({
     lookupBarcode(ean)
       .then(async (result) => {
         if (result === null) {
-          // Scanned in the meal prep editor → created as "Zutat" (D-053).
-          setSub({ kind: 'product', initial: { barcode: ean, type: 'ingredient' } });
+          // New foods from the meal prep editor are normal products, findable everywhere (D-193, was "Zutat", D-053).
+          setSub({ kind: 'product', initial: { barcode: ean, type: 'product' } });
         } else if (result.source === 'library') {
           addFood(result.food);
         } else {
-          addFood(await createFood({ ...draftFromOff(result.product), type: 'ingredient' }));
+          addFood(await createFood(draftFromOff(result.product)));
         }
       })
       .catch((e: unknown) => {
@@ -360,7 +360,7 @@ export function DishEditorSheet({
               });
           }}
           onPickOnline={(product) => {
-            createFood({ ...draftFromOff(product), type: 'ingredient' })
+            createFood(draftFromOff(product))
               .then(addFood)
               .catch((e: unknown) => {
                 setError(e instanceof Error ? e.message : 'Produkt konnte nicht gespeichert werden.');
@@ -373,7 +373,7 @@ export function DishEditorSheet({
           onCreate={(query) => {
             setSub({
               kind: 'product',
-              initial: { type: 'ingredient', ...(query === '' ? {} : { name: query }) },
+              initial: { type: 'product', ...(query === '' ? {} : { name: query }) },
             });
           }}
         />
