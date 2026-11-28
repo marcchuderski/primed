@@ -6,6 +6,7 @@ namespace Primed\Dish;
 
 use Primed\Day\DayService;
 use Primed\Food\FoodRepository;
+use Primed\Food\Processing;
 use Primed\Food\Units;
 use Primed\Http\HttpException;
 use Primed\Http\Input;
@@ -52,13 +53,14 @@ final class DishService
         if ($basedOn !== null) {
             $this->get($userId, $basedOn);
         }
-        [$list, $totals] = $this->resolve($userId, $ingredients);
+        [$list, $totals, $processing] = $this->resolve($userId, $ingredients);
         $id = $this->dishes->create(
             $userId,
             $name,
             $this->days->today($userId),
             $portions,
             $totals,
+            $processing,
             $list,
             $basedOn,
             $this->clock->now(),
@@ -82,8 +84,8 @@ final class DishService
                 str_replace('.', ',', (string) $dish->portionsEaten),
             ));
         }
-        [$list, $totals] = $this->resolve($userId, $ingredients);
-        $this->dishes->update($userId, $id, $name, $portions, $totals, $list, $this->clock->now());
+        [$list, $totals, $processing] = $this->resolve($userId, $ingredients);
+        $this->dishes->update($userId, $id, $name, $portions, $totals, $processing, $list, $this->clock->now());
 
         return $this->get($userId, $id);
     }
@@ -100,7 +102,8 @@ final class DishService
     /**
      * Nutrients for logging portions; checks that enough portions are left.
      *
-     * @return array{dish: Dish, nutrients: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float}}
+     * @return array{dish: Dish, nutrients: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float},
+     *     processing: array{min: float, proc: float, upf: float, sport: float}}
      */
     public function portions(int $userId, int $dishId, float $portions, float $alreadyLoggedByEntry = 0.0): array
     {
@@ -119,13 +122,15 @@ final class DishService
                 static fn (float $v): float => round($v * $portions / $dish->portionsTotal, 1),
                 $dish->totals,
             ),
+            'processing' => Processing::scale($dish->processing, $portions / $dish->portionsTotal),
         ];
     }
 
     /**
      * @param list<array{foodId: int, amount: float, unit: string}> $items
      * @return array{0: list<DishIngredient>,
-     *     1: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float}}
+     *     1: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float},
+     *     2: array{min: float, proc: float, upf: float, sport: float}}
      */
     private function resolve(int $userId, array $items): array
     {
@@ -134,6 +139,7 @@ final class DishService
         }
         $list = [];
         $totals = ['kcal' => 0.0, 'protein' => 0.0, 'carbs' => 0.0, 'sugar' => 0.0, 'fat' => 0.0];
+        $processing = Processing::zero();
         foreach ($items as $item) {
             $food = $this->foods->findAny($userId, $item['foodId']) ?? throw HttpException::notFound();
             $quantity = Units::toQuantity(
@@ -156,9 +162,10 @@ final class DishService
             foreach ($totals as $key => $value) {
                 $totals[$key] = round($value + $nutrients[$key], 1);
             }
+            $processing = Processing::add($processing, $food->processing($nutrients['kcal']));
         }
 
-        return [$list, $totals];
+        return [$list, $totals, $processing];
     }
 
     private static function assertPortions(float $portions): void

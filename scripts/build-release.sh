@@ -31,7 +31,7 @@ cp api/public/index.php api/public/.htaccess "$OUT/httpdocs/api/"
 cp -R api/src api/resources api/bootstrap.php api/composer.json api/composer.lock "$OUT/primed-app/"
 # CLI for user admin only; bin/migrate.php stays local (migrations run via phpMyAdmin, the app DB user has no DDL rights).
 mkdir -p "$OUT/primed-app/bin"
-cp api/bin/cli-bootstrap.php api/bin/user-*.php "$OUT/primed-app/bin/"
+cp api/bin/cli-bootstrap.php api/bin/user-*.php api/bin/processing-backfill.php "$OUT/primed-app/bin/"
 composer install --working-dir="$OUT/primed-app" --no-dev --optimize-autoloader --classmap-authoritative \
   --no-interaction --no-progress --quiet
 rm "$OUT/primed-app/composer.json" "$OUT/primed-app/composer.lock"

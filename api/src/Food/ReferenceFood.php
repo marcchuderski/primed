@@ -22,6 +22,7 @@ final class ReferenceFood
         public readonly float $sugar,
         public readonly float $fat,
         public readonly ?float $pieceWeight,
+        public readonly ?int $novaGroup = null,
     ) {
     }
 
@@ -41,6 +42,7 @@ final class ReferenceFood
             Row::float($row, 'sugar'),
             Row::float($row, 'fat'),
             Row::nullableFloat($row, 'piece_weight'),
+            ($row['nova_group'] ?? null) === null ? null : Row::int($row, 'nova_group'),
         );
     }
 
@@ -62,6 +64,7 @@ final class ReferenceFood
                 'fat' => $this->fat,
             ],
             'pieceWeight' => $this->pieceWeight,
+            'novaGroup' => $this->novaGroup,
         ];
     }
 }

@@ -20,6 +20,8 @@ final class Dish
         public readonly bool $discarded,
         public readonly ?int $basedOnDishId,
         public readonly array $ingredients = [],
+        /** @var array{min: float, proc: float, upf: float, sport: float} kcal of the whole dish by processing (D-190) */
+        public readonly array $processing = ['min' => 0.0, 'proc' => 0.0, 'upf' => 0.0, 'sport' => 0.0],
     ) {
     }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Primed\Off;
 
+use Primed\Food\Processing;
+
 /**
  * A product from Open Food Facts, normalized to Primed's food fields (values per 100 g or per 100 ml).
  */
@@ -23,6 +25,8 @@ final class OffProduct
         public readonly ?float $packageAmount,
         /** One serving in the basis unit (g or ml), from OFF `serving_quantity`; prefill for new products (D-168). */
         public readonly ?float $servingAmount = null,
+        /** NOVA group 1–4 from OFF `nova_group`, null if unknown (10.3, D-190). */
+        public readonly ?int $novaGroup = null,
     ) {
     }
 
@@ -46,6 +50,7 @@ final class OffProduct
             ],
             'packageAmount' => $this->packageAmount,
             'servingAmount' => $this->servingAmount,
+            'novaGroup' => $this->novaGroup,
         ];
     }
 
@@ -114,6 +119,7 @@ final class OffProduct
             round($fat, 1),
             $quantity !== null && $quantity > 0 && $quantity <= 100000 ? round($quantity, 1) : null,
             $serving === null ? null : round($serving, 1),
+            Processing::novaGroup($p['nova_group'] ?? null),
         );
     }
 

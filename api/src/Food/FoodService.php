@@ -149,6 +149,7 @@ final class FoodService
             'pieceWeight' => $reference->pieceWeight,
             'source' => 'bls',
             'referenceFoodId' => $reference->id,
+            'novaGroup' => $reference->novaGroup,
         ], $now));
     }
 

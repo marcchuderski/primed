@@ -9,6 +9,7 @@ use Primed\Container;
 use Primed\Day\Day;
 use Primed\Day\LogicalCalendar;
 use Primed\Entry\EntryRepository;
+use Primed\Food\Processing;
 use Primed\Http\Input;
 use Primed\Http\Request;
 use Primed\Http\Response;
@@ -44,7 +45,8 @@ final class HistoryController
 
         $result = $this->c->days()->history($user->id, $from, $to);
         $totals = (new EntryRepository($this->c->pdo()))->totalsByDate($user->id, $from, $to);
-        $empty = ['kcal' => 0.0, 'protein' => 0.0, 'carbs' => 0.0, 'fat' => 0.0, 'sugar' => 0.0, 'count' => 0];
+        $empty = ['kcal' => 0.0, 'protein' => 0.0, 'carbs' => 0.0, 'fat' => 0.0, 'sugar' => 0.0, 'count' => 0,
+            'processing' => Processing::zero()];
 
         return Response::json([
             'today' => $result['today'],
@@ -66,6 +68,9 @@ final class HistoryController
                         'sugar' => round($t['sugar'], 1),
                     ],
                     'entryCount' => $t['count'],
+                    // kcal by degree of processing (D-190): min = NOVA 1, proc = NOVA 2–3, upf = NOVA 4,
+                    // sport = supplements; the rest of the kcal has no known NOVA group.
+                    'processing' => $t['processing'],
                     'statsExcluded' => $public['statsExcluded'],
                 ];
             }, $result['days']),

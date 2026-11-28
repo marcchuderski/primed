@@ -19,7 +19,7 @@ final class FoodRepository
         WHEN name LIKE ? ESCAPE '\\\\' OR name LIKE ? ESCAPE '\\\\' THEN 2 ELSE 3 END";
 
     private const COLUMNS = 'id, type, name, brand, barcode, category, basis, kcal, protein, carbs, sugar, fat,
-        package_amount, usage_count, last_amount, last_unit, piece_weight';
+        package_amount, usage_count, last_amount, last_unit, piece_weight, nova_group';
 
     public function __construct(private readonly PDO $pdo)
     {
@@ -44,15 +44,15 @@ final class FoodRepository
      * @param array{type: string, name: string, brand: string|null, barcode: string|null, category: string,
      *     basis: string, kcal: float, protein: float, carbs: float, sugar: float, fat: float,
      *     packageAmount: float|null, source: string, systemKey?: string|null, pieceWeight?: float|null,
-     *     referenceFoodId?: int|null} $food
+     *     referenceFoodId?: int|null, novaGroup?: int|null} $food
      */
     public function create(int $userId, array $food, DateTimeImmutable $now): int
     {
         $this->pdo->prepare(
             'INSERT INTO foods (user_id, type, name, brand, barcode, category, basis, kcal, protein, carbs, sugar, fat,
-                                package_amount, piece_weight, source, system_key, reference_food_id, created_at,
-                                updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                package_amount, piece_weight, source, system_key, reference_food_id, nova_group,
+                                created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )->execute([
             $userId,
             $food['type'],
@@ -71,6 +71,7 @@ final class FoodRepository
             $food['source'],
             $food['systemKey'] ?? null,
             $food['referenceFoodId'] ?? null,
+            $food['novaGroup'] ?? null,
             Db::dateTime($now),
             Db::dateTime($now),
         ]);
@@ -175,13 +176,14 @@ final class FoodRepository
     /**
      * @param array{type: string, name: string, brand: string|null, barcode: string|null, category: string,
      *     basis: string, kcal: float, protein: float, carbs: float, sugar: float, fat: float,
-     *     packageAmount: float|null, source: string} $food
+     *     packageAmount: float|null, source: string, novaGroup?: int|null} $food
      */
     public function update(int $userId, int $id, array $food, DateTimeImmutable $now): void
     {
         $this->pdo->prepare(
             'UPDATE foods SET type = ?, name = ?, brand = ?, barcode = ?, category = ?, basis = ?, kcal = ?,
-                    protein = ?, carbs = ?, sugar = ?, fat = ?, package_amount = ?, deleted_at = NULL, updated_at = ?
+                    protein = ?, carbs = ?, sugar = ?, fat = ?, package_amount = ?, deleted_at = NULL, updated_at = ?,
+                    nova_group = IF(?, ?, nova_group)
               WHERE user_id = ? AND id = ?',
         )->execute([
             $food['type'],
@@ -197,6 +199,9 @@ final class FoodRepository
             $food['fat'],
             $food['packageAmount'],
             Db::dateTime($now),
+            // Only replaced when given (from OFF); editing a product keeps it (D-190).
+            array_key_exists('novaGroup', $food) ? 1 : 0,
+            $food['novaGroup'] ?? null,
             $userId,
             $id,
         ]);
@@ -322,6 +327,7 @@ final class FoodRepository
             Row::nullableFloat($row, 'last_amount'),
             Row::nullableString($row, 'last_unit'),
             Row::nullableFloat($row, 'piece_weight'),
+            ($row['nova_group'] ?? null) === null ? null : Row::int($row, 'nova_group'),
         );
     }
 
@@ -334,7 +340,8 @@ final class FoodRepository
     {
         $like = '%' . addcslashes($query, '%_\\') . '%';
         $statement = $this->pdo->prepare(
-            "SELECT r.id, r.name, r.category, r.basis, r.kcal, r.protein, r.carbs, r.sugar, r.fat, r.piece_weight
+            "SELECT r.id, r.name, r.category, r.basis, r.kcal, r.protein, r.carbs, r.sugar, r.fat, r.piece_weight,
+                    r.nova_group
                FROM reference_foods r
               WHERE r.name LIKE ? ESCAPE '\\\\'
                 AND NOT EXISTS (SELECT 1 FROM foods f
@@ -367,7 +374,7 @@ final class FoodRepository
     public function findReference(int $id): ?ReferenceFood
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, name, category, basis, kcal, protein, carbs, sugar, fat, piece_weight
+            'SELECT id, name, category, basis, kcal, protein, carbs, sugar, fat, piece_weight, nova_group
                FROM reference_foods WHERE id = ?',
         );
         $statement->execute([$id]);
@@ -397,7 +404,7 @@ final class FoodRepository
     {
         $this->pdo->prepare(
             "UPDATE foods SET type = 'reference', name = ?, category = ?, basis = ?, kcal = ?, protein = ?, carbs = ?,
-                    sugar = ?, fat = ?, piece_weight = ?, deleted_at = NULL, updated_at = ?
+                    sugar = ?, fat = ?, piece_weight = ?, nova_group = ?, deleted_at = NULL, updated_at = ?
               WHERE user_id = ? AND id = ?",
         )->execute([
             $reference->name,
@@ -409,6 +416,7 @@ final class FoodRepository
             $reference->sugar,
             $reference->fat,
             $reference->pieceWeight,
+            $reference->novaGroup,
             Db::dateTime($now),
             $userId,
             $id,

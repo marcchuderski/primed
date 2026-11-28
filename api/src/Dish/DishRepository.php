@@ -6,13 +6,14 @@ namespace Primed\Dish;
 
 use DateTimeImmutable;
 use PDO;
+use Primed\Food\Processing;
 use Primed\Support\Db;
 use Primed\Support\Row;
 
 final class DishRepository
 {
     private const SELECT = 'SELECT d.id, d.name, d.cooked_on, d.portions_total, d.kcal, d.protein, d.carbs, d.sugar,
-            d.fat, d.discarded_at, d.based_on_dish_id,
+            d.fat, d.proc_min, d.proc_proc, d.proc_upf, d.proc_sport, d.discarded_at, d.based_on_dish_id,
             COALESCE((SELECT SUM(e.amount) FROM entries e
                        WHERE e.dish_id = d.id AND e.user_id = d.user_id AND e.kind = \'dish\'), 0) AS eaten
           FROM dishes d';
@@ -53,6 +54,7 @@ final class DishRepository
     /**
      * @param list<DishIngredient> $ingredients
      * @param array{kcal: float, protein: float, carbs: float, sugar: float, fat: float} $totals
+     * @param array{min: float, proc: float, upf: float, sport: float} $processing
      */
     public function create(
         int $userId,
@@ -60,14 +62,15 @@ final class DishRepository
         string $cookedOn,
         float $portions,
         array $totals,
+        array $processing,
         array $ingredients,
         ?int $basedOn,
         DateTimeImmutable $now,
     ): int {
         $this->pdo->prepare(
             'INSERT INTO dishes (user_id, name, cooked_on, portions_total, kcal, protein, carbs, sugar, fat,
-                                 based_on_dish_id, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                 proc_min, proc_proc, proc_upf, proc_sport, based_on_dish_id, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )->execute([
             $userId,
             $name,
@@ -78,6 +81,10 @@ final class DishRepository
             $totals['carbs'],
             $totals['sugar'],
             $totals['fat'],
+            $processing['min'],
+            $processing['proc'],
+            $processing['upf'],
+            $processing['sport'],
             $basedOn,
             Db::dateTime($now),
             Db::dateTime($now),
@@ -91,6 +98,7 @@ final class DishRepository
     /**
      * @param list<DishIngredient> $ingredients
      * @param array{kcal: float, protein: float, carbs: float, sugar: float, fat: float} $totals
+     * @param array{min: float, proc: float, upf: float, sport: float} $processing
      */
     public function update(
         int $userId,
@@ -98,12 +106,13 @@ final class DishRepository
         string $name,
         float $portions,
         array $totals,
+        array $processing,
         array $ingredients,
         DateTimeImmutable $now,
     ): void {
         $this->pdo->prepare(
             'UPDATE dishes SET name = ?, portions_total = ?, kcal = ?, protein = ?, carbs = ?, sugar = ?, fat = ?,
-                    updated_at = ?
+                    proc_min = ?, proc_proc = ?, proc_upf = ?, proc_sport = ?, updated_at = ?
               WHERE user_id = ? AND id = ?',
         )->execute([
             $name,
@@ -113,6 +122,10 @@ final class DishRepository
             $totals['carbs'],
             $totals['sugar'],
             $totals['fat'],
+            $processing['min'],
+            $processing['proc'],
+            $processing['upf'],
+            $processing['sport'],
             Db::dateTime($now),
             $userId,
             $id,
@@ -219,6 +232,7 @@ final class DishRepository
             ($row['discarded_at'] ?? null) !== null,
             ($row['based_on_dish_id'] ?? null) === null ? null : Row::int($row, 'based_on_dish_id'),
             $ingredients,
+            Processing::fromRow($row),
         );
     }
 }

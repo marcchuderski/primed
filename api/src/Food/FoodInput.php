@@ -30,6 +30,8 @@ final class FoodInput
         public readonly float $sugar,
         public readonly float $fat,
         public readonly ?float $packageAmount,
+        /** NOVA group from OFF (1–4 or null); false = not sent, editing keeps the stored value (D-190). */
+        public readonly int|null|false $novaGroup = false,
     ) {
     }
 
@@ -66,6 +68,7 @@ final class FoodInput
             ($input->has('packageAmount') && !$input->isNull('packageAmount'))
                 ? round($input->number('packageAmount', 0.1, 100000, 'Packungsgröße'), 1)
                 : null,
+            $input->has('novaGroup') ? $input->nullableInt('novaGroup', 1, 4, 'Verarbeitungsgrad') : false,
         );
         if ($self->sugar > $self->carbs) {
             throw Input::invalid('Zucker kann nicht mehr sein als Kohlenhydrate.');
@@ -80,7 +83,7 @@ final class FoodInput
     /**
      * @return array{type: string, name: string, brand: string|null, barcode: string|null, category: string,
      *     basis: string, kcal: float, protein: float, carbs: float, sugar: float, fat: float,
-     *     packageAmount: float|null, source: string}
+     *     packageAmount: float|null, source: string, novaGroup?: int|null}
      */
     public function toRow(string $source): array
     {
@@ -98,6 +101,6 @@ final class FoodInput
             'fat' => $this->fat,
             'packageAmount' => $this->packageAmount,
             'source' => $source,
-        ];
+        ] + ($this->novaGroup === false ? [] : ['novaGroup' => $this->novaGroup]);
     }
 }

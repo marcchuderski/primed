@@ -22,7 +22,7 @@ final class OffClient
     private const SEARCH = 'https://search.openfoodfacts.org/search';
     private const FIELDS = 'code,product_name,product_name_de,brands,nutriments,product_quantity,'
         . 'product_quantity_unit,serving_quantity,serving_quantity_unit,categories_tags,'
-        . 'food_groups_tags';
+        . 'food_groups_tags,nova_group';
     private const HIT_TTL_DAYS = 30;
     private const MISS_TTL_DAYS = 1;
     private const SEARCH_TTL_DAYS = 1;
@@ -161,6 +161,7 @@ final class OffClient
                 'product_quantity_unit' => ($item['basis'] ?? '') === 'per_100ml' ? 'ml' : 'g',
                 'serving_quantity' => $item['servingAmount'] ?? null,
                 'categories_tags' => [],
+                'nova_group' => $item['novaGroup'] ?? null,
             ];
             $product = OffProduct::fromOff($raw);
             if ($product !== null) {
@@ -179,6 +180,7 @@ final class OffClient
                     $product->fat,
                     $product->packageAmount,
                     $product->servingAmount,
+                    $product->novaGroup,
                 );
             }
         }

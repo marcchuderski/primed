@@ -8,6 +8,7 @@ use Primed\Day\DayService;
 use Primed\Day\SettingsRepository;
 use Primed\Food\FoodRepository;
 use Primed\Dish\DishService;
+use Primed\Food\Processing;
 use Primed\Food\ShakeService;
 use Primed\Food\Units;
 use Primed\Http\HttpException;
@@ -67,6 +68,7 @@ final class EntryService
             $unit,
             $quantity,
             $nutrients,
+            $food->processing($nutrients['kcal']),
             $now,
         );
         $this->foods->recordUse($userId, $food->id, $amount, $unit, $now);
@@ -95,6 +97,7 @@ final class EntryService
             'stueck',
             1,
             $shake['nutrients'],
+            $shake['processing'],
             $this->clock->now(),
         );
 
@@ -119,6 +122,7 @@ final class EntryService
             'portion',
             $portions,
             $result['nutrients'],
+            $result['processing'],
             $this->clock->now(),
         );
 
@@ -157,8 +161,19 @@ final class EntryService
 
         $factor = $quantity / $entry->quantity;
         $nutrients = array_map(static fn (float $v): float => round($v * $factor, 1), $entry->nutrients);
+        $processing = Processing::scale($entry->processing, $factor);
         $now = $this->clock->now();
-        $this->entries->update($userId, $id, $timeMin, $amount, $unit, round($quantity, 2), $nutrients, $now);
+        $this->entries->update(
+            $userId,
+            $id,
+            $timeMin,
+            $amount,
+            $unit,
+            round($quantity, 2),
+            $nutrients,
+            $processing,
+            $now,
+        );
 
         return $this->entries->find($userId, $id) ?? throw HttpException::notFound();
     }

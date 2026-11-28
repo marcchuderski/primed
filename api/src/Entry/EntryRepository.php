@@ -6,13 +6,15 @@ namespace Primed\Entry;
 
 use DateTimeImmutable;
 use PDO;
+use Primed\Food\Processing;
 use Primed\Support\Db;
 use Primed\Support\Row;
 
 final class EntryRepository
 {
     private const COLUMNS = 'e.id, e.date, e.time_min, e.kind, e.food_id, e.dish_id, e.name_snapshot, e.amount, e.unit,
-        e.quantity, e.kcal, e.protein, e.carbs, e.sugar, e.fat, f.basis, f.package_amount,
+        e.quantity, e.kcal, e.protein, e.carbs, e.sugar, e.fat, e.proc_min, e.proc_proc, e.proc_upf, e.proc_sport,
+        f.basis, f.package_amount,
         f.piece_weight';
     private const FROM = ' FROM entries e LEFT JOIN foods f ON f.id = e.food_id AND f.user_id = e.user_id ';
 
@@ -41,13 +43,15 @@ final class EntryRepository
     /**
      * Sums of the entry snapshots per logical day (history, 6.1).
      *
-     * @return array<string, array{kcal: float, protein: float, carbs: float, fat: float, sugar: float, count: int}>
+     * @return array<string, array{kcal: float, protein: float, carbs: float, fat: float, sugar: float, count: int,
+     *     processing: array{min: float, proc: float, upf: float, sport: float}}>
      */
     public function totalsByDate(int $userId, string $from, string $to): array
     {
         $statement = $this->pdo->prepare(
             'SELECT date, SUM(kcal) AS kcal, SUM(protein) AS protein, SUM(carbs) AS carbs, SUM(fat) AS fat,
-                    SUM(sugar) AS sugar, COUNT(*) AS n
+                    SUM(sugar) AS sugar, SUM(proc_min) AS proc_min, SUM(proc_proc) AS proc_proc,
+                    SUM(proc_upf) AS proc_upf, SUM(proc_sport) AS proc_sport, COUNT(*) AS n
                FROM entries WHERE user_id = ? AND date BETWEEN ? AND ? GROUP BY date',
         );
         $statement->execute([$userId, $from, $to]);
@@ -61,6 +65,7 @@ final class EntryRepository
                     'fat' => Row::float($row, 'fat'),
                     'sugar' => Row::float($row, 'sugar'),
                     'count' => Row::int($row, 'n'),
+                    'processing' => Processing::fromRow($row),
                 ];
             }
         }
@@ -79,6 +84,7 @@ final class EntryRepository
 
     /**
      * @param array{kcal: float, protein: float, carbs: float, sugar: float, fat: float} $n
+     * @param array{min: float, proc: float, upf: float, sport: float} $p
      */
     public function create(
         int $userId,
@@ -92,12 +98,14 @@ final class EntryRepository
         string $unit,
         float $quantity,
         array $n,
+        array $p,
         DateTimeImmutable $now,
     ): int {
         $this->pdo->prepare(
             'INSERT INTO entries (user_id, date, time_min, kind, food_id, dish_id, name_snapshot, amount, unit,
-                                  quantity, kcal, protein, carbs, sugar, fat, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                  quantity, kcal, protein, carbs, sugar, fat, proc_min, proc_proc, proc_upf,
+                                  proc_sport, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )->execute([
             $userId,
             $date,
@@ -114,6 +122,10 @@ final class EntryRepository
             $n['carbs'],
             $n['sugar'],
             $n['fat'],
+            $p['min'],
+            $p['proc'],
+            $p['upf'],
+            $p['sport'],
             Db::dateTime($now),
             Db::dateTime($now),
         ]);
@@ -123,6 +135,7 @@ final class EntryRepository
 
     /**
      * @param array{kcal: float, protein: float, carbs: float, sugar: float, fat: float} $n
+     * @param array{min: float, proc: float, upf: float, sport: float} $p
      */
     public function update(
         int $userId,
@@ -132,11 +145,12 @@ final class EntryRepository
         string $unit,
         float $quantity,
         array $n,
+        array $p,
         DateTimeImmutable $now,
     ): void {
         $this->pdo->prepare(
             'UPDATE entries SET time_min = ?, amount = ?, unit = ?, quantity = ?, kcal = ?, protein = ?, carbs = ?,
-                    sugar = ?, fat = ?, updated_at = ?
+                    sugar = ?, fat = ?, proc_min = ?, proc_proc = ?, proc_upf = ?, proc_sport = ?, updated_at = ?
               WHERE user_id = ? AND id = ?',
         )->execute([
             $timeMin,
@@ -148,6 +162,10 @@ final class EntryRepository
             $n['carbs'],
             $n['sugar'],
             $n['fat'],
+            $p['min'],
+            $p['proc'],
+            $p['upf'],
+            $p['sport'],
             Db::dateTime($now),
             $userId,
             $id,
@@ -185,6 +203,7 @@ final class EntryRepository
             Row::nullableString($row, 'basis'),
             Row::nullableFloat($row, 'package_amount'),
             Row::nullableFloat($row, 'piece_weight'),
+            Processing::fromRow($row),
         );
     }
 }

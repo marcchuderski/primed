@@ -25,6 +25,8 @@ final class Food
         public readonly ?string $lastUnit,
         /** g or ml of one piece on a g/ml basis (D-170). */
         public readonly ?float $pieceWeight = null,
+        /** NOVA group 1–4, null if unknown (D-190). */
+        public readonly ?int $novaGroup = null,
     ) {
     }
 
@@ -40,6 +42,16 @@ final class Food
             'sugar' => $this->sugar,
             'fat' => $this->fat,
         ];
+    }
+
+    /**
+     * kcal of a quantity split by processing (D-190).
+     *
+     * @return array{min: float, proc: float, upf: float, sport: float}
+     */
+    public function processing(float $kcal): array
+    {
+        return Processing::split($this->novaGroup, $this->category, $kcal);
     }
 
     /**
@@ -61,6 +73,7 @@ final class Food
             'usageCount' => $this->usageCount,
             'lastAmount' => $this->lastAmount,
             'lastUnit' => $this->lastUnit,
+            'novaGroup' => $this->novaGroup,
         ];
     }
 }

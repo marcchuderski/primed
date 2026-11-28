@@ -61,7 +61,8 @@ final class ShakeService
 
     /**
      * @return list<array{id: string, size: string, liquid: string, name: string, label: string,
-     *     nutrients: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float}}>
+     *     nutrients: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float},
+     *     processing: array{min: float, proc: float, upf: float, sport: float}}>
      */
     public function all(int $userId): array
     {
@@ -84,7 +85,8 @@ final class ShakeService
 
     /**
      * @return array{name: string,
-     *     nutrients: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float}}
+     *     nutrients: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float},
+     *     processing: array{min: float, proc: float, upf: float, sport: float}}
      */
     public function get(int $userId, string $id): array
     {
@@ -100,7 +102,7 @@ final class ShakeService
         }
         $shake = $this->shake($size, $liquid, $powder, $config['grams']);
 
-        return ['name' => $shake['name'], 'nutrients' => $shake['nutrients']];
+        return ['name' => $shake['name'], 'nutrients' => $shake['nutrients'], 'processing' => $shake['processing']];
     }
 
     /**
@@ -128,7 +130,8 @@ final class ShakeService
 
     /**
      * @return array{id: string, size: string, liquid: string, name: string, label: string,
-     *     nutrients: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float}}
+     *     nutrients: array{kcal: float, protein: float, carbs: float, sugar: float, fat: float},
+     *     processing: array{min: float, proc: float, upf: float, sport: float}}
      */
     private function shake(string $size, string $liquid, Food $powder, int $grams): array
     {
@@ -149,6 +152,11 @@ final class ShakeService
             'name' => "Shake {$sizeLabel} · {$liquidLabel}",
             'label' => "{$sizeLabel} · {$liquidLabel}",
             'nutrients' => $nutrients,
+            // Milk is NOVA 1, the protein powder counts as a supplement (not rated, D-190).
+            'processing' => Processing::add(
+                Processing::split(1, 'dairy', $per100['kcal'] * $ml / 100),
+                Processing::split(null, 'supplements', $b['kcal']),
+            ),
         ];
     }
 

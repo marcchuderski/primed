@@ -26,6 +26,8 @@ final class Entry
         public readonly ?string $basis = null,
         public readonly ?float $packageAmount = null,
         public readonly ?float $pieceWeight = null,
+        /** @var array{min: float, proc: float, upf: float, sport: float} kcal by processing (D-190) */
+        public readonly array $processing = ['min' => 0.0, 'proc' => 0.0, 'upf' => 0.0, 'sport' => 0.0],
     ) {
     }
 
