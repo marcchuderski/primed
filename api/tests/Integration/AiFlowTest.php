@@ -166,6 +166,38 @@ final class AiFlowTest extends ApiTestCase
         self::assertSame(4, $nothing['remainingToday']);
     }
 
+    public function testEstimatesFromADescriptionWithoutPhoto(): void
+    {
+        $this->enable();
+        $this->aiPoster->response = FakePoster::answer(self::CAKE);
+        $response = $this->call('POST', '/api/v1/ai/food-photo', [
+            'mode' => 'food',
+            'hint' => 'Zupfkuchen von Bäckerei Schwerdtner',
+        ]);
+        self::assertSame(200, $response->status, $response->body);
+        $result = self::json($response)['result'];
+        self::assertIsArray($result);
+        self::assertSame('medium', $result['confidence']);
+        $sent = $this->aiPoster->requests[0]['body'] ?? '';
+        self::assertStringNotContainsString('inline_data', $sent);
+        self::assertStringContainsString('Es gibt kein Foto', $sent);
+        self::assertSame(4, self::json($response)['remainingToday']);
+
+        // Own weight without photo: still not "high".
+        $this->aiPoster->response = FakePoster::answer(self::CAKE);
+        $weighed = self::json($this->call('POST', '/api/v1/ai/food-photo', [
+            'mode' => 'food', 'hint' => 'Zupfkuchen', 'weightG' => 120,
+        ]))['result'];
+        self::assertIsArray($weighed);
+        self::assertSame('medium', $weighed['confidence']);
+
+        // Neither photo nor description, or a label without photo: refused before calling the AI.
+        $before = count($this->aiPoster->requests);
+        self::assertSame(422, $this->call('POST', '/api/v1/ai/food-photo', ['mode' => 'food'])->status);
+        self::assertSame(422, $this->call('POST', '/api/v1/ai/food-photo', ['mode' => 'label', 'hint' => 'x'])->status);
+        self::assertCount($before, $this->aiPoster->requests);
+    }
+
     public function testRetriesOnceWhenTheNetworkHiccups(): void
     {
         $this->enable();

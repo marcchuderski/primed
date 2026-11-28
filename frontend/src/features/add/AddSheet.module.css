@@ -261,6 +261,22 @@
 
 /* Photo + AI (D-197, proposal 01 variant A): next to the scan button, tonal with the icon in accent text. */
 .ai {
+  position: relative;
   background: var(--tonal);
   color: var(--accent-text);
+}
+
+/* "KI" tag at the top right (D-200), same word as the tag in library and search. */
+.aiBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  padding: 2px 5px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 800 10px/1.2 var(--font-text);
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 0 2px var(--surface);
 }

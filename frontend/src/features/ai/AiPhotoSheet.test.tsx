@@ -125,7 +125,7 @@ describe('Photo + AI (10.8, D-197)', () => {
 
     const sheet = screen.getByRole('dialog', { name: 'Mit Foto erfassen' });
     expect(within(sheet).getByText('Heute noch 5 von 5 Fotos')).toBeInTheDocument();
-    expect(within(sheet).getByRole('button', { name: /Auswerten/ })).toBeDisabled();
+    expect(within(sheet).getByRole('button', { name: /Ohne Foto schätzen/ })).toBeDisabled();
     const [camera] = sheet.querySelectorAll<HTMLInputElement>('input[type="file"]');
     if (camera === undefined) {
       throw new Error('camera input missing');
@@ -183,6 +183,50 @@ describe('Photo + AI (10.8, D-197)', () => {
     }
     await userEvent.upload(camera, new File(['x'], 'k.jpg', { type: 'image/jpeg' }));
     expect(within(sheet).getByRole('button', { name: /Auswerten/ })).toBeDisabled();
+  });
+});
+
+describe('Description without photo (D-200)', () => {
+  const fetchMock = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchMock);
+    fetchMock.mockReset();
+    fetchMock.mockImplementation((input) => {
+      const url = urlOf(input);
+      const data = url.endsWith('/ai/food-photo')
+        ? { result: cake, offMatches: [], remainingToday: 4 }
+        : url.includes('/shakes')
+          ? { shakes: [] }
+          : { dishes: [] };
+      return Promise.resolve(new Response(JSON.stringify(data)));
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('estimates food from a description alone, not a nutrition label', async () => {
+    render(
+      <AddFlow day={day} eatenBefore={zero} ai={aiOn} onClose={() => undefined} onAdded={() => undefined} />,
+    );
+    const camera = screen.getByRole('button', { name: 'Mit Foto und KI erfassen' });
+    expect(camera).toHaveTextContent('KI');
+    await userEvent.click(camera);
+    const sheet = screen.getByRole('dialog', { name: 'Mit Foto erfassen' });
+    expect(within(sheet).getByRole('button', { name: /Ohne Foto schätzen/ })).toBeDisabled();
+    await userEvent.type(within(sheet).getByLabelText('Hinweis oder Beschreibung'), 'Zupfkuchen');
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Nährwerttabelle' }));
+    expect(within(sheet).getByRole('button', { name: /Auswerten/ })).toBeDisabled();
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Essen' }));
+    await userEvent.click(within(sheet).getByRole('button', { name: /Ohne Foto schätzen/ }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Zupfkuchen Bäckerei Schwerdtner' }),
+    ).toBeInTheDocument();
+    const call = fetchMock.mock.calls.find(([u]) => urlOf(u).endsWith('/ai/food-photo'));
+    const raw = call?.[1]?.body;
+    expect(JSON.parse(typeof raw === 'string' ? raw : 'null')).toEqual({ mode: 'food', hint: 'Zupfkuchen' });
   });
 });
 

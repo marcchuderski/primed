@@ -24,7 +24,7 @@ final class FoodPhotoResult
      *     reason: string, offQuery: string|null, uncertain: list<string>}|null null if nothing was recognized
      * @throws AiUnusable
      */
-    public static function normalize(array $a, string $mode, ?int $weightG): ?array
+    public static function normalize(array $a, string $mode, ?int $weightG, bool $withPhoto = true): ?array
     {
         if (($a['recognized'] ?? null) !== true) {
             return null;
@@ -60,8 +60,8 @@ final class FoodPhotoResult
             throw new AiUnusable('no name');
         }
         $confidence = self::oneOf($a['confidence'] ?? null, self::CONFIDENCE) ?? 'low';
-        if ($mode === 'food' && $weightG === null && $confidence === 'high') {
-            $confidence = 'medium'; // an estimated amount is never certain (screens 03)
+        if ($mode === 'food' && ($weightG === null || !$withPhoto) && $confidence === 'high') {
+            $confidence = 'medium'; // an estimated amount or a description without photo is never certain
         }
         $uncertain = [];
         if (is_array($a['uncertain'] ?? null)) {

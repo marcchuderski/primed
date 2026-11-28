@@ -19,10 +19,11 @@ final class GeminiClient
 
     /**
      * @param 'food'|'label' $mode
+     * @param string|null $imageBase64 null: estimate from the description only (D-200)
      * @return array<mixed> the JSON object the model answered with
      * @throws AiUnavailable
      */
-    public function analyze(string $mode, string $imageBase64, string $mimeType, ?string $hint, ?int $weightG): array
+    public function analyze(string $mode, ?string $imageBase64, ?string $mimeType, ?string $hint, ?int $weightG): array
     {
         if (!$this->config->configured()) {
             throw new AiUnavailable('not configured');
@@ -30,10 +31,12 @@ final class GeminiClient
         $body = [
             'contents' => [[
                 'role' => 'user',
-                'parts' => [
-                    ['text' => FoodPhotoPrompt::build($mode, $hint, $weightG)],
-                    ['inline_data' => ['mime_type' => $mimeType, 'data' => $imageBase64]],
-                ],
+                'parts' => $imageBase64 === null || $mimeType === null
+                    ? [['text' => FoodPhotoPrompt::build($mode, $hint, $weightG, false)]]
+                    : [
+                        ['text' => FoodPhotoPrompt::build($mode, $hint, $weightG, true)],
+                        ['inline_data' => ['mime_type' => $mimeType, 'data' => $imageBase64]],
+                    ],
             ]],
             'generationConfig' => [
                 'responseMimeType' => 'application/json',

@@ -79,8 +79,11 @@ export function AiPhotoSheet(props: AiPhotoSheetProps) {
     }
   }
 
+  // Food can also be estimated from a description alone (D-200); a nutrition label needs the photo.
+  const canAnalyze = photo !== null || (mode === 'food' && hint.trim() !== '');
+
   async function analyze() {
-    if (photo === null) {
+    if (!canAnalyze) {
       return;
     }
     const id = ++run.current;
@@ -89,7 +92,7 @@ export function AiPhotoSheet(props: AiPhotoSheetProps) {
     try {
       const result = await analyzePhoto({
         mode,
-        image: photo.base64,
+        image: photo === null ? null : photo.base64,
         hint: hint.trim() === '' ? null : hint.trim(),
         weightG: mode === 'food' ? ownWeight : null,
       });
@@ -207,7 +210,11 @@ export function AiPhotoSheet(props: AiPhotoSheetProps) {
             <>
               <label className={styles['field']}>
                 <span className={styles['label']}>
-                  {mode === 'label' ? 'Produktname (optional)' : 'Hinweis (optional)'}
+                  {mode === 'label'
+                    ? 'Produktname (optional)'
+                    : photo === null
+                      ? 'Hinweis oder Beschreibung'
+                      : 'Hinweis (optional)'}
                 </span>
                 <input
                   value={hint}
@@ -264,7 +271,9 @@ export function AiPhotoSheet(props: AiPhotoSheetProps) {
                 <span>
                   {mode === 'label'
                     ? 'Tabelle gerade und vollständig aufnehmen. Hat die Packung einen Barcode, ist Scannen meist genauer.'
-                    : 'Schätzung, kann deutlich danebenliegen. Keine Personen fotografieren. Das Foto geht nur zur Auswertung an Google Gemini und wird nicht gespeichert.'}
+                    : photo === null
+                      ? 'Kein Foto zur Hand? Eine Beschreibung reicht, z. B. „Zupfkuchen von Bäckerei X“. Die KI schätzt dann typische Werte und ein übliches Stück.'
+                      : 'Schätzung, kann deutlich danebenliegen. Keine Personen fotografieren. Das Foto geht nur zur Auswertung an Google Gemini und wird nicht gespeichert.'}
                 </span>
               </p>
             </>
@@ -288,12 +297,9 @@ export function AiPhotoSheet(props: AiPhotoSheetProps) {
               Abbrechen
             </Button>
           ) : (
-            <Button
-              block
-              disabled={photo === null || props.remainingToday <= 0}
-              onClick={() => void analyze()}
-            >
-              <Sparkles size={18} strokeWidth={2.2} aria-hidden="true" /> Auswerten
+            <Button block disabled={!canAnalyze || props.remainingToday <= 0} onClick={() => void analyze()}>
+              <Sparkles size={18} strokeWidth={2.2} aria-hidden="true" />{' '}
+              {photo === null && mode === 'food' ? 'Ohne Foto schätzen' : 'Auswerten'}
             </Button>
           )}
           <p className={styles['counter']}>

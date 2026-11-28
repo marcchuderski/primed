@@ -32,8 +32,8 @@ export interface AiAnswer {
 
 export interface AiRequest {
   mode: AiMode;
-  /** Base64 of the downscaled JPEG, without data: prefix. */
-  image: string;
+  /** Base64 of the downscaled JPEG, without data: prefix; null = estimate from the description (D-200). */
+  image: string | null;
   hint: string | null;
   weightG: number | null;
 }
@@ -98,8 +98,7 @@ export function parseAiResult(v: unknown): AiResult | null {
 export async function analyzePhoto(request: AiRequest): Promise<AiAnswer> {
   const data = await apiRequest('POST', '/ai/food-photo', {
     mode: request.mode,
-    mimeType: 'image/jpeg',
-    image: request.image,
+    ...(request.image === null ? {} : { mimeType: 'image/jpeg', image: request.image }),
     ...(request.hint === null ? {} : { hint: request.hint }),
     ...(request.weightG === null || request.mode === 'label' ? {} : { weightG: request.weightG }),
   });

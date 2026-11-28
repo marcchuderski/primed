@@ -250,6 +250,7 @@ Aus Gerichten und Bibliothek die Optionen wählen, die die offenen Werte (bis Ch
 
 Nur für freigegebene Konten (Betreiber) und nur, wenn unter Einstellungen › KI-Funktionen eingeschaltet (geht nur mit Gemini-Key auf dem Server; Einschalten ist die Einwilligung). Im Hinzufügen-Sheet steht dann neben „Barcode scannen“ ein Kamera-Knopf.
 - **Essen:** Foto, optional Hinweis („Zupfkuchen von Bäckerei X“), Gewicht von der KI geschätzt oder selbst angegeben. Ergebnis: „…“, Makros der Portion, Werte pro 100 g, Sicherheit (hoch/mittel/niedrig; geschätztes Gewicht höchstens mittel), Begründung, „Danach offen“, Namensvorschlag (änderbar). Aktionen: „Hinzufügen · Uhrzeit“, „Bearbeiten“ (Produktformular), „Neues Foto“.
+- **Ohne Foto (D-200):** Im Modus „Essen“ reicht eine Beschreibung („Ohne Foto schätzen“); die KI nimmt typische Werte und ein übliches Stück, Sicherheit höchstens mittel.
 - **Nährwerttabelle:** KI liest die Werte ab (unsichere markiert), „Speichern und Menge wählen“ oder „Werte ändern“.
 - **Open Food Facts:** Erkennt die KI ein Marken- oder Kettenprodukt, zeigt Primed bis zu 3 Treffer aus der Online-Suche zum Übernehmen (echte Werte statt Schätzung).
 - Gespeichert wird ein normales Produkt mit Tag „KI“. Höchstens 5 Fotos am Tag. Das Foto wird auf dem Gerät verkleinert, nur zur Auswertung an Google Gemini geschickt (bezahlter Tarif, kein Training) und nicht gespeichert.

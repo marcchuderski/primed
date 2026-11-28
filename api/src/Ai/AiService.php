@@ -90,10 +90,17 @@ final class AiService
         }
         $input = $input->only('mode', 'image', 'mimeType', 'hint', 'weightG');
         $mode = $input->enum('mode', ['food', 'label'], 'Modus');
-        $mime = $input->enum('mimeType', ['image/jpeg', 'image/png'], 'Bildformat');
-        $image = self::image($input->has('image') ? $input->text('image', 1, 2_100_000, 'Foto') : '', $mime);
         $hint = $input->has('hint') && $input->nullableText('hint') !== null
             ? $input->text('hint', 1, 120, 'Hinweis')
+            : null;
+        // Without a photo only food with a description can be estimated (D-200); a label always needs one.
+        $withPhoto = $input->has('image') && !$input->isNull('image');
+        if (!$withPhoto && ($mode === 'label' || $hint === null)) {
+            throw Input::invalid('Bitte mach ein Foto oder beschreib das Essen.');
+        }
+        $mime = $withPhoto ? $input->enum('mimeType', ['image/jpeg', 'image/png'], 'Bildformat') : null;
+        $image = $withPhoto && $mime !== null
+            ? self::image($input->text('image', 1, 2_100_000, 'Foto'), $mime)
             : null;
         $weight = $mode === 'food' && $input->has('weightG')
             ? $input->nullableInt('weightG', 1, 3000, 'Gewicht')
@@ -106,7 +113,7 @@ final class AiService
                 throw new AiUnavailable('no client');
             }
             $answer = $client->analyze($mode, $image, $mime, $hint, $weight);
-            $result = FoodPhotoResult::normalize($answer, $mode, $weight);
+            $result = FoodPhotoResult::normalize($answer, $mode, $weight, $image !== null);
         } catch (AiUnavailable) {
             throw new HttpException(
                 503,

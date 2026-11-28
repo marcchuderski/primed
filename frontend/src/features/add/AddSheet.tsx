@@ -210,6 +210,9 @@ export function AddSheet({
       {onAi !== undefined && (
         <button type="button" className={styles['ai']} aria-label="Mit Foto und KI erfassen" onClick={onAi}>
           <Camera size={22} strokeWidth={2.2} aria-hidden="true" />
+          <span className={styles['aiBadge']} aria-hidden="true">
+            KI
+          </span>
         </button>
       )}
     </div>

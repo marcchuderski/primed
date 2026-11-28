@@ -15,6 +15,7 @@ export const RELEASES: readonly Release[] = [
     date: '2026-11-28',
     changes: [
       'Essen per Foto: Teller oder Nährwerttabelle fotografieren, die KI schätzt die Werte, du bestätigst',
+      'Auch ohne Foto: einfach beschreiben, z. B. „Zupfkuchen vom Bäcker“, die KI schätzt ein übliches Stück',
       'Treffer bei Open Food Facts: erkennt die KI ein Markenprodukt, kannst du die echten Werte übernehmen',
       'Tag „KI“: per Foto angelegte Produkte sind in Bibliothek und Suche markiert',
       'Online-Suche geht wieder: Open Food Facts hatte seine Suche umgebaut',
