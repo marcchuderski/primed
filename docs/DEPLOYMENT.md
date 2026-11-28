@@ -52,3 +52,4 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 | 017 | `017_recategorize_library.sql` | 2026-10-20 |
 | 018 | `018_stats_excluded.sql` | offen (nächstes Release, Version 1.4.0) |
 | 019 | `019_body_weight_checkpoint.sql` | offen (nächstes Release, Version 1.7.0): Spalte `body_weight_kg`, Checkpoint-Standard 2 h, setzt bestehende 3 h auf 2 h |
+| 020 | `020_processing.sql` | offen (nächstes Release, Version 1.7.0): NOVA-Spalten, Richtwert-Einordnung, OFF-Cache leeren. **Danach per SSH** im Ordner `primed-app/`: `php bin/processing-backfill.php` (~1 s je Produkt mit Barcode, wiederholbar) |

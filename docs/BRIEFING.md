@@ -219,6 +219,8 @@ Aus Gerichten und Bibliothek die Optionen wählen, die die offenen Werte (bis Ch
 
 **Monat:** Bilanzkarte wie Woche, Kalender mit Statusfarbe pro Tag, Markierung für Trainingstage und heute.
 
+**Verarbeitung (D-190):** In Woche, Monat und Jahr zeigt eine Karte unter den Bilanzen, wie sich die Kalorien der gezählten Tage auf unverarbeitet (NOVA 1), verarbeitet (NOVA 2–3) und hochverarbeitet (NOVA 4) verteilen. Bewertet wird nur der Anteil Hochverarbeitetes an den kcal mit bekannter NOVA-Gruppe: **unter 20 %** wenig (Oliv ✓), **20–40 %** mittel (Ocker), **ab 40 %** viel (Altrosa ↑). Dazu ein kurzer Hinweis, drei Texte je Stufe, stabil pro Zeitraum (`domain/processing.ts`). Proteinpulver und Supplements (Kategorie Supplements, Pulver im Shake) zählen nicht mit und werden genannt; unter 50 % Abdeckung heißt die Einordnung „unsicher“. Quellen: Monteiro et al. 2019 (NOVA), Hall et al. 2019 (Cell Metab, ~500 kcal/Tag mehr ad libitum), Lane et al. 2024 (BMJ, 32 Endpunkte), Dosis-Wirkungs-Metaanalyse 2025 (Syst Rev, ~+10 % Gesamtmortalität je +10 % Anteil), Mertens et al. 2022 (Eur J Nutr, Europa 14–44 % der Energie). Bis auf Hall beobachtend, die Texte sprechen deshalb von Zusammenhängen. Die NOVA-Gruppe kommt von Open Food Facts (Barcode, Online-Suche) und für die gemeinsamen Richtwerte aus einer eigenen Einordnung (Migration 020); Einträge speichern einen kcal-Schnappschuss je Stufe, Gerichte rechnen ihn aus den Zutaten, Shakes zählen Milch als NOVA 1.
+
 **Jahr:** Bilanzkarte, Monatsbilanzen als Balken über/unter der Nulllinie, Liste der Monate mit Ø Protein und Tagen im Rahmen.
 
 ## 12. Menü und Einstellungen

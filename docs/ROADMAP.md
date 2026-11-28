@@ -104,7 +104,7 @@ Reihenfolge (Nutzer, 2026-10-17): 7.1 und 7.3 vor Phase 6. Geändert (Nutzer, 20
 |---|---|---|
 | 10.1 | Trainings-Zielwerte nach Uhrzeit: bei Training vormittags/mittags/früher Nachmittag statt Tagessoll (z. B. 1.700 kcal um 10 Uhr) ein Mindestmaß an KH/kcal bis kurz vor dem Training. Bedarf aus der Differenz Trainingstag ↔ Ruhetag ableiten (Intensität). Darstellung im Balken noch offen. → Bedarf nach Uhrzeit und Körpergewicht, Checkpoint − 2 h, Marker auch in „Danach offen“ (D-188) | fertig |
 | 10.2 | Trainings nach kcal-Abweichung sortieren (klein → groß): Ruhetag zuerst, dann kcal aufsteigend, überall gleich (D-189) | fertig |
-| 10.3 | Verarbeitungsgrad (NOVA o. ä. aus Open Food Facts) im Verlauf auswerten: Anteile, Grenzwerte, passende Texte. Welche Felder die Schnittstelle liefert, vorab prüfen. | geplant |
+| 10.3 | Verarbeitungsgrad (NOVA o. ä. aus Open Food Facts) im Verlauf auswerten: Anteile, Grenzwerte, passende Texte. Welche Felder die Schnittstelle liefert, vorab prüfen. → NOVA-Gruppe, Karte „Verarbeitung“ in Woche/Monat/Jahr mit Schwellen und Hinweistexten, Nachtrags-Skript (D-190) | fertig |
 | 10.4 | Pull-to-Refresh; Fix: manchmal bleibt nur das Skeleton stehen, bis die App neu geöffnet wird | geplant |
 | 10.5 | Entwürfe beim Hinzufügen von Gerichten/Produkten behalten, wenn man auf dem Handy die App wechselt | geplant |
 | 10.6 | Zutaten von Gerichten in der Bibliothek speichern; bestehende Gerichte von Nutzer 1 nachträglich migrieren | geplant |
