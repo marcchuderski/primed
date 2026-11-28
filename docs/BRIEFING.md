@@ -256,7 +256,7 @@ Runterziehen ganz oben lädt den aktuellen Screen neu (nur ohne offenes Sheet). 
 
 ## 14. Bewusst nicht enthalten
 
-Mahlzeiten-Slots · gespeicherte Kombis · Foto der Nährwerttabelle · Foto mehrerer Packungen · Export · KI im MVP · Offline-Modus · Bottom-Navigation · separate Trainingsarten · Ampel-Farben. Details und Gründe in `docs/DECISIONS.md`.
+Mahlzeiten-Slots · gespeicherte Kombis · Foto der Nährwerttabelle (wird mit 10.8 KI-Foto neu bewertet, Plan in ROADMAP) · Foto mehrerer Packungen · Export · KI im MVP · Offline-Modus · Bottom-Navigation · separate Trainingsarten · Ampel-Farben. Details und Gründe in `docs/DECISIONS.md`.
 
 ## 15. Geklärte Punkte
 

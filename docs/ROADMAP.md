@@ -109,7 +109,40 @@ Reihenfolge (Nutzer, 2026-10-17): 7.1 und 7.3 vor Phase 6. Geändert (Nutzer, 20
 | 10.5 | Entwürfe beim Hinzufügen von Gerichten/Produkten behalten, wenn man auf dem Handy die App wechselt → Entwurf im Gerät, 24 h, an den Nutzer gebunden (D-192) | fertig (auf dem iPhone noch zu prüfen) |
 | 10.6 | Zutaten von Gerichten in der Bibliothek speichern; bestehende Gerichte von Nutzer 1 nachträglich migrieren → neue Zutaten als Markenprodukt, Migration 021 stellt bestehende „Zutaten“ um (D-193) | fertig |
 | 10.7 | Fix: Meldung „Eingabe widerrufen“ erscheint oft nach Entsperren des Bildschirms → Eingabefeld verliert beim Verlassen der App den Fokus (D-194) | fertig (auf dem iPhone noch zu prüfen) |
-| 10.8 | Essen per Foto + KI hinzufügen (Gemini API), eigenes Kamera-+-KI-Symbol neben manuell/Barcode; **Version 2.0**. Ablauf: Foto, optional Hinweistext (z. B. „Zupfkuchen von Bäckerei X“), Wahl „Gewicht schätzen“ oder eigenes Gewicht (pro 100 g vs. ganze Portion), Ergebnis im normalen Datenformat inkl. Kategorie und Maßen, Bestätigung („Sieht nach … aus, Makros …, jetzt hinzufügen?“), Nutzungshinweise. Hängt mit L.1 zusammen. Offen: Datenschutz des kostenlosen Tarifs, API-Key nur serverseitig. | geplant |
+| 10.8 | Essen per Foto + KI hinzufügen (Foto vom Essen und Foto der Nährwerttabelle), Version 2.0 – Plan unten | blockiert (Anbieter und Tarif offen: Nutzerentscheidung, siehe Plan) |
+
+### Plan 10.8 – Essen per Foto + KI (Version 2.0)
+
+Stand 2026-11-28, vom Nutzer zurückgestellt. Umsetzung erst nach Entscheidung über Anbieter und Tarif.
+
+**Funktion**
+- Neuer Weg im Hinzufügen-Sheet neben Suche und Barcode: Symbol Kamera + KI (`lucide-react`, z. B. `Camera` mit `Sparkles`).
+- Zwei Modi: **Foto vom Essen** (KI erkennt Gericht/Lebensmittel und schätzt Nährwerte) und **Foto der Nährwerttabelle** (KI liest die Werte pro 100 g/ml bzw. pro Portion ab; ersetzt die frühere Ablehnung „Foto der Nährwerttabelle“ aus D-014, die mit 10.8 auf Nutzerwunsch neu bewertet wird).
+- Optionaler Hinweistext, z. B. „Zupfkuchen von Bäckerei X“, der mitgeschickt wird.
+- Abfrage vorab: **Gewicht schätzen lassen** oder **eigenes Gewicht angeben**. Mit Gewicht liefert die KI Werte pro 100 g und Primed rechnet die Portion; ohne Gewicht schätzt die KI die ganze Portion samt Gewicht.
+- Antwort im Primed-Format: Name, Kategorie (eine der zehn), Basis (100 g/100 ml/Stück), kcal, Protein, KH, Zucker, Fett, Packungs-/Portionsgröße, Konfidenz und kurze Begründung.
+- Bestätigung vor dem Speichern: „Sieht nach … aus: X kcal, Y g Protein … Jetzt hinzufügen?“ mit Bearbeiten (Produktformular vorbefüllt) und Abbrechen. Gespeichert wird wie ein manuelles Produkt (Quelle `ai`), danach Mengen-Sheet wie gewohnt.
+- Nutzungshinweise im Sheet: Schätzung, kann deutlich danebenliegen; keine Personen fotografieren; Foto wird nur zur Auswertung an den Anbieter geschickt und von Primed nicht gespeichert.
+
+**Technik und Sicherheit**
+- Aufruf nur über die API (neuer Endpunkt, z. B. `POST /v1/ai/food-photo`), API-Key nur in `.env` auf dem Server, nie im Frontend.
+- Bild clientseitig verkleinern (z. B. max. 1024 px, JPEG), Größenlimit serverseitig (z. B. 1,5 MB), nur JPEG/PNG/HEIC→JPEG, Magic-Bytes prüfen; Body-Limit der API dafür gezielt anheben.
+- Ausgehende Anfrage über `CurlFetcher` mit Host-Allowlist für den gewählten Anbieter.
+- Antwort der KI ist nicht vertrauenswürdig (OWASP LLM05): strukturierte Ausgabe (JSON-Schema), serverseitig validieren wie `FoodInput`, Plausibilitätsgrenzen wie bei OFF; nur Text über React.
+- Rate-Limit je User (z. B. 20 Fotos/Tag) und Kostenobergrenze beim Anbieter.
+- Kein Speichern der Fotos auf dem Server, nur das bestätigte Produkt.
+- Datenschutz: Fotos sind personenbezogen möglich (Personen, Umgebung) und gesundheitsnah → Hinweis, Einwilligung beim ersten Benutzen, Auftragsverarbeitung/Bedingungen des Anbieters prüfen.
+- Version 2.0, Security Audit, neue Abhängigkeiten vermeiden (HTTP über vorhandenen Fetcher).
+
+**Anbieter (Recherche 2026-11-28)**
+| Option | Kosten | Daten | Zulässig für Primed |
+|---|---|---|---|
+| Gemini API, Gratis-Tarif | 0 € | Für Nutzer im EWR gelten laut Bedingungen (Stand 23.03.2026) die Datenregeln des bezahlten Tarifs (kein Training) | Bedingungen: Apps für Nutzer im EWR nur mit bezahltem Tarif; Nutzung „für berufliche/geschäftliche Zwecke, nicht für Verbraucher“, ab 18. Für reine Eigennutzung Grauzone (keine Rechtsberatung) |
+| Gemini API, bezahlt (z. B. Flash-Lite) | Cent-Bereich pro Monat bei wenigen Nutzern | kein Training, Logs nur befristet zur Missbrauchserkennung | ja |
+| NVIDIA API Catalog, „Free Endpoint“ | Gratis-Credits | Eingaben dürfen zur Verbesserung von NVIDIA-Produkten genutzt werden (§ 3.3); keine Gesundheits-/personenbezogenen Daten (§ 4.3) | **nein**: nur „internal testing and evaluation, not in production“ (§ 1.2, § 1.4); Produktion nur mit Abo |
+| Claude API | Cent-Bereich | kein Training mit API-Daten | ja |
+
+Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide mit Tageslimit. Offen für den Nutzer: Anbieter, Tarif, Kostenobergrenze, ob Freunde das Feature bekommen.
 
 ## Später / vielleicht
 

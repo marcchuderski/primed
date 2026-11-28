@@ -11,6 +11,21 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '1.7.0',
+    date: '2026-11-28',
+    changes: [
+      'Ziel bis zum Training: richtet sich nach Uhrzeit und Bedarf, Training am Mittag verlangt weniger als am Abend',
+      'Körpergewicht: optional unter Checkpoints, für einen genaueren Bedarf vor dem Training',
+      'Trainingsziel beim Hinzufügen: Striche in „Danach offen“ zeigen, was bis zum Training erreicht sein soll',
+      'Verarbeitung im Verlauf: wie viel deiner Kalorien unverarbeitet, verarbeitet oder hochverarbeitet war, mit kurzen Tipps',
+      'Tagesarten sortiert: Ruhetag zuerst, dann nach Kalorien',
+      'Aktualisieren: Seite oben nach unten ziehen, hängende Ladeanzeigen gibt es nicht mehr',
+      'Entwürfe bleiben: halb angelegte Produkte und Gerichte sind nach einem App-Wechsel noch da',
+      'Zutaten überall: im Gericht angelegte Lebensmittel findest du auch beim normalen Hinzufügen',
+      'Weniger „Eingabe widerrufen“: nach dem Entsperren fragt das iPhone seltener nach',
+    ],
+  },
+  {
     version: '1.6.0',
     date: '2026-10-29',
     changes: [
