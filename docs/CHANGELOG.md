@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-28 – Version 2.0.1: Foto-Sheet kompakter
+- Foto-Box ohne Mindesthöhe, weniger Innenabstand, Vorschau höchstens 180 px: das Foto-Sheet passt auf einen iPhone-13-Bildschirm (D-202).
+
 ## 2026-11-28 – Entwicklungswerkzeuge
 - typescript-eslint 8.71.2 → 8.73.0, eslint 10.13.0 → 10.15.0 (minimatch-Fund GHSA-g3hv-75wg-m249 behoben, `npm audit`: 0, D-201). Keine Änderung an der App.
 

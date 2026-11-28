@@ -11,6 +11,11 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.0.1',
+    date: '2026-11-28',
+    changes: ['Foto erfassen kompakter: alles passt auf einen Bildschirm, ohne zu scrollen'],
+  },
+  {
     version: '2.0.0',
     date: '2026-11-28',
     changes: [
