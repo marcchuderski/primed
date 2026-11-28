@@ -17,6 +17,7 @@ export const RELEASES: readonly Release[] = [
       'Essen per Foto: Teller oder Nährwerttabelle fotografieren, die KI schätzt die Werte, du bestätigst',
       'Treffer bei Open Food Facts: erkennt die KI ein Markenprodukt, kannst du die echten Werte übernehmen',
       'Tag „KI“: per Foto angelegte Produkte sind in Bibliothek und Suche markiert',
+      'Online-Suche geht wieder: Open Food Facts hatte seine Suche umgebaut',
       'KI-Funktionen: in den Einstellungen ein- und ausschaltbar',
       'Neuer Name: „Verarbeitungsgrad von Lebensmitteln (NOVA)“ in den Einstellungen',
     ],

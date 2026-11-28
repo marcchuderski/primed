@@ -124,12 +124,16 @@ final class AiFlowTest extends ApiTestCase
     {
         $this->enable();
         $this->aiPoster->response = FakePoster::answer(['offQuery' => 'KFC Crispy Strips'] + self::CAKE);
-        $this->offFetcher->responses['search.openfoodfacts.org'] = (string) json_encode(['hits' => [[
+        // New search index: only the code; the product API delivers the values (D-199).
+        $this->offFetcher->responses['search.openfoodfacts.org'] = (string) json_encode([
+            'hits' => [['code' => '4006381333931', 'product_name_de' => 'KFC Original Crispy Strips']],
+        ]);
+        $this->offFetcher->responses['/product/4006381333931'] = (string) json_encode(['status' => 1, 'product' => [
             'code' => '4006381333931',
             'product_name' => 'KFC Original Crispy Strips',
             'nutriments' => ['energy-kcal_100g' => 255, 'proteins_100g' => 18, 'carbohydrates_100g' => 15,
                 'sugars_100g' => 1, 'fat_100g' => 14],
-        ]]]);
+        ]]);
         $matches = self::json($this->photo())['offMatches'];
         self::assertIsArray($matches);
         self::assertCount(1, $matches);
@@ -160,6 +164,46 @@ final class AiFlowTest extends ApiTestCase
         $nothing = self::json($this->photo());
         self::assertNull($nothing['result']);
         self::assertSame(4, $nothing['remainingToday']);
+    }
+
+    public function testRetriesOnceWhenTheNetworkHiccups(): void
+    {
+        $this->enable();
+        $this->aiPoster->response = FakePoster::answer(self::CAKE);
+        $this->aiPoster->hiccups = 1;
+        self::assertSame(200, $this->photo()->status);
+        self::assertCount(2, $this->aiPoster->requests);
+        $this->aiPoster->hiccups = 2;
+        self::assertSame(503, $this->photo()->status);
+    }
+
+    public function testBrandMatchesComeFirstAndBrandWordsAreDroppedWhenNothingIsFound(): void
+    {
+        $this->enable();
+        $this->aiPoster->response = FakePoster::answer(
+            ['offQuery' => 'Spreewaldhof Gourmet-Rotkohl', 'brand' => 'Spreewaldhof'] + self::CAKE,
+        );
+        $hit = static fn (string $code, string $brand): array => [
+            'code' => $code, 'product_name' => 'Gourmet-Rotkohl', 'brands' => $brand,
+            'nutriments' => ['energy-kcal_100g' => 60, 'proteins_100g' => 1.1, 'carbohydrates_100g' => 12,
+                'sugars_100g' => 10, 'fat_100g' => 0.2],
+        ];
+        // The full query finds nothing (fake: only the short one is answered).
+        $this->offFetcher->responses['spreewaldhof+gourmet'] = (string) json_encode(['hits' => []]);
+        $this->offFetcher->responses['search.openfoodfacts.org'] = (string) json_encode(['hits' => [
+            $hit('4006381333931', 'Greenland'),
+            $hit('4000417025005', 'Spreewaldhof'),
+        ]]);
+        $matches = self::json($this->photo())['offMatches'];
+        self::assertIsArray($matches);
+        self::assertIsArray($matches[0]);
+        self::assertSame('Spreewaldhof', $matches[0]['brand']);
+        $searches = array_values(array_filter(
+            $this->offFetcher->requests,
+            static fn (string $u): bool => str_contains($u, 'search.openfoodfacts.org'),
+        ));
+        self::assertCount(2, $searches);
+        self::assertStringContainsString('q=gourmet+rotkohl', $searches[1]);
     }
 
     public function testFailedAttemptsAreLimitedPerHour(): void

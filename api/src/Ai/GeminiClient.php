@@ -41,11 +41,18 @@ final class GeminiClient
                 'maxOutputTokens' => 2048,
             ],
         ];
-        $raw = $this->http->post(
-            self::BASE . rawurlencode($this->config->model) . ':generateContent',
-            ['Content-Type' => 'application/json', 'x-goog-api-key' => $this->config->apiKey],
-            json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-        );
+        $url = self::BASE . rawurlencode($this->config->model) . ':generateContent';
+        $headers = ['Content-Type' => 'application/json', 'x-goog-api-key' => $this->config->apiKey];
+        $json = json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        try {
+            $raw = $this->http->post($url, $headers, $json);
+        } catch (AiUnavailable $e) {
+            // One retry when the request never got an answer (network hiccup); HTTP errors are not retried.
+            if ($e->getMessage() !== CurlPoster::NO_RESPONSE) {
+                throw $e;
+            }
+            $raw = $this->http->post($url, $headers, $json);
+        }
 
         return self::textJson($raw);
     }

@@ -26,6 +26,11 @@ final class OffClient
     /** Only what the NOVA backfill needs (D-196). */
     private const NOVA_FIELDS = 'code,nova_group,ingredients_text_de,ingredients_text,additives_tags';
     private const HIT_TTL_DAYS = 30;
+    /**
+     * The search index (since 11/2026) no longer returns nutriments or categories: such hits are completed via
+     * the product API (cached per barcode), at most this many per search (D-199).
+     */
+    private const SEARCH_DETAILS = 6;
     private const MISS_TTL_DAYS = 1;
     private const SEARCH_TTL_DAYS = 1;
 
@@ -96,7 +101,8 @@ final class OffClient
             return [];
         }
         $url = self::SEARCH . '?' . http_build_query([
-            'q' => $phrase . ' countries_tags:"en:germany"',
+            // The field is "countries" since 11/2026; "countries_tags" now fails with 400 (D-199).
+            'q' => $phrase . ' countries:"en:germany"',
             'page_size' => 10,
             'langs' => 'de',
             'fields' => self::FIELDS,
@@ -105,8 +111,27 @@ final class OffClient
         $products = [];
         if ($body !== null) {
             $list = self::decode($body)['hits'] ?? [];
+            $details = 0;
             foreach (is_array($list) ? $list : [] as $raw) {
-                $product = is_array($raw) ? OffProduct::fromOff($raw) : null;
+                if (!is_array($raw)) {
+                    continue;
+                }
+                if (is_array($raw['nutriments'] ?? null)) {
+                    $product = OffProduct::fromOff($raw);
+                } elseif (
+                    $details < self::SEARCH_DETAILS
+                    && is_string($raw['code'] ?? null)
+                    && preg_match('/^\d{8,14}$/D', $raw['code']) === 1
+                ) {
+                    $details++;
+                    try {
+                        $product = $this->byBarcode($raw['code']);
+                    } catch (OffUnavailable) {
+                        break; // throttled or down: keep what we have, do not hammer OFF
+                    }
+                } else {
+                    $product = null;
+                }
                 if ($product !== null) {
                     $products[] = $product;
                 }

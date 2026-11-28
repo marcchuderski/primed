@@ -311,7 +311,35 @@ final class FoodsFlowTest extends ApiTestCase
         $this->call('GET', '/api/v1/off/search?q=' . rawurlencode('skyr" OR brands:*x* -natur'));
 
         $url = urldecode($this->offFetcher->requests[0] ?? '');
-        self::assertStringContainsString('q=skyr or brands x natur countries_tags:"en:germany"', $url);
+        self::assertStringContainsString('q=skyr or brands x natur countries:"en:germany"', $url);
+    }
+
+    public function testOnlineSearchCompletesHitsWithoutNutrientsViaTheProductApi(): void
+    {
+        // Search index since 11/2026 (D-199): hits without nutriments; details come from the product API.
+        $hits = [];
+        foreach (range(1, 8) as $i) {
+            $hits[] = ['code' => sprintf('40000000000%02d', $i), 'product_name_de' => 'Rotkohl ' . $i];
+        }
+        $hits[] = ['code' => 'nope', 'product_name_de' => 'kaputt'];
+        $this->offFetcher->responses['search.openfoodfacts.org'] = (string) json_encode(['hits' => $hits]);
+        foreach (range(1, 8) as $i) {
+            $code = sprintf('40000000000%02d', $i);
+            $this->offFetcher->responses['/product/' . $code] = (string) json_encode(['status' => 1, 'product' => [
+                'code' => $code,
+                'product_name' => 'Gourmet-Rotkohl ' . $i,
+                'nutriments' => ['energy-kcal_100g' => 60, 'proteins_100g' => 1.1, 'carbohydrates_100g' => 12,
+                    'sugars_100g' => 10, 'fat_100g' => 0.2],
+            ]]);
+        }
+
+        $products = self::json($this->call('GET', '/api/v1/off/search?q=rotkohl'))['products'] ?? null;
+        self::assertIsArray($products);
+        // At most 6 detail requests per search.
+        self::assertCount(6, $products);
+        self::assertIsArray($products[0]);
+        self::assertSame('Gourmet-Rotkohl 1', $products[0]['name']);
+        self::assertCount(7, $this->offFetcher->requests);
     }
 
     public function testOnlineSearchIsValidatedAndRateLimited(): void
@@ -324,7 +352,7 @@ final class FoodsFlowTest extends ApiTestCase
         }
         self::assertSame(429, $this->call('GET', '/api/v1/off/search?q=skyr-more')->status);
         $first = urldecode($this->offFetcher->requests[0] ?? '');
-        self::assertStringContainsString('skyr0 countries_tags:"en:germany"', $first);
+        self::assertStringContainsString('skyr0 countries:"en:germany"', $first);
     }
 
     /**

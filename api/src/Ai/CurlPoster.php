@@ -12,6 +12,8 @@ final class CurlPoster implements HttpPoster
 {
     private const ALLOWED_HOSTS = ['generativelanguage.googleapis.com'];
     private const MAX_BYTES = 1_048_576;
+    /** Message for "no HTTP answer at all" (DNS, connect, timeout); GeminiClient retries these once. */
+    public const NO_RESPONSE = 'request failed';
 
     public function __construct(private readonly int $timeoutSeconds = 40)
     {
@@ -67,7 +69,7 @@ final class CurlPoster implements HttpPoster
             throw new AiUnavailable('response too large');
         }
         if ($ok === false) {
-            throw new AiUnavailable('request failed');
+            throw new AiUnavailable(self::NO_RESPONSE);
         }
         if ($status !== 200) {
             // Status only; the body may echo parts of the request.

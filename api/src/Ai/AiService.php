@@ -126,7 +126,7 @@ final class AiService
             'result' => $result,
             'offMatches' => $result === null || $result['offQuery'] === null
                 ? []
-                : $this->offMatches($user->id, $result['offQuery']),
+                : $this->offMatches($user->id, $result['offQuery'], $result['brand']),
             'remainingToday' => max(0, $status['remainingToday'] - 1),
         ];
     }
@@ -156,14 +156,39 @@ final class AiService
     }
 
     /**
-     * @return list<array<string, mixed>> at most 3, via the normal online search (cache, rate limit)
+     * Via the normal online search (cache, rate limit), at most 3. OFF often keeps the brand apart from the name,
+     * so without hits the query is tried once more without the brand words (D-199).
+     *
+     * @return list<array<string, mixed>>
      */
-    private function offMatches(int $userId, string $query): array
+    private function offMatches(int $userId, string $query, ?string $brand): array
     {
-        try {
-            $products = $this->foods->searchOnline($userId, mb_substr($query, 0, 60));
-        } catch (HttpException) {
-            return []; // OFF down or search limit: the estimate still stands
+        $queries = [mb_substr($query, 0, 60)];
+        if ($brand !== null) {
+            $withoutBrand = trim((string) preg_replace('/\b' . preg_quote($brand, '/') . '\b/iu', ' ', $query));
+            $withoutBrand = trim((string) preg_replace('/\s+/u', ' ', $withoutBrand));
+            if ($withoutBrand !== $query && mb_strlen($withoutBrand) >= 2) {
+                $queries[] = mb_substr($withoutBrand, 0, 60);
+            }
+        }
+        $products = [];
+        foreach ($queries as $q) {
+            try {
+                $products = $this->foods->searchOnline($userId, $q);
+            } catch (HttpException) {
+                return []; // OFF down or search limit: the estimate still stands
+            }
+            if ($products !== []) {
+                break;
+            }
+        }
+
+        // Products of the recognised brand first (stable otherwise).
+        if ($brand !== null) {
+            $needle = mb_strtolower($brand);
+            usort($products, static fn (OffProduct $a, OffProduct $b): int =>
+                (int) !str_contains(mb_strtolower((string) $a->brand), $needle)
+                <=> (int) !str_contains(mb_strtolower((string) $b->brand), $needle));
         }
 
         return array_map(

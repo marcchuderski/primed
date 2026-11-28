@@ -184,7 +184,7 @@ Einträge und Gerichtszutaten speichern **Schnappschüsse**, damit spätere Prod
 
 **Barcode:** Kamera liest EAN → `GET /foods/barcode/{ean}` → API prüft Prüfziffer, eigene Bibliothek, dann `off_cache`, dann Open Food Facts (`world.openfoodfacts.org/api/v2/product`) → normalisierte, plausibilisierte Werte zurück → Nutzer bestätigt → Produkt in Bibliothek.
 
-**Online-Suche:** `search.openfoodfacts.org/search` (Lucene); der Suchbegriff wird auf Buchstaben/Ziffern reduziert, der Länderfilter `countries_tags:"en:germany"` von der API angehängt. Ausgehende Anfragen nur per `CurlFetcher`: Host-Allowlist, nur HTTPS, keine Redirects, 3 s Connect-/5 s Gesamt-Timeout, max. 1 MB Antwort.
+**Online-Suche:** `search.openfoodfacts.org/search` (Lucene); der Suchbegriff wird auf Buchstaben/Ziffern reduziert, der Länderfilter `countries:"en:germany"` von der API angehängt (bis 11/2026 `countries_tags`). Seit dem Umbau des Index enthalten Treffer keine Nährwerte mehr; solche Treffer werden über die Produkt-API (`byBarcode`, Cache) vervollständigt, höchstens 6 je Suche (D-199). Ausgehende Anfragen nur per `CurlFetcher`: Host-Allowlist, nur HTTPS, keine Redirects, 3 s Connect-/5 s Gesamt-Timeout, max. 1 MB Antwort.
 
 **Eintrag:** Lebensmittel/Portion + Menge + Zeit → API berechnet Nährwerte aus Produktdaten → speichert Schnappschuss → bei Gerichten `portions_left − 1`, bei 0 Status `archived`.
 

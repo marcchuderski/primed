@@ -13,6 +13,9 @@ final class FakePoster implements HttpPoster
     /** @var list<array{url: string, headers: array<string, string>, body: string}> */
     public array $requests = [];
 
+    /** Fail this many calls with "no response" before answering (network hiccup). */
+    public int $hiccups = 0;
+
     public function __construct(public ?string $response = null, public bool $down = false)
     {
     }
@@ -20,6 +23,10 @@ final class FakePoster implements HttpPoster
     public function post(string $url, array $headers, string $body): string
     {
         $this->requests[] = ['url' => $url, 'headers' => $headers, 'body' => $body];
+        if ($this->hiccups > 0) {
+            $this->hiccups--;
+            throw new AiUnavailable(\Primed\Ai\CurlPoster::NO_RESPONSE);
+        }
         if ($this->down || $this->response === null) {
             throw new AiUnavailable('down');
         }
