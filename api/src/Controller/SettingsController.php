@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Primed\Controller;
 
+use Primed\Auth\User;
 use Primed\Container;
 use Primed\Day\SettingsRepository;
 use Primed\Food\FoodRepository;
@@ -36,7 +37,15 @@ final class SettingsController
     {
         $user = $this->c->authenticator()->require($request)->user;
 
-        return Response::json(['settings' => $this->c->settings()->get($user->id)->toPublic()]);
+        return Response::json(['settings' => $this->publicSettings($user)]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function publicSettings(User $user): array
+    {
+        return $this->c->settings()->get($user->id)->toPublic() + ['ai' => $this->c->ai()->status($user)];
     }
 
     /**
@@ -80,6 +89,13 @@ final class SettingsController
         }
         if ($input->has('processingEnabled')) {
             $values['processing_enabled'] = $input->bool('processingEnabled', 'Verarbeitung') ? 1 : 0;
+        }
+        if ($input->has('aiEnabled')) {
+            $on = $input->bool('aiEnabled', 'KI-Funktionen');
+            if ($on) {
+                $this->c->ai()->assertCanEnable($user);
+            }
+            $values['ai_enabled'] = $on ? 1 : 0;
         }
         if ($input->has('tolerancePct')) {
             $values['tolerance_pct'] = $input->int('tolerancePct', 1, 15, 'Toleranz');
@@ -134,7 +150,7 @@ final class SettingsController
             $this->c->days()->updateProteinDefault($user->id, $protein);
         }
 
-        return Response::json(['settings' => $settings->get($user->id)->toPublic()]);
+        return Response::json(['settings' => $this->publicSettings($user)]);
     }
 
     private static function stepped(int $value, int $step, string $label): int

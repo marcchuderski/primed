@@ -19,7 +19,7 @@ final class FoodRepository
         WHEN name LIKE ? ESCAPE '\\\\' OR name LIKE ? ESCAPE '\\\\' THEN 2 ELSE 3 END";
 
     private const COLUMNS = 'id, type, name, brand, barcode, category, basis, kcal, protein, carbs, sugar, fat,
-        package_amount, usage_count, last_amount, last_unit, piece_weight, nova_group';
+        package_amount, usage_count, last_amount, last_unit, piece_weight, nova_group, source';
 
     public function __construct(private readonly PDO $pdo)
     {
@@ -328,6 +328,7 @@ final class FoodRepository
             Row::nullableString($row, 'last_unit'),
             Row::nullableFloat($row, 'piece_weight'),
             ($row['nova_group'] ?? null) === null ? null : Row::int($row, 'nova_group'),
+            Row::nullableString($row, 'source') ?? 'manual',
         );
     }
 

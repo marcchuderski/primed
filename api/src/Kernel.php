@@ -16,6 +16,9 @@ use Primed\Auth\RateLimiter;
 use Primed\Auth\SessionRepository;
 use Primed\Auth\UserRepository;
 use Primed\Config\Config;
+use Primed\Ai\AiConfig;
+use Primed\Ai\CurlPoster;
+use Primed\Controller\AiController;
 use Primed\Controller\AuthController;
 use Primed\Controller\HealthController;
 use Primed\Controller\HistoryController;
@@ -43,6 +46,9 @@ use Primed\Support\SystemClock;
 final class Kernel
 {
     public const MAX_BODY_BYTES = 65536;
+    /** Only the photo endpoint takes a larger body: base64 of an image up to 1.5 MB plus JSON (D-197). */
+    public const MAX_AI_BODY_BYTES = 2_200_000;
+    public const AI_PHOTO_PATH = '/v1/ai/food-photo';
 
     public function __construct(private readonly App $app)
     {
@@ -65,6 +71,12 @@ final class Kernel
 
                 return new CurlFetcher($agent);
             },
+            AiConfig::fromValues(
+                $config->string('GEMINI_API_KEY', ''),
+                $config->string('GEMINI_MODEL', AiConfig::DEFAULT_MODEL),
+                $config->string('AI_ALLOWED_USERS', ''),
+            ),
+            static fn (): CurlPoster => new CurlPoster(),
         );
 
         $origins = [OriginGuard::originOf($config->string('APP_URL'))];
@@ -175,14 +187,31 @@ final class Kernel
         $router->add('GET', '/v1/shakes', $entries->shakes(...));
         $router->add('PATCH', '/v1/entries/{id}', $entries->update(...));
         $router->add('DELETE', '/v1/entries/{id}', $entries->delete(...));
+        $router->add('POST', self::AI_PHOTO_PATH, (new AiController($c))->foodPhoto(...));
 
         return $router;
+    }
+
+    /**
+     * The larger limit only for POST to the photo endpoint; every other request keeps 64 KB.
+     *
+     * @param array<mixed> $server
+     */
+    public static function bodyLimitFor(array $server): int
+    {
+        $method = is_string($server['REQUEST_METHOD'] ?? null) ? strtoupper($server['REQUEST_METHOD']) : '';
+        $uri = is_string($server['REQUEST_URI'] ?? null) ? $server['REQUEST_URI'] : '';
+        $path = parse_url($uri, PHP_URL_PATH);
+
+        return $method === 'POST' && is_string($path) && str_ends_with($path, self::AI_PHOTO_PATH)
+            ? self::MAX_AI_BODY_BYTES
+            : self::MAX_BODY_BYTES;
     }
 
     public function run(): void
     {
         try {
-            $request = Request::fromGlobals(self::MAX_BODY_BYTES);
+            $request = Request::fromGlobals(self::bodyLimitFor($_SERVER));
         } catch (HttpException $e) {
             App::error($e->status, $e->errorCode, $e->getMessage())->send();
 

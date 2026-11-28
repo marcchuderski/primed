@@ -27,6 +27,8 @@ final class Food
         public readonly ?float $pieceWeight = null,
         /** NOVA group 1–4, null if unknown (D-190). */
         public readonly ?int $novaGroup = null,
+        /** seed/manual/off/bls/ai; "ai" is shown as the tag "KI" (D-197). */
+        public readonly string $source = 'manual',
     ) {
     }
 
@@ -74,6 +76,7 @@ final class Food
             'lastAmount' => $this->lastAmount,
             'lastUnit' => $this->lastUnit,
             'novaGroup' => $this->novaGroup,
+            'source' => $this->source,
         ];
     }
 }

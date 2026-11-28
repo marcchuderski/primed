@@ -1,0 +1,185 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Primed\Ai;
+
+use PDO;
+use Primed\Auth\User;
+use Primed\Day\DayService;
+use Primed\Day\SettingsRepository;
+use Primed\Food\FoodService;
+use Primed\Http\HttpException;
+use Primed\Http\Input;
+use Primed\Off\OffProduct;
+
+/**
+ * Photo + AI (10.8, D-197): only for released accounts, only with key and switch on, at most 5 photos per
+ * logical day (counted only for usable answers). The photo is passed through and never stored or logged.
+ */
+final class AiService
+{
+    /** Decoded image size limit (the client sends at most 1024 px JPEG, usually 100–300 KB). */
+    public const MAX_IMAGE_BYTES = 1_500_000;
+    private const MAX_DIMENSION = 4096;
+
+    public function __construct(
+        private readonly AiConfig $config,
+        private readonly ?\Closure $client,
+        private readonly PDO $pdo,
+        private readonly SettingsRepository $settings,
+        private readonly DayService $days,
+        private readonly FoodService $foods,
+    ) {
+    }
+
+    /**
+     * @return array{allowed: bool, configured: bool, enabled: bool, dailyLimit: int, remainingToday: int}
+     */
+    public function status(User $user): array
+    {
+        $allowed = $this->config->allows($user->username);
+        $configured = $allowed && $this->config->configured();
+
+        return [
+            'allowed' => $allowed,
+            'configured' => $configured,
+            'enabled' => $configured && $this->settings->get($user->id)->aiEnabled,
+            'dailyLimit' => AiConfig::DAILY_LIMIT,
+            'remainingToday' => $allowed ? max(0, AiConfig::DAILY_LIMIT - $this->usedToday($user->id)) : 0,
+        ];
+    }
+
+    /** Switching on needs the release and a key on the server; switching off always works. */
+    public function assertCanEnable(User $user): void
+    {
+        if (!$this->config->allows($user->username)) {
+            throw new HttpException(
+                403,
+                'ai_not_released',
+                'KI-Funktionen sind für dein Konto nicht freigeschaltet.',
+            );
+        }
+        if (!$this->config->configured()) {
+            throw Input::invalid(
+                'Kein KI-Schlüssel auf dem Server hinterlegt. Ohne Schlüssel lässt sich das nicht einschalten.',
+            );
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function analyze(User $user, Input $input): array
+    {
+        $status = $this->status($user);
+        if (!$status['enabled']) {
+            throw new HttpException(403, 'ai_disabled', 'KI-Funktionen sind ausgeschaltet.');
+        }
+        if ($status['remainingToday'] <= 0) {
+            throw new HttpException(
+                429,
+                'ai_limit',
+                'Du hast heute schon alle 5 Fotos genutzt. Morgen geht es weiter.',
+            );
+        }
+        $input = $input->only('mode', 'image', 'mimeType', 'hint', 'weightG');
+        $mode = $input->enum('mode', ['food', 'label'], 'Modus');
+        $mime = $input->enum('mimeType', ['image/jpeg', 'image/png'], 'Bildformat');
+        $image = self::image($input->has('image') ? $input->text('image', 1, 2_100_000, 'Foto') : '', $mime);
+        $hint = $input->has('hint') && $input->nullableText('hint') !== null
+            ? $input->text('hint', 1, 120, 'Hinweis')
+            : null;
+        $weight = $mode === 'food' && $input->has('weightG')
+            ? $input->nullableInt('weightG', 1, 3000, 'Gewicht')
+            : null;
+
+        try {
+            $client = $this->client === null ? null : ($this->client)();
+            if (!$client instanceof GeminiClient) {
+                throw new AiUnavailable('no client');
+            }
+            $answer = $client->analyze($mode, $image, $mime, $hint, $weight);
+            $result = FoodPhotoResult::normalize($answer, $mode, $weight);
+        } catch (AiUnavailable) {
+            throw new HttpException(
+                503,
+                'ai_unavailable',
+                'Auswertung gerade nicht möglich. Versuch es in ein paar Minuten noch einmal.',
+            );
+        } catch (AiUnusable) {
+            throw new HttpException(
+                422,
+                'ai_unusable',
+                'Das Ergebnis war nicht brauchbar. Versuch es mit einem anderen Foto oder einem Hinweis.',
+            );
+        }
+        $this->countPhoto($user->id);
+
+        return [
+            'result' => $result,
+            'offMatches' => $result === null || $result['offQuery'] === null
+                ? []
+                : $this->offMatches($user->id, $result['offQuery']),
+            'remainingToday' => max(0, $status['remainingToday'] - 1),
+        ];
+    }
+
+    /** Strict base64 of a real JPEG/PNG within size and dimension limits; returns the canonical base64. */
+    private static function image(string $base64, string $mime): string
+    {
+        $bytes = base64_decode($base64, true);
+        if ($bytes === false || $bytes === '' || strlen($bytes) > self::MAX_IMAGE_BYTES) {
+            throw Input::invalid('Das Foto ist ungültig oder zu groß.');
+        }
+        $magic = $mime === 'image/jpeg' ? "\xFF\xD8\xFF" : "\x89PNG\r\n\x1A\n";
+        if (!str_starts_with($bytes, $magic)) {
+            throw Input::invalid('Das Foto ist ungültig oder zu groß.');
+        }
+        $size = @getimagesizefromstring($bytes);
+        if (
+            $size === false
+            || $size['mime'] !== $mime
+            || $size[0] < 32 || $size[1] < 32
+            || $size[0] > self::MAX_DIMENSION || $size[1] > self::MAX_DIMENSION
+        ) {
+            throw Input::invalid('Das Foto ist ungültig oder zu groß.');
+        }
+
+        return base64_encode($bytes);
+    }
+
+    /**
+     * @return list<array<string, mixed>> at most 3, via the normal online search (cache, rate limit)
+     */
+    private function offMatches(int $userId, string $query): array
+    {
+        try {
+            $products = $this->foods->searchOnline($userId, mb_substr($query, 0, 60));
+        } catch (HttpException) {
+            return []; // OFF down or search limit: the estimate still stands
+        }
+
+        return array_map(
+            static fn (OffProduct $p): array => $p->toArray(),
+            array_slice($products, 0, 3),
+        );
+    }
+
+    private function usedToday(int $userId): int
+    {
+        $statement = $this->pdo->prepare('SELECT photos FROM ai_usage WHERE user_id = ? AND day = ?');
+        $statement->execute([$userId, $this->days->today($userId)]);
+        $value = $statement->fetchColumn();
+
+        return $value === false ? 0 : (int) $value;
+    }
+
+    private function countPhoto(int $userId): void
+    {
+        $this->pdo->prepare(
+            'INSERT INTO ai_usage (user_id, day, photos) VALUES (?, ?, 1)
+             ON DUPLICATE KEY UPDATE photos = photos + 1',
+        )->execute([$userId, $this->days->today($userId)]);
+    }
+}

@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Primed;
 
 use PDO;
+use Primed\Ai\AiConfig;
+use Primed\Ai\AiService;
+use Primed\Ai\GeminiClient;
+use Primed\Ai\HttpPoster;
 use Primed\Auth\AuthService;
 use Primed\Auth\RequestAuthenticator;
 use Primed\Day\DayRepository;
@@ -39,18 +43,36 @@ final class Container
     private ?EntryService $entries = null;
     private ?FoodService $foods = null;
     private ?DishService $dishes = null;
+    private ?AiService $ai = null;
 
     /**
      * @param \Closure(): PDO $connect
      * @param \Closure(PDO, Clock): AuthService $authFactory
      * @param (\Closure(): HttpFetcher)|null $offFetcher outbound HTTP for Open Food Facts
+     * @param (\Closure(): HttpPoster)|null $aiPoster outbound HTTP for the AI service (D-197)
      */
     public function __construct(
         private readonly \Closure $connect,
         private readonly \Closure $authFactory,
         public readonly Clock $clock,
         private readonly ?\Closure $offFetcher = null,
+        public readonly AiConfig $aiConfig = new AiConfig(),
+        private readonly ?\Closure $aiPoster = null,
     ) {
+    }
+
+    public function ai(): AiService
+    {
+        return $this->ai ??= new AiService(
+            $this->aiConfig,
+            $this->aiPoster === null
+                ? null
+                : fn (): GeminiClient => new GeminiClient(($this->aiPoster)(), $this->aiConfig),
+            $this->pdo(),
+            $this->settings(),
+            $this->days(),
+            $this->foods(),
+        );
     }
 
     public function foods(): FoodService

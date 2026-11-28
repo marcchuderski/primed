@@ -29,6 +29,8 @@ final class UserSettings
         public readonly ?int $restDayCarbs = null,
         /** Processing analysis in the history shown (D-195). */
         public readonly bool $processingEnabled = true,
+        /** Photo + AI switched on (D-197); the public state comes from AiService::status. */
+        public readonly bool $aiEnabled = false,
     ) {
     }
 

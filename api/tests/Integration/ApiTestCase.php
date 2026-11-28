@@ -29,7 +29,9 @@ use Primed\Http\Response;
 use Primed\Kernel;
 use Primed\Log\MemoryLogger;
 use Primed\Support\FixedClock;
+use Primed\Ai\AiConfig;
 use Primed\Tests\Support\FakeFetcher;
+use Primed\Tests\Support\FakePoster;
 
 /**
  * HTTP-level tests through the kernel with two seeded users: "marcch" (owner defaults) and "freund".
@@ -44,6 +46,7 @@ abstract class ApiTestCase extends DatabaseTestCase
     protected FixedClock $clock;
     protected App $app;
     protected FakeFetcher $offFetcher;
+    protected FakePoster $aiPoster;
     protected MemoryLogger $logger;
     /** @var array<string, string> username => session token */
     protected array $tokens = [];
@@ -85,11 +88,15 @@ abstract class ApiTestCase extends DatabaseTestCase
         );
         $pdo = $this->pdo;
         $fetcher = $this->offFetcher = new FakeFetcher();
+        $poster = $this->aiPoster = new FakePoster();
         $container = new Container(
             static fn (): PDO => $pdo,
             static fn (): AuthService => $service,
             $this->clock,
             static fn (): FakeFetcher => $fetcher,
+            // Photo + AI released for marcch only, with a (fake) key (D-197).
+            new AiConfig('test-key', AiConfig::DEFAULT_MODEL, ['marcch']),
+            static fn (): FakePoster => $poster,
         );
         $guard = new OriginGuard([self::ORIGIN]);
         $this->logger = new MemoryLogger();

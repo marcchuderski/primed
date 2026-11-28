@@ -68,7 +68,7 @@ final class FoodController
     {
         $user = $this->c->authenticator()->require($request)->user;
         $input = Input::fromRequest($request);
-        $source = $input->has('source') ? $input->enum('source', ['manual', 'off'], 'Quelle') : 'manual';
+        $source = $input->has('source') ? $input->enum('source', ['manual', 'off', 'ai'], 'Quelle') : 'manual';
         $food = $this->c->foods()->create($user->id, FoodInput::from($input), $source);
 
         return Response::json(['food' => $food->toPublic()], 201);
