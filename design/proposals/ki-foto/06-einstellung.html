@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Foto · 06 Einstellung</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+<style>
+  .settingsHead { display: flex; align-items: center; gap: 10px; }
+  .settingsHead h1 { font: 800 28px var(--font-display); letter-spacing: -0.03em; margin: 0; }
+  .sRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; }
+  .sRow b { font-size: 15px; font-weight: 600; display: block; }
+  .sRow small { font-size: 13px; color: var(--text-muted); }
+  .switch { width: 52px; height: 32px; border-radius: 999px; background: var(--tonal); position: relative; flex-shrink: 0; }
+  .switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { left: 23px; }
+  .switch.dis { opacity: .45; }
+  .scard { border-radius: 22px; background: var(--surface); }
+  .hintP { font-size: 14px; line-height: 1.5; color: var(--text-muted); margin: 0; }
+</style>
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>06 · Einstellung „KI-Funktionen“</h1>
+  <span class="badge ok">Nach deiner Vorgabe</span>
+  <p class="lead">Eigene Seite im Menü, nur für dein Konto sichtbar. Einschalten geht nur, wenn auf dem Server ein Gemini-Key hinterlegt ist. Das Einschalten ist zugleich die Einwilligung.</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<template id="on">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell">
+    <div class="settingsHead"><span class="closeBtn" style="background:var(--tonal)"><svg class="i" width="20" height="20" stroke-width="2.4" style="transform:rotate(90deg)"><use href="#chevron-down"/></svg></span><h1>KI-Funktionen</h1></div>
+    <p class="hintP">Essen und Nährwerttabellen per Foto erfassen: Eine KI (Google Gemini) schätzt, was es ist und welche Nährwerte es hat. Du prüfst und bestätigst vor dem Speichern.</p>
+    <div class="scard" style="position:relative">
+      <div class="sRow"><div><b>Foto + KI verwenden</b><small>an · heute noch 4 von 5 Fotos</small></div><span class="switch on"></span></div>
+      <span class="n" style="right:-8px;top:-10px">1</span>
+    </div>
+    <div class="result" style="gap:12px;background:var(--surface);position:relative">
+      <div class="fine" style="font-size:14px;color:var(--text)"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#shield"/></svg><span>Foto und Hinweis gehen verschlüsselt an Google, nur zur Auswertung. Google nutzt sie nicht zum Training. Primed speichert das Foto nicht, nur das bestätigte Produkt.</span></div>
+      <div class="fine" style="font-size:14px;color:var(--text)"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#camera"/></svg><span>Nur Essen oder Verpackungen fotografieren, keine Personen.</span></div>
+      <div class="fine" style="font-size:14px;color:var(--text)"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#search"/></svg><span>Erkennt die KI ein Markenprodukt, sucht Primed dazu bei Open Food Facts.</span></div>
+      <div class="fine" style="font-size:14px;color:var(--text)"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#clock"/></svg><span>Bis zu 5 Fotos pro Tag.</span></div>
+      <span class="n" style="right:-8px;top:-10px">2</span>
+    </div>
+    <p class="hintP" style="font-size:13px">Schätzungen können deutlich danebenliegen. Kein Ersatz für ärztliche oder ernährungsfachliche Beratung.</p>
+  </div>
+</template>
+
+<template id="nokey">
+  <div class="statusbar"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell">
+    <div class="settingsHead"><span class="closeBtn" style="background:var(--tonal)"><svg class="i" width="20" height="20" stroke-width="2.4" style="transform:rotate(90deg)"><use href="#chevron-down"/></svg></span><h1>KI-Funktionen</h1></div>
+    <p class="hintP">Essen und Nährwerttabellen per Foto erfassen: Eine KI (Google Gemini) schätzt, was es ist und welche Nährwerte es hat. Du prüfst und bestätigst vor dem Speichern.</p>
+    <div class="scard" style="position:relative">
+      <div class="sRow"><div><b>Foto + KI verwenden</b><small>aus</small></div><span class="switch dis"></span></div>
+      <span class="n" style="right:-8px;top:-10px">3</span>
+    </div>
+    <div class="result" style="background:var(--surface)">
+      <div class="fine" style="font-size:14px;color:var(--text)"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#alert"/></svg><span><b>Kein KI-Schlüssel hinterlegt.</b> Auf dem Server fehlt <code>GEMINI_API_KEY</code> in der <code>.env</code>. Danach lässt sich die Funktion hier einschalten.</span></div>
+    </div>
+  </div>
+</template>
+
+<h2 style="text-align:center;margin-top:28px">Eingeschaltet</h2>
+<div class="frames" data-screen="on"></div>
+<h2 style="text-align:center;margin-top:28px">Kein Key auf dem Server</h2>
+<div class="frames" data-screen="nokey"></div>
+
+<section class="notes">
+  <h2>Erklärung</h2>
+  <ol>
+    <li><strong>Schalter</strong> wie bei Shakes; darunter der Tageszähler. Standard aus. Erst wenn er an ist, erscheint der Kamera-Knopf im Hinzufügen-Sheet (Screen 01, Variante A).</li>
+    <li><strong>Was beim Einschalten gilt</strong> (Einwilligung): Anbieter, kein Training, Foto nicht gespeichert, keine Personen, Abgleich mit Open Food Facts, Limit.</li>
+    <li><strong>Ohne Key</strong> ist der Schalter gesperrt; der Server lehnt das Einschalten auch selbst ab. Für andere Konten ist die ganze Seite unsichtbar (Freigabe per Server-Einstellung, nur dein Konto).</li>
+  </ol>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>

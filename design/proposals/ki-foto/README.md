@@ -17,14 +17,17 @@ Stand 2026-11-28. Nur Vorschläge, nichts umgesetzt. Grundlage: Plan 10.8 in `do
 | `02-aufnahme.html` | Aufnahme-Sheet: Essen (ohne Foto, mit eigenem Gewicht), Nährwerttabelle |
 | `03-ergebnis-essen.html` | Auswertung läuft, Ergebnis mit geschätztem und mit eigenem Gewicht |
 | `04-ergebnis-tabelle.html` | Abgelesene Nährwerttabelle |
-| `05-sonderfaelle.html` | Einwilligung, unsicheres Ergebnis, Tageslimit, Dienst nicht erreichbar |
+| `05-sonderfaelle.html` | Unsicheres Ergebnis, Tageslimit, Dienst nicht erreichbar |
+| `06-einstellung.html` | Einstellung „KI-Funktionen“ mit Einwilligung, gesperrt ohne Key |
 
-## Offene Entscheidungen
+## Entscheidungen (Nutzer, 2026-11-28)
 
-1. **Einstieg (01):** A Kamera-Knopf neben dem Scan-Knopf (Empfehlung, Fußzeile bleibt) oder B dritter Knopf unten (kürzere Beschriftungen, weicht von D-142 ab).
-2. **Speichern (03):** A als „Richtwert“ mit Markierung „KI-Schätzung“ in die Bibliothek (Empfehlung), B nur der Eintrag, C jedes Mal fragen.
-3. **Tageslimit:** 20 Fotos (Vorschlag) oder ein anderer Wert.
-4. **Kostengrenze:** Budget-Warnung in Google Cloud, Vorschlag 2 € im Monat (stellst du im Google-Konto ein).
+1. Einstieg: Variante A (Kamera-Knopf neben dem Scan-Knopf).
+2. Speichern: als normales Produkt mit Tag „KI“; die KI schlägt den Namen vor (Hinweis fließt ein), vor dem Speichern änderbar.
+3. Keine Live-Suche über Google (Auflagen zu Anzeige und Speicherung von Suchergebnissen); stattdessen sucht Primed mit dem erkannten Produktnamen bei Open Food Facts.
+4. Tageslimit 5 Fotos.
+5. Budget-Warnung stellt der Nutzer selbst in Google Cloud ein.
+6. Eigene Einstellung „KI-Funktionen“ (Screen 06); Einschalten nur mit Key auf dem Server, nur für das Konto des Betreibers.
 
 ## Gestaltung
 
