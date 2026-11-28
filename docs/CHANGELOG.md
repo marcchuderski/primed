@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unveröffentlicht – Version 1.7.0 (Phase 10)
+- „Eingabe widerrufen“ (D-194): beim Verlassen der App verliert ein fokussiertes Eingabefeld den Fokus (`pwa/blurOnHide.ts`), damit iOS nach dem Entsperren nicht „Schütteln zum Widerrufen“ anbietet.
 - Zutaten (D-193): Lebensmittel aus dem Gericht-Editor (Scan, Online, Neu anlegen) werden als Markenprodukt angelegt und erscheinen beim Hinzufügen; Migration `021_ingredients_visible` stellt bestehende Zutaten um.
 - Entwürfe (D-192): Produkt- und Gericht-Editor behalten Eingaben im Gerät (`features/drafts`, `localStorage` `primed.draft.*`, 24 h, an die User-ID gebunden, gelöscht bei Speichern/Schließen/Verwerfen/Abmelden/Kontolöschung/Userwechsel); Hinweis „Entwurf wiederhergestellt. Verwerfen“.
 - Aktualisieren (D-191): API-Anfragen brechen nach 20 s ab (`REQUEST_TIMEOUT_MS`, Fehler `timeout`); Runterziehen oben lädt den aktuellen Screen neu (`usePullToRefresh`, Anzeige in `AppShell`); nach ≥ 60 s im Hintergrund automatisches Neuladen (`useRefreshOnResume`), beides nur ohne offenes Sheet.

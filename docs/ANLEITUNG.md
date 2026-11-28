@@ -88,4 +88,6 @@ Unter **Tagesarten & Sollwerte › Richtwerte ermitteln** kopierst du einen Frag
 | Passwort vergessen | Marc setzt es zurück; du bekommst ein neues. |
 | Login klappt nicht | Nach mehreren Fehlversuchen ist der Login 15 Minuten gesperrt. Kurz warten. |
 | App zeigt eine alte Version | App ganz schließen und neu öffnen. |
+| Nach dem Entsperren erscheint „Eingabe widerrufen“ | Das ist die iOS-Funktion „Schütteln zum Widerrufen“. Primed vermeidet sie, so gut es geht. Tippe auf „Abbrechen“. Wenn sie stört: Einstellungen › Bedienungshilfen › Tippen › „Schütteln zum Widerrufen“ ausschalten. |
+| Seite lädt nicht oder zeigt nur graue Platzhalter | Ganz oben nach unten ziehen, dann lädt Primed neu. |
 | Kamera startet nicht | Kamera-Zugriff für den Browser erlauben (iPhone: Einstellungen › Safari › Kamera). Den Barcode kannst du auch eintippen. |
