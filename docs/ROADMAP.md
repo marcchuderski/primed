@@ -109,7 +109,7 @@ Reihenfolge (Nutzer, 2026-10-17): 7.1 und 7.3 vor Phase 6. Geändert (Nutzer, 20
 | 10.5 | Entwürfe beim Hinzufügen von Gerichten/Produkten behalten, wenn man auf dem Handy die App wechselt → Entwurf im Gerät, 24 h, an den Nutzer gebunden (D-192) | fertig (auf dem iPhone noch zu prüfen) |
 | 10.6 | Zutaten von Gerichten in der Bibliothek speichern; bestehende Gerichte von Nutzer 1 nachträglich migrieren → neue Zutaten als Markenprodukt, Migration 021 stellt bestehende „Zutaten“ um (D-193) | fertig |
 | 10.7 | Fix: Meldung „Eingabe widerrufen“ erscheint oft nach Entsperren des Bildschirms → Eingabefeld verliert beim Verlassen der App den Fokus (D-194) | fertig (auf dem iPhone noch zu prüfen) |
-| 10.8 | Essen per Foto + KI hinzufügen (Foto vom Essen und Foto der Nährwerttabelle), Version 2.0 (D-197, Screens `design/proposals/ki-foto/`) | fertig (erster echter Aufruf nach dem Deploy mit Key noch zu prüfen) |
+| 10.8 | Essen per Foto + KI hinzufügen (Foto vom Essen und Foto der Nährwerttabelle), Version 2.0 (D-197, Screens `design/proposals/ki-foto/`) | fertig (live seit 2026-11-28, Version 2.0.0) |
 | 10.9 | Verarbeitung: Schalter in den Einstellungen (D-195), mehr NOVA-Werte durch Schätzung aus der Zutatenliste, langsameres Nachtrags-Skript und Handeinordnung (D-196) | fertig |
 
 ### Plan 10.8 – Essen per Foto + KI (Version 2.0)
