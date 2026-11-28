@@ -20,6 +20,13 @@ export class ApiError extends Error {
 
 const GENERIC_MESSAGE = 'Es ist ein Fehler aufgetreten. Bitte versuche es erneut.';
 const NETWORK_MESSAGE = 'Keine Verbindung. Bitte prüfe dein Internet und versuche es erneut.';
+const TIMEOUT_MESSAGE = 'Keine Antwort vom Server. Zieh die Seite nach unten, um es erneut zu versuchen.';
+
+/**
+ * Requests that hang are aborted (10.4): iOS can freeze a PWA in the background mid-request, and the
+ * fetch then never settles, which left the screen in its skeleton until the app was closed.
+ */
+export const REQUEST_TIMEOUT_MS = 20_000;
 
 let csrfToken: string | null = null;
 
@@ -41,16 +48,25 @@ export async function apiRequest(method: Method, path: string, body?: unknown): 
   }
 
   let response: Response;
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
   try {
     response = await fetch(`/api/v1${path}`, {
       method,
       headers,
       credentials: 'same-origin',
       cache: 'no-store',
+      signal: controller.signal,
       ...(method === 'GET' ? {} : { body: JSON.stringify(body ?? {}) }),
     });
   } catch {
-    throw new ApiError(0, 'network_error', NETWORK_MESSAGE);
+    throw controller.signal.aborted
+      ? new ApiError(0, 'timeout', TIMEOUT_MESSAGE)
+      : new ApiError(0, 'network_error', NETWORK_MESSAGE);
+  } finally {
+    clearTimeout(timer);
   }
 
   if (response.status === 204) {

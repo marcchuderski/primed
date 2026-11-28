@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unveröffentlicht – Version 1.7.0 (Phase 10)
+- Aktualisieren (D-191): API-Anfragen brechen nach 20 s ab (`REQUEST_TIMEOUT_MS`, Fehler `timeout`); Runterziehen oben lädt den aktuellen Screen neu (`usePullToRefresh`, Anzeige in `AppShell`); nach ≥ 60 s im Hintergrund automatisches Neuladen (`useRefreshOnResume`), beides nur ohne offenes Sheet.
 - Verarbeitungsgrad (D-190): Migration `020_processing` (`foods.nova_group`, `reference_foods.nova_group` mit Einordnung der Richtwerte, `entries`/`dishes` `proc_min/proc_proc/proc_upf/proc_sport`, OFF-Cache geleert). OFF liefert `nova_group` (`novaGroup` in Barcode/Suche); `POST/PATCH /foods` nimmt `novaGroup` 1–4/null an, ohne Feld bleibt der Wert. Einträge, Gerichte und Shakes speichern kcal je Stufe; `GET /history` liefert `processing` je Tag. Verlauf: Karte „Verarbeitung“ mit Anteilen, Einordnung (< 20 / 20–40 / ≥ 40 %) und Hinweistexten. CLI `bin/processing-backfill.php` für Bestandsdaten.
 - Tagesarten: Ruhetag zuerst, dann nach kcal aufsteigend (`GET /day-types`, D-189).
 - Ziel bis zum Training (D-188): Checkpoint 2 h vor Trainingsbeginn; Ziel je Wert = Höheres aus Anteil nach Uhrzeit (07–21 Uhr) und Trainingsbedarf (optional nach Körpergewicht 1–2 g KH/kg je nach Intensität, sonst aus den Mehr-KH gegenüber dem Ruhetag), höchstens 70 %. Marker je Wert an eigener Position, auch in „Danach offen“ im Mengen-Sheet. Einstellung „Körpergewicht“ unter Checkpoints, „Anteil“ heißt „Höchstens“. Migration `019_body_weight_checkpoint`, `bodyWeightKg` und `restDayCarbs` in `/v1/settings`.

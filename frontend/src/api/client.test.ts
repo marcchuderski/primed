@@ -1,4 +1,4 @@
-import { ApiError, apiRequest, setCsrfToken } from './client.ts';
+import { ApiError, apiRequest, REQUEST_TIMEOUT_MS, setCsrfToken } from './client.ts';
 
 function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -31,6 +31,23 @@ describe('apiRequest', () => {
     expect(init?.credentials).toBe('same-origin');
     expect(init?.body).toBeUndefined();
     expect(init?.headers).not.toHaveProperty('X-CSRF-Token');
+  });
+
+  it('aborts a request that hangs and reports a timeout (10.4)', async () => {
+    vi.useFakeTimers();
+    fetchMock.mockImplementation(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('aborted', 'AbortError'));
+          });
+        }),
+    );
+    const pending = apiRequest('GET', '/days/today');
+    const assertion = expect(pending).rejects.toMatchObject({ code: 'timeout', status: 0 });
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+    await assertion;
+    vi.useRealTimers();
   });
 
   it('sends JSON and the CSRF token for state-changing requests', async () => {

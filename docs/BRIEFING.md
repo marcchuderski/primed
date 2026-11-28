@@ -246,6 +246,10 @@ Aus Gerichten und Bibliothek die Optionen wählen, die die offenen Werte (bis Ch
 - Kein „Passwort vergessen?“ (Link aus dem Mockup entfällt). Reset und Anlage von Usern nur per CLI-Skript auf dem Server (`bin/user-create`).
 - Kein eigener Loading-Screen (D-096): Die Logo-Animation (Ring füllt sich, ca. 1,4 s) läuft auf dem Login-Screen, danach blenden Text und Felder ein. Eingeloggte User landen ohne Wartezeit direkt in der App. Sanfte Übergänge.
 
+## 13a. Aktualisieren (D-191)
+
+Runterziehen ganz oben lädt den aktuellen Screen neu (nur ohne offenes Sheet). Nach mindestens einer Minute im Hintergrund lädt die App beim Zurückkehren selbst neu. Anfragen ohne Antwort brechen nach 20 s mit einem Hinweis ab, statt im Ladezustand zu hängen.
+
 ## 14. Bewusst nicht enthalten
 
 Mahlzeiten-Slots · gespeicherte Kombis · Foto der Nährwerttabelle · Foto mehrerer Packungen · Export · KI im MVP · Offline-Modus · Bottom-Navigation · separate Trainingsarten · Ampel-Farben. Details und Gründe in `docs/DECISIONS.md`.
