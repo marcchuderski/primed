@@ -17,4 +17,5 @@ export const testSettings: Settings = {
   bodyWeightKg: null,
   restDayCarbs: null,
   processingEnabled: true,
+  ai: { allowed: false, configured: false, enabled: false, dailyLimit: 5, remainingToday: 0 },
 };

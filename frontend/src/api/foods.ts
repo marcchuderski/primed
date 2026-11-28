@@ -21,6 +21,8 @@ export interface Food {
   usageCount: number;
   lastAmount: number | null;
   lastUnit: Unit | null;
+  /** Origin; "ai" is shown as the tag "KI" (D-197). */
+  isAi: boolean;
 }
 
 /** A shared reference value (D-170), not yet in the library; picking it adopts a copy. */
@@ -61,7 +63,7 @@ export interface FoodDraft {
   sugar: number;
   fat: number;
   packageAmount: number | null;
-  source?: 'manual' | 'off';
+  source?: 'manual' | 'off' | 'ai';
   /** Only sent for Open Food Facts products; editing without it keeps the stored value (D-190). */
   novaGroup?: number | null;
 }
@@ -148,6 +150,7 @@ export function parseFood(v: unknown): Food {
     usageCount: num(f['usageCount']),
     lastAmount: optNum(f['lastAmount']),
     lastUnit: f['lastUnit'] === null ? null : oneOf(UNITS, f['lastUnit']),
+    isAi: f['source'] === 'ai',
   };
 }
 

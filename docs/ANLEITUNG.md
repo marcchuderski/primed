@@ -58,6 +58,10 @@ Danach einfach das Primed-Icon antippen. Ohne Internet zeigt die App „Keine Ve
 - **Woche**: Bilanz und Tabelle mit Wochensumme. **Monat**: Kalender mit Status pro Tag. **Jahr**: Monatsbalken.
 - „Im Rahmen“ heißt: Kalorien innerhalb der Toleranz (Standard ±5 %). Der Status steht immer auch als Symbol da (✓ ↓ ↑).
 
+### Essen per Foto (nur Betreiber-Konto)
+
+Unter Einstellungen › KI-Funktionen einschalten. Danach im „+“ auf das Kamera-Symbol neben „Barcode scannen“ tippen, „Essen“ oder „Nährwerttabelle“ wählen, fotografieren, optional einen Hinweis und das Gewicht angeben, „Auswerten“. Werte prüfen, Namen anpassen, dann „Jetzt hinzufügen“ oder „Bearbeiten“. Findet Primed das Produkt bei Open Food Facts, nimm lieber diese echten Werte. Bis zu 5 Fotos am Tag.
+
 ## 4. Einstellungen (Menü)
 
 - **Darstellung**: System, Hell oder Dunkel.

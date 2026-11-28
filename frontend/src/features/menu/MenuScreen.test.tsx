@@ -165,6 +165,48 @@ describe('Menu and settings (7.1)', () => {
     });
   });
 
+  it('hides "KI-Funktionen" for accounts that are not released (D-197)', async () => {
+    renderMenu();
+    await screen.findByText('Di + Do Basketball 20:00');
+    expect(screen.queryByRole('button', { name: /^KI-Funktionen/ })).not.toBeInTheDocument();
+  });
+
+  it('switches photo + AI on for a released account with key (D-197)', async () => {
+    const ai = { allowed: true, configured: true, enabled: false, dailyLimit: 5, remainingToday: 5 };
+    fetchMock.mockImplementation((input, init) => {
+      const url = urlOf(input);
+      if (url.endsWith('/settings') && init?.method === 'PATCH') {
+        return respond({ settings: { ...testSettings, ai: { ...ai, enabled: true } } });
+      }
+      if (url.endsWith('/settings')) return respond({ settings: { ...testSettings, ai } });
+      if (url.endsWith('/day-types')) return respond({ dayTypes: types });
+      return respond({ days: template });
+    });
+    renderMenu();
+    await userEvent.click(await screen.findByRole('button', { name: /^KI-Funktionen.*Aus/ }));
+    expect(screen.getByText(/Google nutzt sie nicht zum Training/)).toBeInTheDocument();
+    const toggle = screen.getByRole('switch', { name: 'Foto + KI verwenden' });
+    await userEvent.click(toggle);
+    await waitFor(() => {
+      expect(body('/settings', 'PATCH')).toEqual({ aiEnabled: true });
+    });
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('cannot switch photo + AI on without a key on the server (D-197)', async () => {
+    const ai = { allowed: true, configured: false, enabled: false, dailyLimit: 5, remainingToday: 5 };
+    fetchMock.mockImplementation((input) => {
+      const url = urlOf(input);
+      if (url.endsWith('/settings')) return respond({ settings: { ...testSettings, ai } });
+      if (url.endsWith('/day-types')) return respond({ dayTypes: types });
+      return respond({ days: template });
+    });
+    renderMenu();
+    await userEvent.click(await screen.findByRole('button', { name: /^KI-Funktionen.*Kein Schlüssel/ }));
+    expect(screen.getByRole('switch', { name: 'Foto + KI verwenden' })).toBeDisabled();
+    expect(screen.getByText('Kein KI-Schlüssel hinterlegt.')).toBeInTheDocument();
+  });
+
   it('opens the changelog; its newest version is the app version', async () => {
     renderMenu();
     const link = await screen.findByRole('button', { name: /^Changelog/ });

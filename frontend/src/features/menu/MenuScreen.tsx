@@ -20,6 +20,7 @@ import { RELEASES } from './changelog.ts';
 import { DayTypesPage } from './DayTypesPage.tsx';
 import { checkpointSummary, shakesSummary, weekSummary } from './menuSummaries.ts';
 import { ProfilePage } from './ProfilePage.tsx';
+import { AiPage } from './AiPage.tsx';
 import { ProcessingPage } from './ProcessingPage.tsx';
 import { RatingPage } from './RatingPage.tsx';
 import { ShakesPage } from './ShakesPage.tsx';
@@ -29,7 +30,7 @@ import styles from './MenuScreen.module.css';
 import common from './Settings.module.css';
 
 type Page =
-  'profile' | 'dayTypes' | 'week' | 'shakes' | 'checkpoints' | 'rating' | 'processing' | 'changelog';
+  'profile' | 'dayTypes' | 'week' | 'shakes' | 'checkpoints' | 'rating' | 'processing' | 'ai' | 'changelog';
 
 const THEMES: { id: Settings['theme']; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -118,6 +119,8 @@ export function MenuScreen({ user, onClose }: { user: User; onClose: () => void 
         return <RatingPage {...props} />;
       case 'processing':
         return <ProcessingPage {...props} />;
+      case 'ai':
+        return <AiPage {...props} />;
     }
   }
   const subPage = page === null ? null : renderPage(page);
@@ -158,6 +161,20 @@ export function MenuScreen({ user, onClose }: { user: User; onClose: () => void 
       name: 'Verarbeitungsgrad von Lebensmitteln (NOVA)',
       meta: data === null ? null : data.settings.processingEnabled ? 'Analyse im Verlauf an' : 'Aus',
     },
+    // Only for released accounts (D-197); appears once the settings are loaded.
+    ...(data?.settings.ai.allowed === true
+      ? [
+          {
+            id: 'ai' as const,
+            name: 'KI-Funktionen',
+            meta: data.settings.ai.enabled
+              ? 'Foto + KI an'
+              : data.settings.ai.configured
+                ? 'Aus'
+                : 'Kein Schlüssel',
+          },
+        ]
+      : []),
   ];
 
   return (

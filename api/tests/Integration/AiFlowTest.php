@@ -162,6 +162,17 @@ final class AiFlowTest extends ApiTestCase
         self::assertSame(4, $nothing['remainingToday']);
     }
 
+    public function testFailedAttemptsAreLimitedPerHour(): void
+    {
+        $this->enable();
+        $this->aiPoster->down = true;
+        for ($i = 0; $i < 10; $i++) {
+            self::assertSame(503, $this->photo()->status);
+        }
+        self::assertSame(429, $this->photo()->status);
+        self::assertCount(10, $this->aiPoster->requests);
+    }
+
     public function testRejectsBadRequests(): void
     {
         $this->aiPoster->response = FakePoster::answer(self::CAKE);

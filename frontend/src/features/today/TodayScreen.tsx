@@ -310,6 +310,7 @@ export function TodayScreen({
           day={day}
           eatenBefore={eaten}
           checkpoint={checkpoint}
+          ai={settings.ai}
           pastDay={
             isToday
               ? undefined

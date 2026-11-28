@@ -41,7 +41,25 @@ export interface Settings {
   restDayCarbs: number | null;
   /** Processing analysis in the history shown (D-195). */
   processingEnabled: boolean;
+  /** Photo + AI (D-197): released for this account, key on the server, switched on, photos left today. */
+  ai: AiStatus;
 }
+
+export interface AiStatus {
+  allowed: boolean;
+  configured: boolean;
+  enabled: boolean;
+  dailyLimit: number;
+  remainingToday: number;
+}
+
+const AI_OFF: AiStatus = {
+  allowed: false,
+  configured: false,
+  enabled: false,
+  dailyLimit: 5,
+  remainingToday: 0,
+};
 
 /** Suggestion thresholds (BRIEFING §10), editable under "Vorschläge". */
 export interface Thresholds {
@@ -77,6 +95,7 @@ export interface SettingsPatch {
   proteinDefault?: number;
   bodyWeightKg?: number | null;
   processingEnabled?: boolean;
+  aiEnabled?: boolean;
   earliestTrainingMin?: number;
   checkpoint?: Settings['checkpoint'];
   tolerancePct?: number;
@@ -204,6 +223,20 @@ export function parseSettings(value: unknown): Settings {
     bodyWeightKg: optionalNum(s['bodyWeightKg']),
     restDayCarbs: optionalNum(s['restDayCarbs']),
     processingEnabled: s['processingEnabled'] !== false,
+    ai: parseAi(s['ai']),
+  };
+}
+
+function parseAi(value: unknown): AiStatus {
+  if (!isRecord(value)) {
+    return { ...AI_OFF };
+  }
+  return {
+    allowed: value['allowed'] === true,
+    configured: value['configured'] === true,
+    enabled: value['enabled'] === true,
+    dailyLimit: num(value['dailyLimit']),
+    remainingToday: num(value['remainingToday']),
   };
 }
 

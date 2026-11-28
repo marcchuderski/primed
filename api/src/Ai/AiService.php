@@ -12,6 +12,7 @@ use Primed\Food\FoodService;
 use Primed\Http\HttpException;
 use Primed\Http\Input;
 use Primed\Off\OffProduct;
+use Primed\Support\UserRateLimit;
 
 /**
  * Photo + AI (10.8, D-197): only for released accounts, only with key and switch on, at most 5 photos per
@@ -19,6 +20,9 @@ use Primed\Off\OffProduct;
  */
 final class AiService
 {
+    /** All attempts, also failed or unusable ones (they cost at Google too): at most this many per hour. */
+    public const MAX_ATTEMPTS_PER_HOUR = 10;
+
     /** Decoded image size limit (the client sends at most 1024 px JPEG, usually 100–300 KB). */
     public const MAX_IMAGE_BYTES = 1_500_000;
     private const MAX_DIMENSION = 4096;
@@ -30,6 +34,7 @@ final class AiService
         private readonly SettingsRepository $settings,
         private readonly DayService $days,
         private readonly FoodService $foods,
+        private readonly UserRateLimit $rateLimit,
     ) {
     }
 
@@ -94,6 +99,7 @@ final class AiService
             ? $input->nullableInt('weightG', 1, 3000, 'Gewicht')
             : null;
 
+        $this->rateLimit->hit($user->id, 'ai_photo', self::MAX_ATTEMPTS_PER_HOUR, 3600);
         try {
             $client = $this->client === null ? null : ($this->client)();
             if (!$client instanceof GeminiClient) {

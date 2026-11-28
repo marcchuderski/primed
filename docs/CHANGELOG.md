@@ -1,7 +1,12 @@
 # Changelog
 
+## 2026-11-28 – Version 2.0.0: Essen per Foto + KI
+- Foto + KI (D-197): Kamera-Knopf im Hinzufügen-Sheet (nur wenn eingeschaltet), Sheet mit Essen/Nährwerttabelle, Hinweis, Gewicht (KI schätzt oder eigenes), Ergebnis mit Makros, Sicherheit, Begründung, Namensvorschlag, Treffer bei Open Food Facts, „Jetzt hinzufügen“, „Bearbeiten“, „Neues Foto“. Gespeichert als Produkt mit Quelle `ai`, Tag „KI“ in Bibliothek und Suche.
+- API: `POST /v1/ai/food-photo` (Gemini `generateContent`, `CurlPoster` mit Host-Allowlist), strenge Prüfung von Bild und Antwort (`FoodPhotoResult`), 5 Fotos/Tag (`ai_usage`), 10 Versuche/Stunde, Body bis 2,2 MB nur für diese Route. Einstellung `aiEnabled` (nur mit Key, nur für `AI_ALLOWED_USERS`), Status `ai` in `/v1/settings`. Migration `024_ai` (`user_settings.ai_enabled`, `ai_usage`, `foods.source` + `ai`). Neue `.env`-Werte `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_ALLOWED_USERS`.
+- Einstellungen: „KI-Funktionen“ (nur freigegebene Konten); „Verarbeitung“ heißt jetzt „Verarbeitungsgrad von Lebensmitteln (NOVA)“.
+
 ## 2026-11-28 – Version 1.8.0: Verarbeitung abschaltbar, mehr NOVA-Werte
-- Einstellung „Verarbeitung“ (D-195): Schalter für die Analyse im Verlauf, Migration `022_processing_setting`, `processingEnabled` in `/v1/settings`.
+- Einstellung „Verarbeitungsgrad von Lebensmitteln (NOVA)“ (D-195, bis 2.0.0 „Verarbeitung“): Schalter für die Analyse im Verlauf, Migration `022_processing_setting`, `processingEnabled` in `/v1/settings`.
 - Mehr NOVA-Werte (D-196): `NovaEstimator` (Schätzung aus der Zutatenliste, auch für neue Produkte; OFF-Felder `ingredients_text_de`, `ingredients_text`, `additives_tags`), `OffClient::novaGroup` liest NOVA auch ohne Nährwerte, Nachtrags-Skript mit 3 s Abstand und Warten bei Drosselung, Migration `023_nova_curated` (17 Produkte von Hand).
 
 ## 2026-11-28 – Version 1.7.0: Phase 10 (Trainingsziel nach Bedarf, Verarbeitungsgrad, Aktualisieren, Entwürfe)

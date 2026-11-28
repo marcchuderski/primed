@@ -10,7 +10,7 @@ Primed ersetzt einen bisherigen Ablauf, bei dem Mahlzeiten-Makros in einem KI-Ch
 - vorgekochte Gerichte (Meal Prep) einmal erfassen und portionsweise eintragen lassen,
 - Supermarkt-Produkte schnell per Favorit, Suche oder Barcode eintragen lassen,
 - jederzeit zeigen, was heute **bis zum Training** und **insgesamt** noch offen ist,
-- regelbasierte Vorschläge geben (inkl. Shake-Entscheidung), **ohne KI**,
+- regelbasierte Vorschläge geben (inkl. Shake-Entscheidung), **ohne KI** (KI nur beim Erfassen per Foto, D-197),
 - Woche, Monat und Jahr als Bilanz auswerten.
 
 Gewicht ist kein Steuerungsparameter (optional nur für den Trainingsbedarf vor dem Training, D-188). Ziel ist Leistungs- und Muskelerhalt mit langsamer, optionaler Fettreduktion (Defizit vor allem an Ruhetagen).
@@ -246,6 +246,14 @@ Aus Gerichten und Bibliothek die Optionen wählen, die die offenen Werte (bis Ch
 - Kein „Passwort vergessen?“ (Link aus dem Mockup entfällt). Reset und Anlage von Usern nur per CLI-Skript auf dem Server (`bin/user-create`).
 - Kein eigener Loading-Screen (D-096): Die Logo-Animation (Ring füllt sich, ca. 1,4 s) läuft auf dem Login-Screen, danach blenden Text und Felder ein. Eingeloggte User landen ohne Wartezeit direkt in der App. Sanfte Übergänge.
 
+## 13c. Essen per Foto + KI (D-197, Version 2.0)
+
+Nur für freigegebene Konten (Betreiber) und nur, wenn unter Einstellungen › KI-Funktionen eingeschaltet (geht nur mit Gemini-Key auf dem Server; Einschalten ist die Einwilligung). Im Hinzufügen-Sheet steht dann neben „Barcode scannen“ ein Kamera-Knopf.
+- **Essen:** Foto, optional Hinweis („Zupfkuchen von Bäckerei X“), Gewicht von der KI geschätzt oder selbst angegeben. Ergebnis: „Sieht nach … aus“, Makros der Portion, Werte pro 100 g, Sicherheit (hoch/mittel/niedrig; geschätztes Gewicht höchstens mittel), Begründung, „Danach offen“, Namensvorschlag (änderbar). Aktionen: „Jetzt hinzufügen · Uhrzeit“, „Bearbeiten“ (Produktformular), „Neues Foto“.
+- **Nährwerttabelle:** KI liest die Werte ab (unsichere markiert), „Speichern und Menge wählen“ oder „Werte ändern“.
+- **Open Food Facts:** Erkennt die KI ein Marken- oder Kettenprodukt, zeigt Primed bis zu 3 Treffer aus der Online-Suche zum Übernehmen (echte Werte statt Schätzung).
+- Gespeichert wird ein normales Produkt mit Tag „KI“. Höchstens 5 Fotos am Tag. Das Foto wird auf dem Gerät verkleinert, nur zur Auswertung an Google Gemini geschickt (bezahlter Tarif, kein Training) und nicht gespeichert.
+
 ## 13b. Entwürfe (D-192)
 
 Wird die App beim Anlegen eines Produkts oder Gerichts beendet (z. B. weil iOS sie im Hintergrund schließt), kommt die Eingabe beim nächsten Öffnen desselben Editors zurück („Entwurf wiederhergestellt. Verwerfen“). Entwürfe liegen höchstens 24 Stunden im Gerät und verschwinden beim Speichern, Schließen, Abmelden und Löschen des Kontos.
@@ -256,7 +264,7 @@ Runterziehen ganz oben lädt den aktuellen Screen neu (nur ohne offenes Sheet). 
 
 ## 14. Bewusst nicht enthalten
 
-Mahlzeiten-Slots · gespeicherte Kombis · Foto der Nährwerttabelle (wird mit 10.8 KI-Foto neu bewertet, Plan in ROADMAP) · Foto mehrerer Packungen · Export · KI im MVP · Offline-Modus · Bottom-Navigation · separate Trainingsarten · Ampel-Farben. Details und Gründe in `docs/DECISIONS.md`.
+Mahlzeiten-Slots · gespeicherte Kombis · Foto der Nährwerttabelle (wird mit 10.8 KI-Foto neu bewertet, Plan in ROADMAP) · Foto mehrerer Packungen · Export · KI im MVP (seit Version 2.0 Foto + KI für das Betreiber-Konto, D-197) · Offline-Modus · Bottom-Navigation · separate Trainingsarten · Ampel-Farben. Details und Gründe in `docs/DECISIONS.md`.
 
 ## 15. Geklärte Punkte
 

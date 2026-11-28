@@ -270,3 +270,38 @@
   font-size: 14px;
   line-height: 1.45;
 }
+
+/* KI-Funktionen (D-197) */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--surface);
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.facts li,
+.warning {
+  display: flex;
+  gap: 10px;
+}
+
+.facts svg,
+.warning svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.warning {
+  margin: 0;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.45;
+}

@@ -1,4 +1,4 @@
-import { ChefHat, Plus, ScanBarcode, Search } from 'lucide-react';
+import { Camera, ChefHat, Plus, ScanBarcode, Search } from 'lucide-react';
 import type { Dish } from '../../api/dishes.ts';
 import { useEffect, useState } from 'react';
 import type { Shake } from '../../api/entries.ts';
@@ -38,6 +38,8 @@ interface AddSheetProps {
   onPickReference: (reference: ReferenceFood) => void;
   onShake: (shake: Shake) => void;
   onScan: () => void;
+  /** Photo + AI (D-197); the camera button only shows when this is set (switched on, own account). */
+  onAi?: (() => void) | undefined;
   onCreate: (name: string) => void;
   onClose: () => void;
   error?: string | null;
@@ -65,6 +67,7 @@ export function AddSheet({
   onPickReference,
   onShake,
   onScan,
+  onAi,
   onCreate,
   onClose,
   error = null,
@@ -204,6 +207,11 @@ export function AddSheet({
       <button type="button" className={styles['scan']} aria-label="Barcode scannen" onClick={onScan}>
         <ScanBarcode size={22} strokeWidth={2.2} aria-hidden="true" />
       </button>
+      {onAi !== undefined && (
+        <button type="button" className={styles['ai']} aria-label="Mit Foto und KI erfassen" onClick={onAi}>
+          <Camera size={22} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
   const tabs = trimmed !== '' && (
@@ -437,6 +445,7 @@ function FoodList({
                 </span>
               </span>
               {food.type === 'reference' && <span className={styles['tag']}>Richtwert</span>}
+              {food.isAi && <span className={styles['tag']}>KI</span>}
             </button>
           </li>
         );

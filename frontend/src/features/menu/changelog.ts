@@ -11,10 +11,21 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.0.0',
+    date: '2026-11-28',
+    changes: [
+      'Essen per Foto: Teller oder Nährwerttabelle fotografieren, die KI schätzt die Werte, du bestätigst',
+      'Treffer bei Open Food Facts: erkennt die KI ein Markenprodukt, kannst du die echten Werte übernehmen',
+      'Tag „KI“: per Foto angelegte Produkte sind in Bibliothek und Suche markiert',
+      'KI-Funktionen: in den Einstellungen ein- und ausschaltbar',
+      'Neuer Name: „Verarbeitungsgrad von Lebensmitteln (NOVA)“ in den Einstellungen',
+    ],
+  },
+  {
     version: '1.8.0',
     date: '2026-11-28',
     changes: [
-      'Verarbeitung abschaltbar: unter Einstellungen › Verarbeitung die Analyse im Verlauf ein- oder ausblenden',
+      'Verarbeitungsgrad abschaltbar: unter Einstellungen › Verarbeitungsgrad von Lebensmitteln (NOVA) die Analyse im Verlauf ein- oder ausblenden',
       'Mehr Produkte eingeordnet: fehlt die Angabe bei Open Food Facts, schätzt Primed sie aus der Zutatenliste',
     ],
   },
@@ -25,7 +36,7 @@ export const RELEASES: readonly Release[] = [
       'Ziel bis zum Training: richtet sich nach Uhrzeit und Bedarf, Training am Mittag verlangt weniger als am Abend',
       'Körpergewicht: optional unter Checkpoints, für einen genaueren Bedarf vor dem Training',
       'Trainingsziel beim Hinzufügen: Striche in „Danach offen“ zeigen, was bis zum Training erreicht sein soll',
-      'Verarbeitung im Verlauf: wie viel deiner Kalorien unverarbeitet, verarbeitet oder hochverarbeitet war, mit kurzen Tipps',
+      'Verarbeitungsgrad im Verlauf: wie viel deiner Kalorien unverarbeitet, verarbeitet oder hochverarbeitet war, mit kurzen Tipps',
       'Tagesarten sortiert: Ruhetag zuerst, dann nach Kalorien',
       'Aktualisieren: Seite oben nach unten ziehen, hängende Ladeanzeigen gibt es nicht mehr',
       'Entwürfe bleiben: halb angelegte Produkte und Gerichte sind nach einem App-Wechsel noch da',

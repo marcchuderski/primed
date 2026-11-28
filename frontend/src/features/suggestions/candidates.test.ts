@@ -16,6 +16,7 @@ const food = (over: Partial<Food>): Food => ({
   usageCount: 2,
   lastAmount: 150,
   lastUnit: 'g',
+  isAi: false,
   ...over,
 });
 

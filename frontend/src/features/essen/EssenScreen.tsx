@@ -267,6 +267,8 @@ function Library() {
                   {food.type !== 'product' && (
                     <span className={styles['tag']}>{food.type === 'reference' ? 'Richtwert' : 'Zutat'}</span>
                   )}
+                  {/* Values estimated from a photo (D-197). */}
+                  {food.isAi && <span className={styles['tag']}>KI</span>}
                 </button>
               </li>
             );

@@ -22,6 +22,7 @@ const rice: Food = {
   usageCount: 0,
   lastAmount: null,
   lastUnit: null,
+  isAi: false,
 };
 
 describe('dishModel', () => {

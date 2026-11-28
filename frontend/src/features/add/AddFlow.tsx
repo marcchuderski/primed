@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Day } from '../../api/days.ts';
+import type { AiStatus, Day } from '../../api/days.ts';
 import type { Checkpoint } from '../../domain/checkpoint.ts';
+import { AiPhotoSheet } from '../ai/AiPhotoSheet.tsx';
 import { createEntry, createShakeEntry, fetchShakes, type Entry, type Shake } from '../../api/entries.ts';
 import { fetchDishes, logDishPortion, type Dish } from '../../api/dishes.ts';
 import {
@@ -15,7 +16,7 @@ import {
 import { categoryLabel, displayName } from '../../domain/categories.ts';
 import { formatDecimal } from '../../domain/format.ts';
 import { defaultAmount, nutrientsFor } from '../../domain/foodAmounts.ts';
-import { berlinWallMinute, MINUTES_PER_DAY, roundUpToQuarterHour } from '../../domain/time.ts';
+import { berlinWallMinute, formatClock, MINUTES_PER_DAY, roundUpToQuarterHour } from '../../domain/time.ts';
 import type { Macros } from '../../domain/types.ts';
 import { allowedUnits, basisLabel } from '../../domain/units.ts';
 import { cookedText } from '../dishes/dishModel.ts';
@@ -31,7 +32,8 @@ type View =
   | { kind: 'quantity'; item: { source: 'library'; food: Food } | { source: 'off'; product: OffProduct } }
   | { kind: 'product'; initial: Partial<FoodDraft>; notice: string | null }
   | { kind: 'dish'; dish: Dish }
-  | { kind: 'cook' };
+  | { kind: 'cook' }
+  | { kind: 'ai' };
 
 function nowMinute(): number {
   return roundUpToQuarterHour(berlinWallMinute(new Date())) % MINUTES_PER_DAY;
@@ -61,6 +63,7 @@ export function AddFlow({
   day,
   eatenBefore,
   checkpoint = null,
+  ai = null,
   onClose,
   onAdded,
   pastDay,
@@ -69,6 +72,8 @@ export function AddFlow({
   eatenBefore: Macros;
   /** Pre-workout target of today, shown in "Danach offen" (D-188). */
   checkpoint?: Checkpoint | null;
+  /** Photo + AI status (D-197); the camera button shows only when switched on. */
+  ai?: AiStatus | null;
   onClose: () => void;
   onAdded: (entry: Entry) => void;
   /** Logging on a past day (D-177): preset time and the day's labels; today uses "now". */
@@ -77,6 +82,7 @@ export function AddFlow({
   const forDay = pastDay === undefined ? undefined : { short: pastDay.short, long: pastDay.long };
   const startTime = () => pastDay?.defaultTime ?? nowMinute();
   const [view, setView] = useState<View>({ kind: 'search' });
+  const [aiRemaining, setAiRemaining] = useState(ai?.remainingToday ?? 0);
   const [shakes, setShakes] = useState<Shake[]>([]);
   const [dishes, setDishes] = useState<Dish[]>([]);
   // The quick view fills in one go once shakes and dishes are settled (D-157), instead of section by section.
@@ -179,8 +185,54 @@ export function AddFlow({
           onScan={() => {
             setView({ kind: 'scan' });
           }}
+          onAi={
+            ai?.enabled === true
+              ? () => {
+                  setView({ kind: 'ai' });
+                }
+              : undefined
+          }
           onCreate={(name) => {
             setView({ kind: 'product', initial: name === '' ? {} : { name }, notice: null });
+          }}
+        />
+      )}
+
+      {view.kind === 'ai' && ai !== null && (
+        <AiPhotoSheet
+          open
+          remainingToday={aiRemaining}
+          dailyLimit={ai.dailyLimit}
+          addLabel={
+            forDay === undefined ? formatClock(startTime()) : `${forDay.short} · ${formatClock(startTime())}`
+          }
+          targets={day.targets}
+          eatenBefore={eatenBefore}
+          onClose={() => {
+            setView({ kind: 'search' });
+          }}
+          onRemaining={setAiRemaining}
+          onAddNow={async (draft, amount) => {
+            const food = await createFood(draft);
+            onAdded(
+              await createEntry({
+                date: day.date,
+                timeMin: startTime(),
+                foodId: food.id,
+                amount,
+                unit: food.basis === 'per_100ml' ? 'ml' : 'g',
+              }),
+            );
+          }}
+          onEdit={(draft) => {
+            setView({ kind: 'product', initial: draft, notice: null });
+          }}
+          onSaveLabel={async (draft) => {
+            const food = await createFood(draft);
+            setView({ kind: 'quantity', item: { source: 'library', food } });
+          }}
+          onUseOff={(product) => {
+            setView({ kind: 'quantity', item: { source: 'off', product } });
           }}
         />
       )}

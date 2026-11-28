@@ -109,12 +109,12 @@ Reihenfolge (Nutzer, 2026-10-17): 7.1 und 7.3 vor Phase 6. Geändert (Nutzer, 20
 | 10.5 | Entwürfe beim Hinzufügen von Gerichten/Produkten behalten, wenn man auf dem Handy die App wechselt → Entwurf im Gerät, 24 h, an den Nutzer gebunden (D-192) | fertig (auf dem iPhone noch zu prüfen) |
 | 10.6 | Zutaten von Gerichten in der Bibliothek speichern; bestehende Gerichte von Nutzer 1 nachträglich migrieren → neue Zutaten als Markenprodukt, Migration 021 stellt bestehende „Zutaten“ um (D-193) | fertig |
 | 10.7 | Fix: Meldung „Eingabe widerrufen“ erscheint oft nach Entsperren des Bildschirms → Eingabefeld verliert beim Verlassen der App den Fokus (D-194) | fertig (auf dem iPhone noch zu prüfen) |
-| 10.8 | Essen per Foto + KI hinzufügen (Foto vom Essen und Foto der Nährwerttabelle), Version 2.0 – Plan unten | blockiert (Anbieter und Tarif offen: Nutzerentscheidung, siehe Plan) |
+| 10.8 | Essen per Foto + KI hinzufügen (Foto vom Essen und Foto der Nährwerttabelle), Version 2.0 (D-197, Screens `design/proposals/ki-foto/`) | fertig (erster echter Aufruf nach dem Deploy mit Key noch zu prüfen) |
 | 10.9 | Verarbeitung: Schalter in den Einstellungen (D-195), mehr NOVA-Werte durch Schätzung aus der Zutatenliste, langsameres Nachtrags-Skript und Handeinordnung (D-196) | fertig |
 
 ### Plan 10.8 – Essen per Foto + KI (Version 2.0)
 
-Stand 2026-11-28, vom Nutzer zurückgestellt. Umsetzung erst nach Entscheidung über Anbieter und Tarif.
+Umgesetzt 2026-11-28, Entscheidungen in D-197. Der Plan unten ist der Stand vor der Umsetzung (Recherche, Anbieter).
 
 **Funktion**
 - Neuer Weg im Hinzufügen-Sheet neben Suche und Barcode: Symbol Kamera + KI (`lucide-react`, z. B. `Camera` mit `Sparkles`).
@@ -149,7 +149,7 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 
 | ID | Item | Status |
 |---|---|---|
-| L.1 | KI-Empfehlungen in Textform (z. B. Gemini) | geplant |
+| L.1 | KI-Empfehlungen in Textform (z. B. Gemini); Grundlage seit 10.8 vorhanden (D-197) | geplant |
 | L.2 | Passkey / 2FA | geplant |
 | L.3 | Schlafenszeit in Vorschlägen | geplant |
 | L.4 | Offline-Modus | geplant |

@@ -56,3 +56,4 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 | 021 | `021_ingredients_visible.sql` | 2026-11-28 (Version 1.7.0) |
 | 022 | `022_processing_setting.sql` | 2026-11-28 (Version 1.8.0) |
 | 023 | `023_nova_curated.sql` | 2026-11-28 (Version 1.8.0) |
+| 024 | `024_ai.sql` | offen (Version 2.0.0): Schalter KI, Tabelle `ai_usage`, `foods.source` + `ai`. Dazu in der Server-`.env`: `GEMINI_API_KEY` (bezahlter Tarif), `GEMINI_MODEL=gemini-3.1-flash-lite`, `AI_ALLOWED_USERS=marcch`. Danach in der App unter Einstellungen › KI-Funktionen einschalten und ein Foto testen. Antwortet der Server beim Foto mit 413, die Upload-Grenze von nginx/Apache in Plesk auf mindestens 3 MB setzen. Budget-Warnung in Google Cloud stellt der Betreiber selbst ein. |

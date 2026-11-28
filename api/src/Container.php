@@ -72,6 +72,7 @@ final class Container
             $this->settings(),
             $this->days(),
             $this->foods(),
+            new UserRateLimit($this->pdo(), $this->clock),
         );
     }
 
