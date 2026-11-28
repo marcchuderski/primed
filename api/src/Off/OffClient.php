@@ -22,7 +22,9 @@ final class OffClient
     private const SEARCH = 'https://search.openfoodfacts.org/search';
     private const FIELDS = 'code,product_name,product_name_de,brands,nutriments,product_quantity,'
         . 'product_quantity_unit,serving_quantity,serving_quantity_unit,categories_tags,'
-        . 'food_groups_tags,nova_group';
+        . 'food_groups_tags,nova_group,ingredients_text_de,ingredients_text,additives_tags';
+    /** Only what the NOVA backfill needs (D-196). */
+    private const NOVA_FIELDS = 'code,nova_group,ingredients_text_de,ingredients_text,additives_tags';
     private const HIT_TTL_DAYS = 30;
     private const MISS_TTL_DAYS = 1;
     private const SEARCH_TTL_DAYS = 1;
@@ -52,6 +54,26 @@ final class OffClient
         $this->store($key, $product === null ? null : [$product]);
 
         return $product;
+    }
+
+    /**
+     * NOVA group of a barcode for the backfill (D-196): from OFF, else estimated from the ingredients; also for
+     * products whose nutrition data OFF lacks (those are no OffProduct). Not cached; throws OffUnavailable
+     * (e.g. 429 when OFF throttles), so the caller can wait and try again.
+     */
+    public function novaGroup(string $barcode): ?int
+    {
+        $body = $this->http->get(self::BASE . '/api/v2/product/' . $barcode . '.json?fields=' . self::NOVA_FIELDS);
+        if ($body === null) {
+            return null;
+        }
+        $data = self::decode($body);
+        $raw = $data['product'] ?? null;
+        if (!is_array($raw) || ($data['status'] ?? 0) !== 1) {
+            return null;
+        }
+
+        return OffProduct::novaFrom($raw);
     }
 
     /**

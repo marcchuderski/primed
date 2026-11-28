@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-28 – Version 1.8.0: Verarbeitung abschaltbar, mehr NOVA-Werte
+- Einstellung „Verarbeitung“ (D-195): Schalter für die Analyse im Verlauf, Migration `022_processing_setting`, `processingEnabled` in `/v1/settings`.
+- Mehr NOVA-Werte (D-196): `NovaEstimator` (Schätzung aus der Zutatenliste, auch für neue Produkte; OFF-Felder `ingredients_text_de`, `ingredients_text`, `additives_tags`), `OffClient::novaGroup` liest NOVA auch ohne Nährwerte, Nachtrags-Skript mit 3 s Abstand und Warten bei Drosselung, Migration `023_nova_curated` (17 Produkte von Hand).
+
 ## 2026-11-28 – Version 1.7.0: Phase 10 (Trainingsziel nach Bedarf, Verarbeitungsgrad, Aktualisieren, Entwürfe)
 - „Eingabe widerrufen“ (D-194): beim Verlassen der App verliert ein fokussiertes Eingabefeld den Fokus (`pwa/blurOnHide.ts`), damit iOS nach dem Entsperren nicht „Schütteln zum Widerrufen“ anbietet.
 - Zutaten (D-193): Lebensmittel aus dem Gericht-Editor (Scan, Online, Neu anlegen) werden als Markenprodukt angelegt und erscheinen beim Hinzufügen; Migration `021_ingredients_visible` stellt bestehende Zutaten um.

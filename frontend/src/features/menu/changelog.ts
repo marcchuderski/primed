@@ -11,6 +11,14 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '1.8.0',
+    date: '2026-11-28',
+    changes: [
+      'Verarbeitung abschaltbar: unter Einstellungen › Verarbeitung die Analyse im Verlauf ein- oder ausblenden',
+      'Mehr Produkte eingeordnet: fehlt die Angabe bei Open Food Facts, schätzt Primed sie aus der Zutatenliste',
+    ],
+  },
+  {
     version: '1.7.0',
     date: '2026-11-28',
     changes: [

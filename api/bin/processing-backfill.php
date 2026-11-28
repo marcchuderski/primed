@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-// One-off after migration 020 (10.3, D-190): looks up the NOVA group of existing products with a barcode at
-// Open Food Facts (about 1 request per second) and fills the processing snapshot of existing entries and dishes.
+// After migration 020 (10.3, D-190): looks up the NOVA group of existing products with a barcode at
+// Open Food Facts (one request every 3 s, waits when OFF throttles); without an OFF value it is estimated
+// from the ingredient list (D-196). Then fills the processing snapshot of existing entries and dishes.
 // Idempotent, can be run again. Usage: php bin/processing-backfill.php [--no-lookup]
 
 use Primed\Cli\Console;
@@ -32,12 +33,24 @@ if (!Console::hasFlag('--no-lookup')) {
     $off = new OffClient(new CurlFetcher($agent), $pdo, new SystemClock());
     $result = $backfill->novaFromBarcodes(
         static function (string $barcode) use ($off): ?int {
-            usleep(1_000_000); // stay well below the OFF rate limit for product reads
-            try {
-                return $off->byBarcode($barcode)?->novaGroup;
-            } catch (OffUnavailable) {
-                return null;
+            // OFF throttles product reads (429 even at 1/s): 3 s apart, then wait 30/60/120 s and try again.
+            usleep(3_000_000);
+            foreach ([30, 60, 120, null] as $wait) {
+                try {
+                    return $off->novaGroup($barcode);
+                } catch (OffUnavailable $e) {
+                    if ($wait === null) {
+                        Console::line(
+                            sprintf('%s nicht erreichbar (%s), später erneut ausführen', $barcode, $e->getMessage()),
+                        );
+
+                        return null;
+                    }
+                    sleep($wait);
+                }
             }
+
+            return null;
         },
         static function (string $line): void {
             Console::line($line);

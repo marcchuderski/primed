@@ -119,8 +119,27 @@ final class OffProduct
             round($fat, 1),
             $quantity !== null && $quantity > 0 && $quantity <= 100000 ? round($quantity, 1) : null,
             $serving === null ? null : round($serving, 1),
-            Processing::novaGroup($p['nova_group'] ?? null),
+            self::novaFrom($p),
         );
+    }
+
+    /**
+     * NOVA group from OFF, or estimated from the ingredient list when OFF has none (D-196).
+     *
+     * @param array<mixed> $p raw OFF product
+     */
+    public static function novaFrom(array $p): ?int
+    {
+        $nova = Processing::novaGroup($p['nova_group'] ?? null);
+        if ($nova !== null) {
+            return $nova;
+        }
+        $text = $p['ingredients_text_de'] ?? null;
+        if (!is_string($text) || trim($text) === '') {
+            $text = $p['ingredients_text'] ?? null;
+        }
+
+        return NovaEstimator::estimate(is_string($text) ? $text : null, self::tags($p['additives_tags'] ?? null));
     }
 
     /**
