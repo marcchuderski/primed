@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-28 – Entwicklungswerkzeuge
+- typescript-eslint 8.71.2 → 8.73.0, eslint 10.13.0 → 10.15.0 (minimatch-Fund GHSA-g3hv-75wg-m249 behoben, `npm audit`: 0, D-201). Keine Änderung an der App.
+
 ## 2026-11-28 – Version 2.0.0: Essen per Foto + KI
 - Ohne Foto (D-200): Essen lässt sich auch nur aus einer Beschreibung schätzen (`image` optional bei `mode: food` mit `hint`), Sicherheit dann höchstens „mittel“; Abzeichen „KI“ am Kamera-Knopf.
 - Online-Suche repariert (D-199): OFF-Suchindex mit neuem Länderfeld `countries`, Treffer ohne Nährwerte werden über die Produkt-API vervollständigt (höchstens 6 je Suche, Cache). KI: zweiter Suchversuch ohne Marke, Treffer der Marke zuerst, ein Wiederholversuch bei Netzwerkfehlern zu Gemini.
