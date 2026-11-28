@@ -54,5 +54,5 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 | 019 | `019_body_weight_checkpoint.sql` | 2026-11-28 (Version 1.7.0) |
 | 020 | `020_processing.sql` | 2026-11-28 (Version 1.7.0) |
 | 021 | `021_ingredients_visible.sql` | 2026-11-28 (Version 1.7.0) |
-| 022 | `022_processing_setting.sql` | offen (Version 1.8.0): Schalter Verarbeitung |
-| 023 | `023_nova_curated.sql` | offen (Version 1.8.0): NOVA von Hand für 17 Produkte. **Danach per SSH** im Ordner `primed-app/` erneut `php bin/processing-backfill.php` (~4–6 min, wartet bei Drosselung; wiederholbar) |
+| 022 | `022_processing_setting.sql` | 2026-11-28 (Version 1.8.0) |
+| 023 | `023_nova_curated.sql` | 2026-11-28 (Version 1.8.0) |
