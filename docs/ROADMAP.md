@@ -98,6 +98,19 @@ Reihenfolge (Nutzer, 2026-10-17): 7.1 und 7.3 vor Phase 6. Geändert (Nutzer, 20
 | 9.5 | Apple-HIG-Review (`design/proposals/apple-redesign/`): Aktionsleiste auf Heute, `--text-muted` Light, Sheets per Wischen schließen (D-183–D-185); übrige Vorschläge verworfen (D-186) | fertig (Wischen auf dem iPhone noch zu prüfen) |
 | 9.6 | Micro-Animationen: Tipp-Feedback auf allen Buttons/Links, einheitlicher, spürbarerer Bildschirmwechsel inkl. Menü und Einstellungsseiten, Motion-Tokens (D-187) | fertig (auf dem iPhone noch zu prüfen) |
 
+## Phase 10 – Rückmeldungen aus dem Alltag
+
+| ID | Item | Status |
+|---|---|---|
+| 10.1 | Trainings-Zielwerte nach Uhrzeit: bei Training vormittags/mittags/früher Nachmittag statt Tagessoll (z. B. 1.700 kcal um 10 Uhr) ein Mindestmaß an KH/kcal bis kurz vor dem Training. Bedarf aus der Differenz Trainingstag ↔ Ruhetag ableiten (Intensität). Darstellung im Balken noch offen. | geplant |
+| 10.2 | Trainings nach kcal-Abweichung sortieren (klein → groß) | geplant |
+| 10.3 | Verarbeitungsgrad (NOVA o. ä. aus Open Food Facts) im Verlauf auswerten: Anteile, Grenzwerte, passende Texte. Welche Felder die Schnittstelle liefert, vorab prüfen. | geplant |
+| 10.4 | Pull-to-Refresh; Fix: manchmal bleibt nur das Skeleton stehen, bis die App neu geöffnet wird | geplant |
+| 10.5 | Entwürfe beim Hinzufügen von Gerichten/Produkten behalten, wenn man auf dem Handy die App wechselt | geplant |
+| 10.6 | Zutaten von Gerichten in der Bibliothek speichern; bestehende Gerichte von Nutzer 1 nachträglich migrieren | geplant |
+| 10.7 | Fix: Meldung „Eingabe widerrufen“ erscheint oft nach Entsperren des Bildschirms | geplant |
+| 10.8 | Essen per Foto + KI hinzufügen (Gemini API), eigenes Kamera-+-KI-Symbol neben manuell/Barcode; **Version 2.0**. Ablauf: Foto, optional Hinweistext (z. B. „Zupfkuchen von Bäckerei X“), Wahl „Gewicht schätzen“ oder eigenes Gewicht (pro 100 g vs. ganze Portion), Ergebnis im normalen Datenformat inkl. Kategorie und Maßen, Bestätigung („Sieht nach … aus, Makros …, jetzt hinzufügen?“), Nutzungshinweise. Hängt mit L.1 zusammen. Offen: Datenschutz des kostenlosen Tarifs, API-Key nur serverseitig. | geplant |
+
 ## Später / vielleicht
 
 | ID | Item | Status |
