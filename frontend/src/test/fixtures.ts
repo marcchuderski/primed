@@ -14,4 +14,6 @@ export const testSettings: Settings = {
   tolerancePct: 5,
   thresholds: DEFAULT_SETTINGS_THRESHOLDS,
   shakesEnabled: true,
+  bodyWeightKg: null,
+  restDayCarbs: null,
 };

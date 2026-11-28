@@ -15,7 +15,7 @@ import { Button } from '../../components/Button/Button.tsx';
 import { Footer } from '../../components/Footer/Footer.tsx';
 import { MacroBar } from '../../components/MacroBar/MacroBar.tsx';
 import { Bone, Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
-import { checkpointFor, eatenUntil, type Checkpoint } from '../../domain/checkpoint.ts';
+import { checkpointFor, eatenUntil, markerPercent, type Checkpoint } from '../../domain/checkpoint.ts';
 import { formatInt } from '../../domain/format.ts';
 import { greetingLine } from '../../domain/greeting.ts';
 import {
@@ -120,7 +120,12 @@ export function TodayScreen({
   const entries = toEntryMacros(data.entries, settings.dayBoundaryMin);
   const eaten = sumMacros(entries);
   // Checkpoints and suggestions only make sense for the running day (D-178).
-  const checkpoint = isToday ? checkpointFor(day, day.targets, settings.checkpoint) : null;
+  const checkpoint = isToday
+    ? checkpointFor(day, day.targets, settings.checkpoint, {
+        bodyWeightKg: settings.bodyWeightKg,
+        restDayCarbs: settings.restDayCarbs,
+      })
+    : null;
   const rating =
     isToday || data.entries.length === 0
       ? null
@@ -304,6 +309,7 @@ export function TodayScreen({
         <AddFlow
           day={day}
           eatenBefore={eaten}
+          checkpoint={checkpoint}
           pastDay={
             isToday
               ? undefined
@@ -340,6 +346,7 @@ export function TodayScreen({
             timeMin: editing.timeMin,
           }}
           targets={day.targets}
+          checkpoint={checkpoint}
           eatenBefore={sumMacros(
             toEntryMacros(
               data.entries.filter((e) => e.id !== editing.id),
@@ -469,7 +476,6 @@ function MacroCard({
   }, [open]);
 
   const until = checkpoint === null ? null : eatenUntil(entries, checkpoint.time);
-  const markerPct = checkpoint?.pct ?? null;
   const fatRef = fatReference(day.targets);
 
   const bars: {
@@ -546,7 +552,7 @@ function MacroCard({
             target={bar.target}
             unit={bar.unit}
             variant={bar.variant}
-            markerPct={markerPct}
+            markerPct={checkpoint === null ? null : markerPercent(checkpoint[bar.key], bar.target)}
             expanded={open === bar.key}
             controls={popoverId}
             onToggle={() => {

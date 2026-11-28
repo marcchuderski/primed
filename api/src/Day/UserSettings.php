@@ -23,6 +23,10 @@ final class UserSettings
         /** @var array<string, int> */
         public readonly array $thresholds = [],
         public readonly bool $shakesEnabled = true,
+        /** Optional, only used for the pre-workout target (D-188). */
+        public readonly ?int $bodyWeightKg = null,
+        /** Carbs of the current rest day type; training intensity = difference to it (D-188). */
+        public readonly ?int $restDayCarbs = null,
     ) {
     }
 
@@ -48,6 +52,8 @@ final class UserSettings
             'tolerancePct' => $this->tolerancePct,
             'shakesEnabled' => $this->shakesEnabled,
             'thresholds' => $this->thresholds,
+            'bodyWeightKg' => $this->bodyWeightKg,
+            'restDayCarbs' => $this->restDayCarbs,
         ];
     }
 }

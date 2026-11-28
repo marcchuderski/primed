@@ -37,6 +37,37 @@ final class SettingsFlowTest extends ApiTestCase
         self::assertSame(570, $after['earliestTrainingMin']);
     }
 
+    public function testBodyWeightIsOptionalAndRestDayCarbsAreReported(): void
+    {
+        $settings = self::json($this->call('GET', '/api/v1/settings'))['settings'];
+        self::assertIsArray($settings);
+        // D-188: no weight by default, checkpoint 2 h before training, rest-day carbs for the intensity.
+        self::assertNull($settings['bodyWeightKg']);
+        self::assertIsArray($settings['checkpoint']);
+        self::assertSame(120, $settings['checkpoint']['offsetMin']);
+        self::assertSame(200, $settings['restDayCarbs']);
+
+        $set = self::json($this->call('PATCH', '/api/v1/settings', ['bodyWeightKg' => 77]))['settings'];
+        self::assertIsArray($set);
+        self::assertSame(77, $set['bodyWeightKg']);
+        // Another user is unaffected.
+        $other = self::json($this->call('GET', '/api/v1/settings', null, 'freund'))['settings'];
+        self::assertIsArray($other);
+        self::assertNull($other['bodyWeightKg']);
+
+        $cleared = self::json($this->call('PATCH', '/api/v1/settings', ['bodyWeightKg' => null]))['settings'];
+        self::assertIsArray($cleared);
+        self::assertNull($cleared['bodyWeightKg']);
+
+        foreach ([29, 251, 77.5, '77', true] as $value) {
+            self::assertSame(
+                422,
+                $this->call('PATCH', '/api/v1/settings', ['bodyWeightKg' => $value])->status,
+                (string) json_encode($value),
+            );
+        }
+    }
+
     public function testSettingsRejectOutOfRangeAndOffStepValues(): void
     {
         foreach (

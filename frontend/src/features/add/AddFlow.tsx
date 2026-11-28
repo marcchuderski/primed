@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Day } from '../../api/days.ts';
+import type { Checkpoint } from '../../domain/checkpoint.ts';
 import { createEntry, createShakeEntry, fetchShakes, type Entry, type Shake } from '../../api/entries.ts';
 import { fetchDishes, logDishPortion, type Dish } from '../../api/dishes.ts';
 import {
@@ -59,12 +60,15 @@ function quantityFood(
 export function AddFlow({
   day,
   eatenBefore,
+  checkpoint = null,
   onClose,
   onAdded,
   pastDay,
 }: {
   day: Day;
   eatenBefore: Macros;
+  /** Pre-workout target of today, shown in "Danach offen" (D-188). */
+  checkpoint?: Checkpoint | null;
   onClose: () => void;
   onAdded: (entry: Entry) => void;
   /** Logging on a past day (D-177): preset time and the day's labels; today uses "now". */
@@ -248,6 +252,7 @@ export function AddFlow({
           forDay={forDay}
           targets={day.targets}
           eatenBefore={eatenBefore}
+          checkpoint={checkpoint}
           onClose={() => {
             setView({ kind: 'search' });
           }}
@@ -276,6 +281,7 @@ export function AddFlow({
           forDay={forDay}
           targets={day.targets}
           eatenBefore={eatenBefore}
+          checkpoint={checkpoint}
           onClose={() => {
             setView({ kind: 'search' });
           }}

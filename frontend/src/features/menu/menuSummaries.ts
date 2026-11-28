@@ -50,7 +50,7 @@ export function weekSummary(template: TemplateDay[], types: DayType[]): string {
 }
 
 export function checkpointSummary(settings: Settings): string {
-  return `Bis ${formatDuration(settings.checkpoint.offsetMin)} vor Training: ${String(settings.checkpoint.pct)} %`;
+  return `Bis ${formatDuration(settings.checkpoint.offsetMin)} vor Training, höchstens ${String(settings.checkpoint.pct)} %`;
 }
 
 /** "Milch 1,5 % · Wasser · 30 g Pulver" */

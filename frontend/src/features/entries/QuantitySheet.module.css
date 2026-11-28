@@ -254,6 +254,22 @@
   color: var(--accent-text);
 }
 
+.miniWrap {
+  position: relative;
+  display: block;
+}
+
+/* Pre-workout target (D-188); text colour because the accent already marks "dieser Eintrag". */
+.miniMarker {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 16px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--text);
+}
+
 .miniBar {
   display: flex;
   height: 8px;

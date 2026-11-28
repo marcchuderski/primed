@@ -5,6 +5,7 @@ import { Button } from '../../components/Button/Button.tsx';
 import { Sheet } from '../../components/Sheet/Sheet.tsx';
 import { selectOnFocus } from '../../components/selectOnFocus.ts';
 import { TimeWheel } from '../../components/Wheel/TimeWheel.tsx';
+import { markerPercent, type Checkpoint } from '../../domain/checkpoint.ts';
 import { formatDecimal, formatInt } from '../../domain/format.ts';
 import { formatClock, roundUpToQuarterHour, berlinWallMinute, MINUTES_PER_DAY } from '../../domain/time.ts';
 import type { Macros, Targets } from '../../domain/types.ts';
@@ -46,6 +47,8 @@ interface QuantitySheetProps {
   targets: Targets;
   /** Eaten today without this entry. */
   eatenBefore: Macros;
+  /** Pre-workout target of a training day: shown as markers on the mini bars (D-188). */
+  checkpoint?: Checkpoint | null | undefined;
   onSubmit: (value: { amount: number; unit: Unit; timeMin: number }) => Promise<void>;
   /** Logging on a past day (D-177): shown above the amount and in the button; no "Jetzt". */
   forDay?: { short: string; long: string } | undefined;
@@ -72,6 +75,7 @@ export function QuantitySheet({
   initial,
   targets,
   eatenBefore,
+  checkpoint = null,
   onSubmit,
   onDelete,
   onClose,
@@ -270,15 +274,23 @@ export function QuantitySheet({
                   <strong>{formatInt(afterKcal)}</strong> <span className={styles['muted']}>kcal</span>
                 </span>
               </span>
-              <span className={styles['miniBar']} aria-hidden="true">
-                <span
-                  className={styles['miniEaten']}
-                  style={{ width: `${String(pct(eatenBefore.kcal, targets.kcal))}%` }}
-                />
-                <span
-                  className={styles['miniThis']}
-                  style={{ width: `${String(pct(nutrients?.kcal ?? 0, targets.kcal))}%` }}
-                />
+              <span className={styles['miniWrap']} aria-hidden="true">
+                <span className={styles['miniBar']}>
+                  <span
+                    className={styles['miniEaten']}
+                    style={{ width: `${String(pct(eatenBefore.kcal, targets.kcal))}%` }}
+                  />
+                  <span
+                    className={styles['miniThis']}
+                    style={{ width: `${String(pct(nutrients?.kcal ?? 0, targets.kcal))}%` }}
+                  />
+                </span>
+                {checkpoint !== null && markerPercent(checkpoint.kcal, targets.kcal) !== null && (
+                  <span
+                    className={styles['miniMarker']}
+                    style={{ left: `${String(markerPercent(checkpoint.kcal, targets.kcal))}%` }}
+                  />
+                )}
               </span>
             </div>
             <div className={styles['afterRow']}>
@@ -289,15 +301,23 @@ export function QuantitySheet({
                   <span className={styles['muted']}>g</span>
                 </span>
               </span>
-              <span className={styles['miniBar']} aria-hidden="true">
-                <span
-                  className={styles['miniEaten']}
-                  style={{ width: `${String(pct(eatenBefore.protein, targets.protein))}%` }}
-                />
-                <span
-                  className={styles['miniThis']}
-                  style={{ width: `${String(pct(nutrients?.protein ?? 0, targets.protein))}%` }}
-                />
+              <span className={styles['miniWrap']} aria-hidden="true">
+                <span className={styles['miniBar']}>
+                  <span
+                    className={styles['miniEaten']}
+                    style={{ width: `${String(pct(eatenBefore.protein, targets.protein))}%` }}
+                  />
+                  <span
+                    className={styles['miniThis']}
+                    style={{ width: `${String(pct(nutrients?.protein ?? 0, targets.protein))}%` }}
+                  />
+                </span>
+                {checkpoint !== null && markerPercent(checkpoint.protein, targets.protein) !== null && (
+                  <span
+                    className={styles['miniMarker']}
+                    style={{ left: `${String(markerPercent(checkpoint.protein, targets.protein))}%` }}
+                  />
+                )}
               </span>
             </div>
           </div>

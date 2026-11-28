@@ -35,6 +35,10 @@ export interface Settings {
   thresholds: Thresholds;
   /** Shakes and shake rules switched on (Einstellungen › Shakes). */
   shakesEnabled: boolean;
+  /** Optional body weight in kg, only for the pre-workout target (D-188). */
+  bodyWeightKg: number | null;
+  /** Carbs of the rest day type (read only), training intensity = difference to it (D-188). */
+  restDayCarbs: number | null;
 }
 
 /** Suggestion thresholds (BRIEFING §10), editable under "Vorschläge". */
@@ -69,6 +73,7 @@ export interface ShakeLiquids {
 export interface SettingsPatch {
   theme?: Settings['theme'];
   proteinDefault?: number;
+  bodyWeightKg?: number | null;
   earliestTrainingMin?: number;
   checkpoint?: Settings['checkpoint'];
   tolerancePct?: number;
@@ -193,7 +198,13 @@ export function parseSettings(value: unknown): Settings {
     tolerancePct: s['tolerancePct'] === undefined ? 5 : num(s['tolerancePct']),
     thresholds: parseThresholds(s['thresholds']),
     shakesEnabled: s['shakesEnabled'] !== false,
+    bodyWeightKg: optionalNum(s['bodyWeightKg']),
+    restDayCarbs: optionalNum(s['restDayCarbs']),
   };
+}
+
+function optionalNum(value: unknown): number | null {
+  return value === undefined || value === null ? null : num(value);
 }
 
 function parseShakeLiquids(value: unknown): ShakeLiquids {

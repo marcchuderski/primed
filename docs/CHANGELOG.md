@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Version 1.7.0 (Phase 10)
+- Ziel bis zum Training (D-188): Checkpoint 2 h vor Trainingsbeginn; Ziel je Wert = Höheres aus Anteil nach Uhrzeit (07–21 Uhr) und Trainingsbedarf (optional nach Körpergewicht 1–2 g KH/kg je nach Intensität, sonst aus den Mehr-KH gegenüber dem Ruhetag), höchstens 70 %. Marker je Wert an eigener Position, auch in „Danach offen“ im Mengen-Sheet. Einstellung „Körpergewicht“ unter Checkpoints, „Anteil“ heißt „Höchstens“. Migration `019_body_weight_checkpoint`, `bodyWeightKg` und `restDayCarbs` in `/v1/settings`.
+
 ## 2026-10-29 – Version 1.6.0: Tipp-Feedback, spürbarer Bildschirmwechsel
 - Tipp-Feedback: Buttons und Links geben beim Drücken nach (`scale`, 100 ms; breite Zeilen und Karten schwächer); leerer `touchstart`-Listener, damit iOS `:active` anwendet (D-187).
 - Bildschirmwechsel: überall derselbe Übergang (einblenden + 8 px nach oben, 240 ms) – Tabs, Menü, Einstellungsseiten hin und zurück, Tageswechsel; Login ↔ App 240 ms Einblenden. Global `.screen-enter` in `base.css`, `AppShell` keyt das Panel zusätzlich nach Tag.

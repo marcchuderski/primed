@@ -1,18 +1,83 @@
-import { checkpointFor, eatenUntil, trainingEnd } from './checkpoint.ts';
+import {
+  checkpointFor,
+  eatenUntil,
+  intensityOf,
+  markerPercent,
+  timeShare,
+  trainingEnd,
+} from './checkpoint.ts';
 
 const rule = { offsetMin: 180, pct: 70, earliestMin: 360 };
 const targets = { kcal: 2600, protein: 150, carbs: 350, sugar: 50 };
 const training = { isTraining: true, trainingStart: 20 * 60, durationMin: 90 };
 
 describe('checkpointFor', () => {
-  it('is 3 h before training with 70 % targets (mockup values)', () => {
-    expect(checkpointFor(training, targets, rule)).toEqual({
-      time: 17 * 60,
-      pct: 70,
+  const evening = { ...training, trainingStart: 20 * 60 };
+  const weight = { bodyWeightKg: 77, restDayCarbs: 200 };
+
+  it('stays at 70 % for evening sessions (clock share above the cap)', () => {
+    expect(checkpointFor(evening, targets, { ...rule, offsetMin: 120 }, weight)).toEqual({
+      time: 18 * 60,
       kcal: 1820,
       protein: 105,
       carbs: 245,
     });
+  });
+
+  it('asks only for what a midday session needs (body weight, hard: 2 g/kg)', () => {
+    // 12:00 training, checkpoint 10:00: clock share 3/14; need 154 g carbs, 23 g protein, 847 kcal.
+    expect(
+      checkpointFor({ ...training, trainingStart: 12 * 60 }, targets, { ...rule, offsetMin: 120 }, weight),
+    ).toEqual({
+      time: 10 * 60,
+      kcal: 847,
+      protein: 32,
+      carbs: 154,
+    });
+  });
+
+  it('uses the clock share in the afternoon when it is higher than the need', () => {
+    const cp = checkpointFor(
+      { ...training, trainingStart: 17 * 60 },
+      targets,
+      { ...rule, offsetMin: 120 },
+      weight,
+    );
+    expect(cp).toEqual({ time: 15 * 60, kcal: 1486, protein: 86, carbs: 200 });
+  });
+
+  it('scales the need with the intensity', () => {
+    const light = { kcal: 2300, protein: 150, carbs: 250, sugar: 50 };
+    const cp = checkpointFor(
+      { ...training, trainingStart: 12 * 60 },
+      light,
+      { ...rule, offsetMin: 120 },
+      weight,
+    );
+    expect(cp?.carbs).toBe(77);
+  });
+
+  it('approximates without body weight: clock share plus half the extra carbs', () => {
+    const cp = checkpointFor(
+      { ...training, trainingStart: 12 * 60 },
+      targets,
+      { ...rule, offsetMin: 120 },
+      { bodyWeightKg: null, restDayCarbs: 200 },
+    );
+    expect(cp).toEqual({ time: 10 * 60, kcal: 857, protein: 32, carbs: 150 });
+  });
+
+  it('never exceeds the cap', () => {
+    const cp = checkpointFor(
+      { ...training, trainingStart: 12 * 60 },
+      targets,
+      { ...rule, offsetMin: 120 },
+      {
+        bodyWeightKg: 200,
+        restDayCarbs: 200,
+      },
+    );
+    expect(cp).toEqual({ time: 10 * 60, kcal: 1820, protein: 60, carbs: 245 });
   });
 
   it('does not exist on rest days', () => {
@@ -24,6 +89,25 @@ describe('checkpointFor', () => {
   it('is dropped before the earliest checkpoint (06:00), kept exactly at it', () => {
     expect(checkpointFor({ ...training, trainingStart: 9 * 60 }, targets, rule)?.time).toBe(6 * 60);
     expect(checkpointFor({ ...training, trainingStart: 8 * 60 + 45 }, targets, rule)).toBeNull();
+  });
+});
+
+describe('intensityOf', () => {
+  it('classifies by the extra carbs compared to the rest day', () => {
+    expect(intensityOf(250, 200)).toBe('light');
+    expect(intensityOf(300, 200)).toBe('moderate');
+    expect(intensityOf(350, 200)).toBe('hard');
+    expect(intensityOf(350, null)).toBe('moderate');
+  });
+});
+
+describe('timeShare / markerPercent', () => {
+  it('spreads the day over 07:00–21:00', () => {
+    expect(timeShare(6 * 60)).toBe(0);
+    expect(timeShare(14 * 60)).toBe(0.5);
+    expect(timeShare(23 * 60)).toBe(1);
+    expect(markerPercent(154, 350)).toBe(44);
+    expect(markerPercent(10, 0)).toBeNull();
   });
 });
 

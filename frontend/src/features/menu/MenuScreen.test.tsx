@@ -97,7 +97,7 @@ describe('Menu and settings (7.1)', () => {
     expect(screen.getByRole('button', { name: /Marc.*@marcch · Profil bearbeiten/ })).toBeInTheDocument();
     expect(await screen.findByText('Di + Do Basketball 20:00')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Bereit für heute.');
-    expect(screen.getByText('Bis 3 h vor Training: 70 %')).toBeInTheDocument();
+    expect(screen.getByText('Bis 3 h vor Training, höchstens 70 %')).toBeInTheDocument();
     expect(screen.getByText('2 Tagesarten · kcal, Protein, KH')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Dunkel' }));
@@ -233,13 +233,18 @@ describe('Menu and settings (7.1)', () => {
   it('saves checkpoint and threshold settings as partial updates', async () => {
     const { unmount } = renderMenu();
     await userEvent.click(await screen.findByRole('button', { name: /Checkpoints/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Anteil erhöhen' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Höchstens erhöhen' }));
+    // Body weight (D-188): off by default, switching it on presets 75 kg.
+    expect(screen.queryByRole('group', { name: 'Körpergewicht' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('switch', { name: 'Körpergewicht verwenden' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Körpergewicht erhöhen' }));
     // Leaving right away still saves (flush on close).
     await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
     await waitFor(() => {
       expect(body('/settings', 'PATCH')).toEqual({
         checkpoint: { offsetMin: 180, pct: 75, earliestMin: 360 },
         earliestTrainingMin: 540,
+        bodyWeightKg: 76,
       });
     });
 

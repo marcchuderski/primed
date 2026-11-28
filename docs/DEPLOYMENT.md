@@ -51,3 +51,4 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 | 016 | `016_categories_v2.sql` | 2026-10-20 |
 | 017 | `017_recategorize_library.sql` | 2026-10-20 |
 | 018 | `018_stats_excluded.sql` | offen (nächstes Release, Version 1.4.0) |
+| 019 | `019_body_weight_checkpoint.sql` | offen (nächstes Release, Version 1.7.0): Spalte `body_weight_kg`, Checkpoint-Standard 2 h, setzt bestehende 3 h auf 2 h |

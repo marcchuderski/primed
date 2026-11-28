@@ -43,8 +43,9 @@ Tagesgrenze: 02:00 (Einträge bis 01:59 zählen zum Vortag).
 
 | Regel | Wert |
 |---|---|
-| Checkpoint-Zeit | Trainingsbeginn − 3 h |
-| Checkpoint-Ziel | 70 % von kcal, Protein, KH |
+| Checkpoint-Zeit | Trainingsbeginn − 2 h (bis D-188: − 3 h) |
+| Checkpoint-Ziel | Höheres aus Anteil nach Uhrzeit (07–21 Uhr) und Trainingsbedarf, höchstens 70 % von kcal, Protein, KH (D-188) |
+| Körpergewicht | leer (optional; mit Gewicht 1 / 1,5 / 2 g KH pro kg je nach Intensität) |
 | Pre-Workout-Fenster | − 3 h bis − 2 h |
 | KH-Snack-Fenster | − 60 bis − 30 min, 20–40 g KH |
 | Frühester Checkpoint | 06:00 (davor entfällt der Checkpoint) |

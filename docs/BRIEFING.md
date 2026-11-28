@@ -13,7 +13,7 @@ Primed ersetzt einen bisherigen Ablauf, bei dem Mahlzeiten-Makros in einem KI-Ch
 - regelbasierte Vorschläge geben (inkl. Shake-Entscheidung), **ohne KI**,
 - Woche, Monat und Jahr als Bilanz auswerten.
 
-Gewicht ist kein Steuerungsparameter. Ziel ist Leistungs- und Muskelerhalt mit langsamer, optionaler Fettreduktion (Defizit vor allem an Ruhetagen).
+Gewicht ist kein Steuerungsparameter (optional nur für den Trainingsbedarf vor dem Training, D-188). Ziel ist Leistungs- und Muskelerhalt mit langsamer, optionaler Fettreduktion (Defizit vor allem an Ruhetagen).
 
 Nutzer: der Betreiber und einzelne Freunde. Jeder User hat eigene, getrennte Daten und eine eigene Bibliothek (D-081). Keine öffentliche Registrierung: Accounts legt der Betreiber per CLI an und vergibt ein Startpasswort (D-079). Neue User starten mit einer neutralen Vorlage (D-080). Jeder User kann sein Konto in den Einstellungen selbst löschen (Bestätigungsdialog + Passwort, D-082).
 
@@ -54,13 +54,18 @@ Werte siehe `docs/DEFAULTS.md`. Alle Werte sind in den Einstellungen änderbar.
 
 Nur an Trainingstagen. Regel (Vorlage, änderbar):
 
-- **Bis Trainingsbeginn − 3 h:** 70 % von kcal, Protein und KH erreicht.
+- **Checkpoint: Trainingsbeginn − 2 h** (nach der Pre-Workout-Mahlzeit, D-188; vorher − 3 h).
+- **Ziel bis dahin (D-188):** je Wert (kcal, Protein, KH) das Höhere aus
+  1. **Anteil nach Uhrzeit:** Tagessoll × vergangener Anteil des Essfensters 07:00–21:00 (z. B. 10:00 → 3/14),
+  2. **Trainingsbedarf:** mit Körpergewicht (optionale Einstellung) KH 1 / 1,5 / 2 g pro kg für leichte / mittlere / intensive Tagesarten, Protein 0,3 g/kg, kcal = KH × 4 + Protein × 4 + Fett 0,2 g/kg × 9. Intensität aus den Mehr-KH der Tagesart gegenüber dem Ruhetag (≤ 30 % leicht, ≤ 60 % mittel, darüber intensiv). Ohne Gewicht: Anteil nach Uhrzeit **plus** 50 % der Mehr-KH (kcal entsprechend × 4),
+
+  **höchstens 70 %** des Tagessolls (Einstellung „Höchstens“). Abendtraining bleibt damit bei 70 %, Training am Vormittag/Mittag verlangt nur, was das Training braucht. Beispiel Basketball (2.600 kcal, 350 g KH, 77 kg), Training 12:00: bis 10:00 ca. 847 kcal, 154 g KH, 32 g Protein statt 1.820 kcal/245 g. Quellen: ACSM/AND/DC Joint Position 2016 (Thomas et al., Med Sci Sports Exerc 48(3)), ISSN Position Stand Nutrient Timing 2017 (Kerksick et al., JISSN 14:33).
 - **Frühester Checkpoint 06:00.** Läge der Checkpoint davor, entfällt er für diesen Tag (kein Marker). Mit frühestem Trainingsbeginn 09:00 tritt das nur auf, wenn die Grenzen in den Einstellungen geändert werden.
 - **Pre-Workout-Mahlzeit:** Fenster Trainingsbeginn − 3 h bis − 2 h, kohlenhydratreich, wenig Fett/Ballaststoffe.
 - **Optionaler KH-Snack:** − 60 bis − 30 min, 20–40 g KH.
 - **Nach dem Training:** Shake hat Vorrang vor einer großen Mahlzeit (siehe Shake-Regeln).
 
-Darstellung: Auf den Balken für kcal, Protein und KH sitzt ein Marker an der Position des Checkpoint-Ziels (z. B. 70 %). Tap auf einen Balken zeigt ein Pop-up: „Bis 17:00: 1.092 von 1.820 kcal · noch 728. Gesamt heute: 2.600“.
+Darstellung: Auf den Balken für kcal, Protein und KH sitzt ein Marker an der Position des Checkpoint-Ziels (je Wert eigene Position). Dieselben Marker zeigt die Karte „Danach offen“ im Mengen-Sheet (D-188). Tap auf einen Balken zeigt ein Pop-up: „Bis 17:00: 1.092 von 1.820 kcal · noch 728. Gesamt heute: 2.600“.
 
 ## 4a. Begrüßung (Heute)
 

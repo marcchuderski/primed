@@ -65,6 +65,9 @@ final class SettingsController
                 'Frühester Checkpoint',
             );
         }
+        if ($input->has('bodyWeightKg')) {
+            $values['body_weight_kg'] = $input->nullableInt('bodyWeightKg', 30, 250, 'Körpergewicht');
+        }
         if ($input->has('earliestTrainingMin')) {
             $values['earliest_training_min'] = self::stepped(
                 $input->int('earliestTrainingMin', 300, 720, 'Frühester Trainingsbeginn'),
