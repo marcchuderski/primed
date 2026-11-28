@@ -34,6 +34,7 @@ Nutzer: der Betreiber und einzelne Freunde. Jeder User hat eigene, getrennte Dat
 
 Werte siehe `docs/DEFAULTS.md`. Alle Werte sind in den Einstellungen änderbar.
 
+- Reihenfolge überall: Ruhetag, dann nach kcal aufsteigend (D-189).
 - Die fünf Tagesarten aus `DEFAULTS.md` sind nur der Start: Tagesarten können **angelegt, bearbeitet und gelöscht** werden. Ausnahme: **„Ruhetag“ ist fest im System** (nicht löschbar, Name und Art fix, Sollwerte änderbar), damit er eindeutig erkennbar ist (D-106). Vergangene Tage behalten Name und Sollwerte ihrer Tagesart (Schnappschuss), auch wenn die Tagesart später gelöscht wird.
 - **Protein:** ein **Protein-Standard** (150 g) in den Einstellungen. Jede Tagesart kann optional einen abweichenden Wert haben; ohne Abweichung gilt immer der Standard.
 - Jeder Tag hat genau **eine** Tagesart. Ruhetag hat keine Trainingszeit.

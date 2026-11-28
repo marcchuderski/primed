@@ -165,6 +165,23 @@ final class DaysFlowTest extends ApiTestCase
         self::assertSame(404, $this->call('PATCH', '/api/v1/day-types/' . $light, ['name' => 'x'])->status);
     }
 
+    public function testDayTypesAreOrderedByKcalAfterTheRestDay(): void
+    {
+        // A new type with fewer kcal than "Leicht" moves up, regardless of when it was created.
+        $created = $this->call('POST', '/api/v1/day-types', [
+            'name' => 'Mobility', 'kcal' => 2100, 'protein' => null, 'carbs' => 220, 'sugarRef' => 50,
+            'isTraining' => true,
+        ]);
+        self::assertSame(201, $created->status, $created->body);
+        $types = self::json($this->call('GET', '/api/v1/day-types'))['dayTypes'];
+        self::assertIsArray($types);
+        $names = array_map(static fn (mixed $t): mixed => is_array($t) ? $t['name'] : null, $types);
+        self::assertSame(
+            ['Ruhetag', 'Mobility', 'Leichtes Training', 'Normal · Fitness', 'Normal · Basketball', 'Intensiv / Spiel'],
+            $names,
+        );
+    }
+
     public function testRestDayIsFixed(): void
     {
         $rest = $this->dayTypeId('Ruhetag');

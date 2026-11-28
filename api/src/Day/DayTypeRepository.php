@@ -18,13 +18,16 @@ final class DayTypeRepository
     }
 
     /**
+     * Rest day first, then by kcal ascending = smallest difference to the rest day first (10.2).
+     *
      * @return list<DayType> active day types, ordered
      */
     public function all(int $userId): array
     {
         $statement = $this->pdo->prepare(
             'SELECT ' . self::COLUMNS . ' FROM day_types
-              WHERE user_id = ? AND deleted_at IS NULL ORDER BY sort, id',
+              WHERE user_id = ? AND deleted_at IS NULL
+              ORDER BY (system_key <=> \'rest\') DESC, kcal, sort, id',
         );
         $statement->execute([$userId]);
 
