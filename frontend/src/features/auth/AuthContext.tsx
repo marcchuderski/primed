@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import * as authApi from '../../api/auth.ts';
+import { clearAllDrafts, setDraftOwner } from '../drafts/drafts.ts';
 import { forgetTheme } from '../menu/theme.ts';
 import { AuthContext, type AuthState } from './useAuth.ts';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+
+  // Drafts belong to the logged-in user and never outlive a session on this device (D-192).
+  useEffect(() => {
+    if (state.status === 'authenticated') {
+      setDraftOwner(state.user.id);
+    } else if (state.status === 'anonymous') {
+      clearAllDrafts();
+    }
+  }, [state]);
 
   useEffect(() => {
     let cancelled = false;

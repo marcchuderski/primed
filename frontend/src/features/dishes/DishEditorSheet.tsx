@@ -21,10 +21,14 @@ import {
   ingredientFromDish,
   ingredientFromFood,
   ingredientNutrients,
+  isDishForm,
   perPortion,
+  rekeyIngredients,
+  type DishForm,
   type EditorIngredient,
   type FoodUnit,
 } from './dishModel.ts';
+import { useDraftSync, useRestoredDraft } from '../drafts/useDraft.ts';
 import styles from './DishEditorSheet.module.css';
 import { IngredientSearchSheet } from './IngredientSearchSheet.tsx';
 
@@ -71,17 +75,44 @@ export function DishEditorSheet({
   onDiscard?: (() => void) | undefined;
   onClose: () => void;
 }) {
-  const [name, setName] = useState(dish?.name ?? '');
-  const [portions, setPortions] = useState(dish?.portionsTotal ?? 4);
+  const [startForm] = useState<DishForm>(() => ({
+    name: dish?.name ?? '',
+    portions: dish?.portionsTotal ?? 4,
+    ingredients: (dish?.ingredients ?? [])
+      .map(ingredientFromDish)
+      .filter((i): i is EditorIngredient => i !== null),
+  }));
+  // One draft per editor purpose (D-192): new dish, editing dish X, cooking dish X again.
+  const draftKey = dish === undefined || mode === 'new' ? 'dish.new' : `dish.${mode}.${String(dish.id)}`;
+  const restored = useRestoredDraft(draftKey, isDishForm);
+  const [name, setName] = useState(restored?.name ?? startForm.name);
+  const [portions, setPortions] = useState(restored?.portions ?? startForm.portions);
   const [ingredients, setIngredients] = useState<EditorIngredient[]>(() =>
-    (dish?.ingredients ?? []).map(ingredientFromDish).filter((i): i is EditorIngredient => i !== null),
+    restored === null ? startForm.ingredients : rekeyIngredients(restored.ingredients),
   );
   const [sub, setSub] = useState<Sub>({ kind: 'none' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Swiping the sheet away asks first once something was changed (D-185).
-  const snapshot = JSON.stringify({ name, portions, ingredients });
-  const [initialSnapshot] = useState(snapshot);
+  const [showRestored, setShowRestored] = useState(restored !== null);
+  // Swiping the sheet away asks first once something was changed (D-185). Keys are left out of the
+  // comparison, since restored ingredients get new ones.
+  const comparable = (form: DishForm) =>
+    JSON.stringify({ ...form, ingredients: form.ingredients.map((i) => ({ ...i, key: '' })) });
+  const current: DishForm = { name, portions, ingredients };
+  const dirty = comparable(current) !== comparable(startForm);
+  const clearDraft = useDraftSync(draftKey, current, dirty);
+
+  function discardDraft() {
+    setName(startForm.name);
+    setPortions(startForm.portions);
+    setIngredients(startForm.ingredients);
+    setShowRestored(false);
+  }
+
+  function close() {
+    clearDraft();
+    onClose();
+  }
 
   const totals = dishTotals(ingredients);
   const portion = perPortion(totals, portions);
@@ -130,6 +161,7 @@ export function DishEditorSheet({
         mode === 'edit' && dish !== undefined
           ? await updateDish(dish.id, draft)
           : await createDish({ ...draft, basedOnDishId: mode === 'again' ? (dish?.id ?? null) : null });
+      clearDraft();
       onSaved(saved);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
@@ -146,10 +178,18 @@ export function DishEditorSheet({
         open={open}
         title={title}
         subtitle={mode === 'again' ? 'Nochmal kochen · Werte anpassen' : undefined}
-        onClose={onClose}
+        onClose={close}
         tone="bg"
-        dirty={snapshot !== initialSnapshot}
+        dirty={dirty}
       >
+        {showRestored && (
+          <p className={styles['restored']} role="status">
+            Entwurf wiederhergestellt.{' '}
+            <button type="button" className={styles['restoredDiscard']} onClick={discardDraft}>
+              Verwerfen
+            </button>
+          </p>
+        )}
         <label className={styles['name']}>
           <span>Name</span>
           <input

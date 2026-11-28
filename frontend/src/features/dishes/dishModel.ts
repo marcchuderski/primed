@@ -126,3 +126,62 @@ const cookedDate = new Intl.DateTimeFormat('de-DE', {
 export function cookedText(dish: Pick<Dish, 'cookedOn'>): string {
   return `gekocht ${cookedDate.format(new Date(`${dish.cookedOn}T12:00:00Z`))}`;
 }
+
+/** The dish editor as typed, also kept as a draft on the device (D-192). */
+export interface DishForm {
+  name: string;
+  portions: number;
+  ingredients: EditorIngredient[];
+}
+
+const FORM_UNITS: readonly string[] = ['g', 'ml', 'el', 'tl', 'packung', 'stueck'];
+const FORM_BASES: readonly string[] = ['per_100g', 'per_100ml', 'per_unit'];
+const FORM_TYPES: readonly string[] = ['product', 'reference', 'ingredient'];
+
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const finiteOrNull = (v: unknown): boolean => v === null || finite(v);
+
+function isEditorIngredient(v: unknown): v is EditorIngredient {
+  if (typeof v !== 'object' || v === null) {
+    return false;
+  }
+  const i = v as Record<string, unknown>;
+  const per = i['perBasis'];
+  return (
+    typeof i['key'] === 'string' &&
+    finite(i['foodId']) &&
+    typeof i['name'] === 'string' &&
+    FORM_TYPES.includes(String(i['foodType'])) &&
+    FORM_BASES.includes(String(i['basis'])) &&
+    typeof per === 'object' &&
+    per !== null &&
+    ['kcal', 'protein', 'carbs', 'sugar', 'fat'].every((k) => finite((per as Record<string, unknown>)[k])) &&
+    finiteOrNull(i['packageAmount']) &&
+    finiteOrNull(i['pieceWeight']) &&
+    finite(i['amount']) &&
+    i['amount'] > 0 &&
+    FORM_UNITS.includes(String(i['unit']))
+  );
+}
+
+/** Shape check for a restored draft; the server validates everything again on save. */
+export function isDishForm(data: unknown): data is DishForm {
+  if (typeof data !== 'object' || data === null) {
+    return false;
+  }
+  const d = data as Record<string, unknown>;
+  const list = d['ingredients'];
+  return (
+    typeof d['name'] === 'string' &&
+    d['name'].length <= 120 &&
+    finite(d['portions']) &&
+    Array.isArray(list) &&
+    list.length <= 40 &&
+    list.every(isEditorIngredient)
+  );
+}
+
+/** Restored ingredients get fresh keys so they never clash with ones added in this session. */
+export function rekeyIngredients(list: EditorIngredient[]): EditorIngredient[] {
+  return list.map((i, index) => ({ ...i, key: `r${String(index)}` }));
+}

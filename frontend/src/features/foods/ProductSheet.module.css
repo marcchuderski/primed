@@ -216,3 +216,19 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Draft restored after the app was closed (D-192). */
+.restored {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.restoredDiscard {
+  min-height: var(--touch);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+}

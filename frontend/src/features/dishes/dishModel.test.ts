@@ -1,5 +1,12 @@
 import type { Food } from '../../api/foods.ts';
-import { dishTotals, ingredientFromDish, ingredientFromFood, perPortion } from './dishModel.ts';
+import {
+  dishTotals,
+  ingredientFromDish,
+  ingredientFromFood,
+  isDishForm,
+  perPortion,
+  rekeyIngredients,
+} from './dishModel.ts';
 
 const rice: Food = {
   id: 1,
@@ -88,5 +95,38 @@ describe('dishModel', () => {
         nutrients: { kcal: 0, protein: 0, carbs: 0, sugar: 0, fat: 0 },
       }),
     ).toBeNull();
+  });
+});
+
+describe('dish drafts (D-192)', () => {
+  const ingredient = {
+    key: 'i1',
+    foodId: 3,
+    name: 'Reis',
+    foodType: 'ingredient',
+    basis: 'per_100g',
+    perBasis: { kcal: 350, protein: 7, carbs: 78, sugar: 0, fat: 1 },
+    packageAmount: 500,
+    pieceWeight: null,
+    amount: 250,
+    unit: 'g',
+  };
+
+  it('accepts a well-formed draft and gives restored ingredients fresh keys', () => {
+    const form = { name: 'Chili', portions: 4, ingredients: [ingredient] };
+    expect(isDishForm(form)).toBe(true);
+    expect(rekeyIngredients(form.ingredients as never).map((i) => i.key)).toEqual(['r0']);
+  });
+
+  it('rejects broken drafts', () => {
+    expect(isDishForm(null)).toBe(false);
+    expect(isDishForm({ name: 'Chili', portions: 4, ingredients: [{ ...ingredient, amount: 0 }] })).toBe(
+      false,
+    );
+    expect(
+      isDishForm({ name: 'Chili', portions: 4, ingredients: [{ ...ingredient, unit: 'portion' }] }),
+    ).toBe(false);
+    expect(isDishForm({ name: 'Chili', portions: '4', ingredients: [] })).toBe(false);
+    expect(isDishForm({ name: 'x'.repeat(121), portions: 4, ingredients: [] })).toBe(false);
   });
 });

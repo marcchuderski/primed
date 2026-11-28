@@ -7,9 +7,41 @@ import { selectOnFocus } from '../../components/selectOnFocus.ts';
 import { CATEGORIES, type Category } from '../../domain/categories.ts';
 import { formatDecimal } from '../../domain/format.ts';
 import type { Basis } from '../../domain/units.ts';
+import { useDraftSync, useRestoredDraft } from '../drafts/useDraft.ts';
 import styles from './ProductSheet.module.css';
 
 type Field = 'kcal' | 'protein' | 'carbs' | 'sugar' | 'fat' | 'packageAmount';
+const FIELDS: readonly Field[] = ['kcal', 'protein', 'carbs', 'sugar', 'fat', 'packageAmount'];
+
+/** The form as typed, also kept as a draft on the device (D-192). */
+interface ProductForm {
+  name: string;
+  type: FoodType;
+  category: Category;
+  basis: Basis;
+  values: Record<Field, string>;
+}
+
+function isProductForm(data: unknown): data is ProductForm {
+  if (typeof data !== 'object' || data === null) {
+    return false;
+  }
+  const d = data as Record<string, unknown>;
+  const values = d['values'];
+  return (
+    typeof d['name'] === 'string' &&
+    d['name'].length <= 120 &&
+    TYPES.some((t) => t.id === d['type']) &&
+    CATEGORIES.some((c) => c.id === d['category']) &&
+    BASES.some((b) => b.id === d['basis']) &&
+    typeof values === 'object' &&
+    values !== null &&
+    FIELDS.every((f) => {
+      const v = (values as Record<string, unknown>)[f];
+      return typeof v === 'string' && v.length <= 12;
+    })
+  );
+}
 
 /** Step per value (D-011): kcal ±20, protein/carbs/sugar ±1, fat ±0,5, package ±50. */
 const ROWS: { field: Field; label: string; step: number; unit: (basis: Basis) => string; max: number }[] = [
@@ -69,26 +101,56 @@ export function ProductSheet({
   onClose,
 }: ProductSheetProps) {
   const start: Partial<FoodDraft> = food === undefined ? (initial ?? {}) : { ...food, ...food.nutrients };
-  const [name, setName] = useState(start.name ?? '');
-  const [type, setType] = useState<FoodType>(start.type ?? 'product');
-  const [category, setCategory] = useState<Category>(start.category ?? 'other');
-  const [basis, setBasis] = useState<Basis>(start.basis ?? 'per_100g');
-  const [values, setValues] = useState<Record<Field, string>>({
-    kcal: start.kcal === undefined ? '' : formatDecimal(start.kcal),
-    protein: start.protein === undefined ? '' : formatDecimal(start.protein),
-    carbs: start.carbs === undefined ? '' : formatDecimal(start.carbs),
-    sugar: start.sugar === undefined ? '' : formatDecimal(start.sugar),
-    fat: start.fat === undefined ? '' : formatDecimal(start.fat),
-    packageAmount:
-      start.packageAmount === undefined || start.packageAmount === null
-        ? ''
-        : formatDecimal(start.packageAmount),
-  });
+  const startForm: ProductForm = {
+    name: start.name ?? '',
+    type: start.type ?? 'product',
+    category: start.category ?? 'other',
+    basis: start.basis ?? 'per_100g',
+    values: {
+      kcal: start.kcal === undefined ? '' : formatDecimal(start.kcal),
+      protein: start.protein === undefined ? '' : formatDecimal(start.protein),
+      carbs: start.carbs === undefined ? '' : formatDecimal(start.carbs),
+      sugar: start.sugar === undefined ? '' : formatDecimal(start.sugar),
+      fat: start.fat === undefined ? '' : formatDecimal(start.fat),
+      packageAmount:
+        start.packageAmount === undefined || start.packageAmount === null
+          ? ''
+          : formatDecimal(start.packageAmount),
+    },
+  };
+  // A product being created is keyed by its barcode, so a draft only comes back for the same product (D-192).
+  const draftKey =
+    food === undefined ? `product.new.${initial?.barcode ?? 'none'}` : `product.${String(food.id)}`;
+  const restored = useRestoredDraft(draftKey, isProductForm);
+  const form = restored ?? startForm;
+  const [name, setName] = useState(form.name);
+  const [type, setType] = useState<FoodType>(form.type);
+  const [category, setCategory] = useState<Category>(form.category);
+  const [basis, setBasis] = useState<Basis>(form.basis);
+  const [values, setValues] = useState<Record<Field, string>>(form.values);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Swiping the sheet away asks first once something was changed (D-185).
-  const snapshot = JSON.stringify({ name, type, category, basis, values });
-  const [initialSnapshot] = useState(snapshot);
+  const [showRestored, setShowRestored] = useState(restored !== null);
+  // Swiping the sheet away asks first once something was changed (D-185); the start is never the draft.
+  const current: ProductForm = { name, type, category, basis, values };
+  const snapshot = JSON.stringify(current);
+  const [initialSnapshot] = useState(() => JSON.stringify(startForm));
+  const dirty = snapshot !== initialSnapshot;
+  const clearDraft = useDraftSync(draftKey, current, dirty);
+
+  function discardDraft() {
+    setName(startForm.name);
+    setType(startForm.type);
+    setCategory(startForm.category);
+    setBasis(startForm.basis);
+    setValues(startForm.values);
+    setShowRestored(false);
+  }
+
+  function close() {
+    clearDraft();
+    onClose();
+  }
 
   function step(row: (typeof ROWS)[number], direction: 1 | -1) {
     const current = parse(values[row.field]) ?? 0;
@@ -130,6 +192,7 @@ export function ProductSheet({
         ...(initial?.source === undefined ? {} : { source: initial.source }),
         ...(initial?.novaGroup === undefined ? {} : { novaGroup: initial.novaGroup }),
       });
+      clearDraft();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
       setBusy(false);
@@ -142,10 +205,18 @@ export function ProductSheet({
     <Sheet
       open={open}
       title={food === undefined ? 'Neues Produkt' : 'Produkt bearbeiten'}
-      onClose={onClose}
+      onClose={close}
       tone="bg"
-      dirty={snapshot !== initialSnapshot}
+      dirty={dirty}
     >
+      {showRestored && (
+        <p className={styles['restored']} role="status">
+          Entwurf wiederhergestellt.{' '}
+          <button type="button" className={styles['restoredDiscard']} onClick={discardDraft}>
+            Verwerfen
+          </button>
+        </p>
+      )}
       <label className={styles['name']}>
         <span>Name</span>
         <input
