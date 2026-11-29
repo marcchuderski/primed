@@ -288,29 +288,3 @@ export function periodAverages(summary: PeriodSummary): { eaten: Macros; targets
     },
   };
 }
-
-function signedPct(value: number): string {
-  const rounded = Math.round(value);
-  return rounded > 0 ? `+${String(rounded)} %` : `−${String(-rounded)} %`;
-}
-
-/**
- * Months outside the range for the year card (D-209): "Unter Soll: August (−8 %). Über Soll: Juni (+7 %)."
- * No count of months, the tiles already show it. Same rule as the bars (|deviation| ≤ tolerance = im Rahmen);
- * null when every month is within the range.
- */
-export function yearSentence(months: MonthSummary[], tolerancePct: number): string | null {
-  const rated = months.filter((m) => m.summary.deviationPct !== null);
-  const list = (items: MonthSummary[]) =>
-    items.map((m) => `${monthName(`${m.month}-01`)} (${signedPct(m.summary.deviationPct ?? 0)})`).join(', ');
-  const low = rated.filter((m) => (m.summary.deviationPct ?? 0) < -tolerancePct);
-  const high = rated.filter((m) => (m.summary.deviationPct ?? 0) > tolerancePct);
-  const parts: string[] = [];
-  if (low.length > 0) {
-    parts.push(`Unter Soll: ${list(low)}.`);
-  }
-  if (high.length > 0) {
-    parts.push(`Über Soll: ${list(high)}.`);
-  }
-  return parts.length === 0 ? null : parts.join(' ');
-}

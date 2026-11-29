@@ -181,7 +181,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(screen.getByRole('region', { name: 'Monatsbilanz bis heute' })).toBeInTheDocument();
   });
 
-  it('shows the year as summary, then the bars, then the month list (D-209)', async () => {
+  it('shows the year as balance, then the bars, then the month list (D-209)', async () => {
     render(<HistoryScreen />);
     await screen.findByText('KW 43');
     await userEvent.click(screen.getByRole('button', { name: 'Jahr' }));
@@ -193,7 +193,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // Tiles as absolute day counts (D-209): 2 of 4 counted days within the range, 1 below, 1 above.
     expect(card).toHaveTextContent('2✓ im Rahmen');
     expect(card).not.toHaveTextContent('%');
-    // October: +0.6 %, within the tolerance, so no sentence about months outside the range.
+    // No sentence about the months, the tiles and the bars say it (D-209).
     expect(card).not.toHaveTextContent('Soll:');
     const chart = screen.getByRole('region', { name: 'Monate im Vergleich' });
     expect(within(chart).getByRole('img', { name: 'Monatsbilanzen als Balken' })).toBeInTheDocument();

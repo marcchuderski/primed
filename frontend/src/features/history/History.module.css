@@ -414,13 +414,6 @@ button.dayHead {
   border-top: 1px solid var(--divider);
 }
 
-/* Year: one sentence before the bars (D-209). */
-.yearSentence {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 /* Month calendar */
 .calendar {
   display: grid;

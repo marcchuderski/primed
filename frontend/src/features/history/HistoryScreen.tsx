@@ -17,7 +17,6 @@ import {
   shiftMonth,
   summarize,
   weekStart,
-  yearSentence,
 } from '../../domain/history.ts';
 import { berlinLogicalDate } from '../../domain/time.ts';
 import { BalanceCard } from './BalanceCard.tsx';
@@ -185,7 +184,6 @@ export function HistoryScreen({
     view
   ];
   const months = view === 'year' ? monthSummaries(history?.days ?? [], tolerance) : [];
-  const yearText = view === 'year' ? yearSentence(months, tolerance) : null;
 
   return (
     <div className={styles['screen']}>
@@ -233,9 +231,7 @@ export function HistoryScreen({
             proteinTarget={proteinTarget}
             averages={view === 'week'}
             tiles={view !== 'week'}
-          >
-            {view === 'year' && yearText !== null && <p className={styles['yearSentence']}>{yearText}</p>}
-          </BalanceCard>
+          ></BalanceCard>
           {/* Week: processing right under the balance, then the days (D-209). */}
           {view === 'week' && settings?.processingEnabled !== false && (
             <ProcessingCard summary={processing} periodKey={key} />

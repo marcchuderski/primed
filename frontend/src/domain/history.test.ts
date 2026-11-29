@@ -1,8 +1,6 @@
 import {
   byMonth,
   periodAverages,
-  yearSentence,
-  type MonthSummary,
   type PeriodSummary,
   formatWeekRange,
   tableDayTypeName,
@@ -151,37 +149,5 @@ describe('periodAverages', () => {
 
   it('is null without counted days', () => {
     expect(periodAverages({ ...base, days: 0 })).toBeNull();
-  });
-});
-
-describe('yearSentence', () => {
-  const month = (m: string, deviationPct: number | null): MonthSummary => ({
-    month: m,
-    summary: {
-      days: deviationPct === null ? 0 : 20,
-      eaten: { kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0 },
-      targets: { kcal: 0, protein: 0, carbs: 0, sugar: 0 },
-      balanceKcal: 0,
-      deviationPct,
-      label: null,
-      avgProtein: null,
-      ok: 0,
-      low: 0,
-      high: 0,
-    },
-  });
-
-  it('names the months outside the range, without a count', () => {
-    const months = [
-      month('2026-06', 7.2),
-      month('2026-07', 1),
-      month('2026-08', -8.4),
-      month('2026-09', null),
-    ];
-    expect(yearSentence(months, 5)).toBe('Unter Soll: August (−8 %). Über Soll: Juni (+7 %).');
-  });
-
-  it('is null when every month is within the range or unrated', () => {
-    expect(yearSentence([month('2026-01', 2), month('2026-02', null)], 5)).toBeNull();
   });
 });
