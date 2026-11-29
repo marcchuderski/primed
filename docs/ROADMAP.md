@@ -155,6 +155,8 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | 11.4 | Verlauf: Woche als Tageszeilen mit Durchschnittswerten und Verarbeitung, Jahr ohne Satz mit absoluten Kacheln (D-209) | fertig |
 | 11.5 | Referenz-Screens als Aufnahmen der App, `npm run screens` (D-210) | fertig |
 | 11.8 | Durchschnittswerte (Ø KH, Zucker, Fett) auch in Monats- und Jahresbilanz (D-211) | fertig |
+| 11.9 | Bilanzkarte mit Trennlinien (D-212), Kalender als Karte, Legende ganz unten (D-213) | fertig |
+| 11.10 | Textzusammenfassung im Verlauf (Entwurf `design/proposals/verlauf-zusammenfassung/`) | blockiert (Entscheidung des Nutzers offen) |
 | 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
 | 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |
 

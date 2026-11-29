@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 – Version 2.1.3: Kalender auf Karte, Legende unten
+- Monatskalender auf einer Karte, Legende der Zeichen in allen Verlaufsansichten ganz unten (`Legend` in `HistoryScreen`, D-213).
+- Entwurf `design/proposals/verlauf-zusammenfassung/`: Textzusammenfassung für Woche, Monat, Jahr (nur Simulation, Entscheidung offen).
+
 ## 2026-11-29 – Version 2.1.2: Bilanzkarte klarer gegliedert
 - Trennlinie zwischen Durchschnittswerten und Status-Kacheln, beide Linien in `--input-border`, Durchschnittswerte 14 px (D-212).
 

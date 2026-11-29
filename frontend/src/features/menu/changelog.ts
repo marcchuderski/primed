@@ -11,6 +11,11 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.1.3',
+    date: '2026-11-29',
+    changes: ['Monatskalender auf einer Karte, Legende der Zeichen jetzt ganz unten'],
+  },
+  {
     version: '2.1.2',
     date: '2026-11-29',
     changes: ['Bilanz übersichtlicher: Durchschnitt und Kacheln klar voneinander getrennt'],

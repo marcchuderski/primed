@@ -214,14 +214,14 @@ Aus Gerichten und Bibliothek die Optionen wählen, die die offenen Werte (bis Ch
 **Tage ohne Einträge** zeigen „/“, sind ausgegraut und fließen weder in Bewertung noch in Durchschnitte oder Summen ein. **Der laufende Tag** erscheint als „läuft“ und wird erst ab dem Folgetag bewertet und eingerechnet.
 
 **Woche** (Start Montag, Kalenderwoche nach ISO 8601)
-- Bilanzkarte: kcal-Bilanz vs. Soll groß links mit Einordnung (z. B. „leichtes Defizit“), Ø Protein groß rechts, darunter drei getrennte Kacheln: Anzahl im Rahmen / unter / über.
-- Tabelle: Tage als Spalten, Zeilen Tagesart · kcal-Rahmen · kcal (Ist + Abweichung %) · Protein (Ist/Soll) · KH (Ist/Soll) · Fett · Zucker. **Letzte Spalte Σ Woche.** Horizontal scrollbar.
+- Bilanzkarte: kcal-Bilanz vs. Soll groß links mit Einordnung (z. B. „leichtes Defizit“), Ø Protein groß rechts, darunter Ø KH, Ø Zucker, Ø Fett je gezähltem Tag (D-209).
+- Danach die Karte „Verarbeitung“, dann eine Zeile je Tag (Tagesart, kcal, Protein, Status), aufklappbar mit Details und „Tag öffnen“; letzte Zeile Σ (D-209). Legende ganz unten (D-213).
 
-**Monat:** Bilanzkarte wie Woche, Kalender mit Statusfarbe pro Tag, Markierung für Trainingstage und heute.
+**Monat:** Bilanzkarte mit Durchschnittswerten und drei Kacheln (im Rahmen / unter / über), Kalender auf einer Karte mit Statusfarbe pro Tag, Markierung für Trainingstage und heute.
 
 **Verarbeitung (D-190):** In Woche, Monat und Jahr zeigt eine Karte unter den Bilanzen, wie sich die Kalorien der gezählten Tage auf unverarbeitet (NOVA 1), verarbeitet (NOVA 2–3) und hochverarbeitet (NOVA 4) verteilen. Bewertet wird nur der Anteil Hochverarbeitetes an den kcal mit bekannter NOVA-Gruppe: **unter 20 %** wenig (Oliv ✓), **20–40 %** mittel (Ocker), **ab 40 %** viel (Altrosa ↑). Dazu ein kurzer Hinweis, drei Texte je Stufe, stabil pro Zeitraum (`domain/processing.ts`). Proteinpulver und Supplements (Kategorie Supplements, Pulver im Shake) zählen nicht mit und werden genannt; die Karte lässt sich unter Einstellungen › Verarbeitungsgrad von Lebensmitteln (NOVA) ausschalten (D-195); unter 50 % Abdeckung heißt die Einordnung „unsicher“. Quellen: Monteiro et al. 2019 (NOVA), Hall et al. 2019 (Cell Metab, ~500 kcal/Tag mehr ad libitum), Lane et al. 2024 (BMJ, 32 Endpunkte), Dosis-Wirkungs-Metaanalyse 2025 (Syst Rev, ~+10 % Gesamtmortalität je +10 % Anteil), Mertens et al. 2022 (Eur J Nutr, Europa 14–44 % der Energie). Bis auf Hall beobachtend, die Texte sprechen deshalb von Zusammenhängen. Die NOVA-Gruppe kommt von Open Food Facts (Barcode, Online-Suche; fehlt sie dort, wird sie aus der Zutatenliste geschätzt, D-196) und für die gemeinsamen Richtwerte aus einer eigenen Einordnung (Migration 020); Einträge speichern einen kcal-Schnappschuss je Stufe, Gerichte rechnen ihn aus den Zutaten, Shakes zählen Milch als NOVA 1.
 
-**Jahr:** Bilanzkarte, Monatsbilanzen als Balken über/unter der Nulllinie, Liste der Monate mit Ø Protein und Tagen im Rahmen.
+**Jahr:** Bilanzkarte mit Durchschnittswerten und Kacheln in absoluten Tageszahlen, Monatsbilanzen als Balken über/unter der Nulllinie in eigener Karte, Liste der Monate mit Ø Protein und Tagen im Rahmen (D-209, D-211).
 
 ## 12. Menü und Einstellungen
 

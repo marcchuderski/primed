@@ -130,7 +130,8 @@ Bewertet wird nur die **kcal-Bilanz gegen das Tagessoll, Toleranz ±5 %**. Drei 
 
 **Verlauf (D-209):** Bilanzkarte mit kcal-Bilanz groß links, Ø Protein groß rechts (Akzent). Darunter, jeweils durch eine Linie (`--input-border`) getrennt, die Durchschnittswerte (14 px) und, in Monat und Jahr, die Status-Kacheln (D-212).
 - **Woche:** in der Bilanzkarte darunter Ø KH, Ø Zucker, Ø Fett je gezähltem Tag (gegen Ø Soll bzw. Richtwert), keine Status-Kacheln; direkt danach die Karte „Verarbeitung“; dann eine Liste mit einer Zeile je Tag (Wochentag + Datum, Tagesart, kcal und Protein rechts, Status-Marke, ˅). Tipp klappt die Details auf (kcal mit Abweichung, Protein, KH, Fett, Zucker, Einträge) mit „Tag öffnen ›“ bzw. „Tag ansehen“ (Schloss). Letzte Zeile Σ (tonal): gezählte Tage, kcal-Summe, Ø Protein.
-- **Monat:** Bilanzkarte mit Ø KH/Zucker/Fett und drei Status-Kacheln, Kalender (D-211).
+- **Monat:** Bilanzkarte mit Ø KH/Zucker/Fett und drei Status-Kacheln (D-211), Kalender auf einer Karte (D-213).
+- **Legende** der Zeichen in allen drei Ansichten ganz unten vor dem Footer (D-213).
 - **Jahr:** Bilanzkarte mit Ø KH/Zucker/Fett (D-211) und drei Status-Kacheln in absoluten Tageszahlen, kein Text über Monate; darunter die Monatsbalken in eigener Karte (Kürzel „Jan … Dez“), dann die Monatsliste, dann „Verarbeitung“.
 
 **Zustände (D-207):** Leerer Tag: gestrichelter Hinweis „Noch nichts eingetragen.“, darunter Pfeil auf die Aktionsleiste. Ladefehler: Karte (`--surface`) mit Symbol in der Statusfarbe „über Soll“, Titel (Bricolage 20 px), Meldung, tonaler Button „Nochmal versuchen“. Suche ohne Treffer: Karte mit „Mit KI schätzen“ (nur bei freigeschalteter KI) und „Produkt anlegen“. Entwürfe: `proposals/impeccable-critique/02`.
