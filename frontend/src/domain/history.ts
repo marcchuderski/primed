@@ -16,6 +16,19 @@ export interface HistoryDay {
   statsExcluded: boolean;
   /** kcal by degree of processing (D-190). */
   processing: Processing;
+  /** Training start and duration (wall-clock minutes); null on rest days. */
+  trainingStart?: number | null;
+  durationMin?: number | null;
+  /** Training days only: entries with time for the pre-workout check (D-215). */
+  meals?: Meal[];
+}
+
+/** One entry of a training day, as far as the pre-workout check needs it. */
+export interface Meal {
+  timeMin: number;
+  kcal: number;
+  protein: number;
+  carbs: number;
 }
 
 /** "/" for days without entries, "läuft" for today (BRIEFING §11), ⊘ for days left out (D-180). */

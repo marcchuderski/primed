@@ -35,8 +35,12 @@ export interface Settings {
   thresholds: Thresholds;
   /** Shakes and shake rules switched on (Einstellungen › Shakes). */
   shakesEnabled: boolean;
-  /** Optional body weight in kg, only for the pre-workout target (D-188). */
+  /** Optional body weight in kg: pre-workout target (D-188), rating in the history (D-215). */
   bodyWeightKg: number | null;
+  /** Optional body data for the resting energy estimate in the history (D-215). */
+  heightCm: number | null;
+  birthYear: number | null;
+  sex: 'female' | 'male' | null;
   /** Carbs of the rest day type (read only), training intensity = difference to it (D-188). */
   restDayCarbs: number | null;
   /** Processing analysis in the history shown (D-195). */
@@ -94,6 +98,9 @@ export interface SettingsPatch {
   theme?: Settings['theme'];
   proteinDefault?: number;
   bodyWeightKg?: number | null;
+  heightCm?: number | null;
+  birthYear?: number | null;
+  sex?: 'female' | 'male' | null;
   processingEnabled?: boolean;
   aiEnabled?: boolean;
   earliestTrainingMin?: number;
@@ -221,6 +228,9 @@ export function parseSettings(value: unknown): Settings {
     thresholds: parseThresholds(s['thresholds']),
     shakesEnabled: s['shakesEnabled'] !== false,
     bodyWeightKg: optionalNum(s['bodyWeightKg']),
+    heightCm: optionalNum(s['heightCm']),
+    birthYear: optionalNum(s['birthYear']),
+    sex: s['sex'] === 'female' || s['sex'] === 'male' ? s['sex'] : null,
     restDayCarbs: optionalNum(s['restDayCarbs']),
     processingEnabled: s['processingEnabled'] !== false,
     ai: parseAi(s['ai']),

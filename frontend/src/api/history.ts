@@ -1,4 +1,4 @@
-import type { HistoryDay } from '../domain/history.ts';
+import type { HistoryDay, Meal } from '../domain/history.ts';
 import { ZERO_PROCESSING, type Processing } from '../domain/processing.ts';
 import { ApiError, apiRequest, isRecord } from './client.ts';
 
@@ -46,6 +46,23 @@ function parseDay(v: unknown): HistoryDay {
     entryCount: num(d['entryCount']),
     statsExcluded: d['statsExcluded'] === true,
     processing: parseProcessing(d['processing']),
+    trainingStart: optionalNum(d['trainingStart']),
+    durationMin: optionalNum(d['durationMin']),
+    meals: Array.isArray(d['meals']) ? d['meals'].map(parseMeal) : [],
+  };
+}
+
+function optionalNum(v: unknown): number | null {
+  return v === null || v === undefined ? null : num(v);
+}
+
+function parseMeal(v: unknown): Meal {
+  const m = rec(v);
+  return {
+    timeMin: num(m['timeMin']),
+    kcal: num(m['kcal']),
+    protein: num(m['protein']),
+    carbs: num(m['carbs']),
   };
 }
 

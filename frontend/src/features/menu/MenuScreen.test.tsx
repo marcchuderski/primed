@@ -305,7 +305,27 @@ describe('Menu and settings (7.1)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Körpergewicht erhöhen' }));
     await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
     await waitFor(() => {
-      expect(body('/settings', 'PATCH')).toEqual({ bodyWeightKg: 76 });
+      expect(body('/settings', 'PATCH')).toEqual({
+        bodyWeightKg: 76,
+        heightCm: null,
+        birthYear: null,
+        sex: null,
+      });
+    });
+
+    // Height, birth year and sex (D-215), all optional.
+    await userEvent.click(await screen.findByRole('button', { name: /^Körperdaten/ }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Größe angeben' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Geburtsjahr angeben' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Männlich' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
+    await waitFor(() => {
+      // The mock keeps returning the initial settings, so only the new fields are checked here.
+      expect(body('/settings', 'PATCH')).toMatchObject({
+        heightCm: 175,
+        birthYear: 1990,
+        sex: 'male',
+      });
     });
 
     await userEvent.click(await screen.findByRole('button', { name: /^Shakes/ }));
