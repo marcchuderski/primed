@@ -410,8 +410,19 @@ button.dayHead {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--divider);
+  padding: 14px 0 2px;
+  border-top: 1px solid var(--input-border);
+}
+
+/* Averages are secondary to the big figures: one step smaller (D-212). */
+.averages dd {
+  font-size: 14px;
+}
+
+/* Clear break between the averages and the status tiles (D-212). */
+.averages + .tiles {
+  padding-top: 16px;
+  border-top: 1px solid var(--input-border);
 }
 
 /* Month calendar */
