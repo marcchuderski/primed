@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 – Version 2.1.4: Körperdaten als eigene Einstellung
+- Neuer Eintrag „Körperdaten“ (`BodyPage`) mit dem Körpergewicht; „Checkpoints“ ohne Gewicht, nur Verweis (D-214).
+- Entwurf `design/proposals/verlauf-zusammenfassung/aufbau.html`: Werte mit Urteil, Skala, Bedeutung und Tipp (Entscheidung offen).
+
 ## 2026-11-29 – Version 2.1.3: Kalender auf Karte, Legende unten
 - Monatskalender auf einer Karte, Legende der Zeichen in allen Verlaufsansichten ganz unten (`Legend` in `HistoryScreen`, D-213).
 - Entwurf `design/proposals/verlauf-zusammenfassung/`: Textzusammenfassung für Woche, Monat, Jahr (nur Simulation, Entscheidung offen).

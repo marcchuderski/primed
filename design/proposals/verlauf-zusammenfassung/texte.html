@@ -41,15 +41,15 @@
 </ol>
 <p>Bewertet werden Leistung (Versorgung rund ums Training), KH, Zucker und Fett; kcal und Protein nur ergänzend. Regelbasiert in <code>frontend/src/domain/</code>, keine KI, Bewertungsgrößen aus Fachgesellschaften (Quellen in 6). Der Ton beschreibt, wertet nicht: Unter Soll ist kein Fehler (BRIEFING §11), Vorschläge sind konkret und klein.</p>
 
-<h2>2. Körperdaten im Profil (alle optional)</h2>
+<h2>2. Körperdaten (Einstellungen › Körperdaten, alle optional)</h2>
 <div class="wrapX"><table>
   <tr><th>Feld</th><th>Eingabe</th><th>Wofür</th><th>Ohne Angabe</th></tr>
-  <tr><td>Körpergewicht</td><td>kg, 30–250 (zieht aus Checkpoints um)</td><td>Protein und KH in g/kg gegen Empfehlungen, Tempo des Defizits in % pro Woche, Pre-Workout-Bedarf (D-188), Protein nach dem Training</td><td>Protein und KH nur gegen dein Soll</td></tr>
+  <tr><td>Körpergewicht</td><td>kg, 30–250 (schon umgezogen, D-214)</td><td>Protein und KH in g/kg gegen Empfehlungen, Tempo des Defizits in % pro Woche, Pre-Workout-Bedarf (D-188), Protein nach dem Training</td><td>Protein und KH nur gegen dein Soll</td></tr>
   <tr><td>Größe</td><td>cm, 120–230</td><td rowspan="3">geschätzter Grundumsatz (Mifflin-St Jeor): Prüfung, ob Soll oder Ø-Essen darunter liegt</td><td rowspan="3">keine Grundumsatz-Prüfung</td></tr>
   <tr><td>Geburtsjahr</td><td>Jahr (nur das Jahr, nicht das Datum)</td></tr>
   <tr><td>Geschlecht</td><td>weiblich · männlich · keine Angabe</td></tr>
 </table></div>
-<p class="src">Profil-Seite, neuer Abschnitt „Körperdaten“ mit Hinweis: „Optional. Damit ordnet Primed Protein, Kohlenhydrate und dein Kaloriensoll nach Empfehlungen für Sportler ein.“ Checkpoints zeigen statt Schalter und Eingabe: „Körpergewicht: 77 kg (aus deinem Profil)“ bzw. „Kein Körpergewicht im Profil, Ziel nach Uhrzeit und Ruhetag-Differenz“ mit Link zum Profil. Gespeichert pro User in <code>user_settings</code>, gelöscht mit dem Konto (bestehender Cascade).</p>
+<p class="src">Einstellungsseite „Körperdaten“ (D-214, bisher nur Gewicht), ergänzt um Größe, Geburtsjahr und Geschlecht, mit Hinweis: „Optional. Damit ordnet Primed Protein, Kohlenhydrate und dein Kaloriensoll nach Empfehlungen für Sportler ein.“ Checkpoints zeigen statt Schalter und Eingabe: „Körpergewicht: 77 kg (aus deinem Profil)“ bzw. „Kein Körpergewicht im Profil, Ziel nach Uhrzeit und Ruhetag-Differenz“ mit Link zum Profil. Gespeichert pro User in <code>user_settings</code>, gelöscht mit dem Konto (bestehender Cascade).</p>
 
 <h2>3. Bewertungszeilen (Teil 1)</h2>
 <p>Ø = Mittel über die gezählten Tage. <em>d</em> = Abweichung der kcal-Summe vom Soll in % (D-044), Toleranz aus „Bewertung“ (Standard ±5 %). Die Durchschnittswerte bleiben in der Bilanzkarte (Nutzer); 3.2–3.4 sind ihre Bewertungszeilen, 3.1 steht in der Karte „Einordnung“.</p>
