@@ -231,7 +231,7 @@ export function HistoryScreen({
             proteinTarget={proteinTarget}
             averages={view === 'week'}
             tiles={view !== 'week'}
-          ></BalanceCard>
+          />
           {/* Week: processing right under the balance, then the days (D-209). */}
           {view === 'week' && settings?.processingEnabled !== false && (
             <ProcessingCard summary={processing} periodKey={key} />

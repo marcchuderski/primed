@@ -1,7 +1,6 @@
 import { formatSigned, periodAverages, type PeriodSummary } from '../../domain/history.ts';
 import { fatReference } from '../../domain/targets.ts';
 import { formatInt } from '../../domain/format.ts';
-import type { ReactNode } from 'react';
 import styles from './History.module.css';
 
 /** Balance card (screens 13–15): kcal balance with classification, Ø protein, ok/low/high tiles. */
@@ -11,7 +10,6 @@ export function BalanceCard({
   proteinTarget,
   averages = false,
   tiles = true,
-  children,
 }: {
   title: string;
   summary: PeriodSummary;
@@ -21,7 +19,6 @@ export function BalanceCard({
   averages?: boolean;
   /** Week shows the status per day in the rows instead of the ok/low/high tiles (D-209). */
   tiles?: boolean;
-  children?: ReactNode;
 }) {
   // Absolute day counts in every view (D-209).
   const tile = (n: number) => String(n);
@@ -50,7 +47,6 @@ export function BalanceCard({
             </div>
           </div>
           {averages && <Averages summary={summary} />}
-          {children}
           {tiles && (
             <div className={styles['tiles']}>
               <div className={`${styles['tile'] ?? ''} ${styles['ok'] ?? ''}`}>
