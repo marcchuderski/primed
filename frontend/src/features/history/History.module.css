@@ -430,6 +430,10 @@ button.dayHead {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
+  /* On a card like the week list (D-213). */
+  padding: 14px 12px;
+  border-radius: 22px;
+  background: var(--surface);
 }
 
 .weekday {
@@ -479,7 +483,7 @@ button.dayHead {
 
 .future,
 .cell.empty {
-  border: 1px dashed var(--divider);
+  border: 1px dashed var(--input-border);
 }
 
 .future .num,
@@ -496,7 +500,7 @@ button.dayHead {
 .cell.running {
   padding: 4px 6px;
   border: 2px solid var(--text);
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .cell.running .num {

@@ -83,6 +83,9 @@ describe('HistoryScreen (6.2–6.4)', () => {
     const processing = screen.getByRole('region', { name: 'Verarbeitung' });
     const list = screen.getByRole('list', { name: 'Tage der Woche' });
     expect(processing.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The legend for the symbols comes last, after the days (D-213).
+    const legend = screen.getByText(/^im Rahmen ±/);
+    expect(list.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(processing).toHaveTextContent('mittel');
     expect(processing).toHaveTextContent('hochverarbeitet26 %');
     expect(processing).toHaveTextContent('Proteinpulver und Supplements (200 kcal) zählen nicht mit.');

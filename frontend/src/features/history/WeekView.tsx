@@ -4,7 +4,7 @@ import { formatInt } from '../../domain/format.ts';
 import { dayStatus, STATUS_LABEL, type HistoryDay, type PeriodSummary } from '../../domain/history.ts';
 import { isInWindow, kcalDeviationPct } from '../../domain/pastDay.ts';
 import { fatReference } from '../../domain/targets.ts';
-import { Legend, StatusMark } from './StatusMark.tsx';
+import { StatusMark } from './StatusMark.tsx';
 import styles from './History.module.css';
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -39,7 +39,6 @@ export function WeekView({
 
   return (
     <>
-      <Legend tolerancePct={tolerancePct} excluded={rows.some(({ day }) => day?.statsExcluded === true)} />
       <ul className={styles['dayList']} aria-label="Tage der Woche">
         {rows.map(({ date, weekday, day }) => (
           <DayRow

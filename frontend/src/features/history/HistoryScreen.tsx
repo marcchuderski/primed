@@ -23,6 +23,7 @@ import { BalanceCard } from './BalanceCard.tsx';
 import { ProcessingCard } from './ProcessingCard.tsx';
 import { summarizeProcessing } from '../../domain/processing.ts';
 import { MonthView } from './MonthView.tsx';
+import { Legend } from './StatusMark.tsx';
 import { WeekView } from './WeekView.tsx';
 import { MonthList, YearBars } from './YearView.tsx';
 import styles from './History.module.css';
@@ -263,6 +264,12 @@ export function HistoryScreen({
           {view !== 'week' && settings?.processingEnabled !== false && (
             <ProcessingCard summary={processing} periodKey={key} />
           )}
+          {/* Legend for the symbols at the very end of every view (D-213). */}
+          <Legend
+            tolerancePct={tolerance}
+            training={view === 'month'}
+            excluded={history.days.some((d) => d.statsExcluded)}
+          />
         </>
       )}
       <Footer />
