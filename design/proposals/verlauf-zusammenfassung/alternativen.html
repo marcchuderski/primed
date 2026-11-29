@@ -59,11 +59,11 @@
   .vlist { display: flex; flex-direction: column; border-top: 1px solid var(--input-border); padding-top: 4px; }
   .vr { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
   .vr:last-child { border-bottom: none; padding-bottom: 0; }
-  .vr-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name val" "verdict val"; column-gap: 10px; align-items: center; }
-  .vr-name { grid-area: name; font-size: 15px; font-weight: 600; }
+  .vr-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name val" "verdict val"; column-gap: 10px; align-items: start; }
+  .vr-name { grid-area: name; font-size: 15px; font-weight: 600; line-height: 22px; }
   .vr-verdict { grid-area: verdict; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
   .vr-verdict.ok { color: var(--status-ok-fg); } .vr-verdict.low { color: var(--status-low-fg); } .vr-verdict.high { color: var(--status-high-fg); }
-  .vr-val { grid-area: val; font-size: 14px; font-weight: 600; text-align: right; }
+  .vr-val { grid-area: val; font-size: 14px; font-weight: 600; line-height: 22px; text-align: right; }
   .sm { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; font: 800 11px/1 var(--font-text); flex-shrink: 0; }
   .sm.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .sm.low { background: var(--status-low-bg); color: var(--status-low-fg); } .sm.high { background: var(--status-high-bg); color: var(--status-high-fg); } .sm.none { background: var(--tonal); color: var(--text-muted); }
   .sc { padding-top: 16px; }

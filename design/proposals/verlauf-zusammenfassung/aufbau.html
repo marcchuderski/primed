@@ -59,12 +59,12 @@
   .vlist { display: flex; flex-direction: column; border-top: 1px solid var(--input-border); }
   .vr { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
   .vr:last-child { border-bottom: none; padding-bottom: 0; }
-  .vr-head { display: grid; grid-template-columns: 1fr auto 16px; grid-template-areas: "name val chev" "verdict val chev"; column-gap: 10px; align-items: center; }
-  .vr-name { grid-area: name; font-size: 15px; font-weight: 600; }
+  .vr-head { display: grid; grid-template-columns: 1fr auto 16px; grid-template-areas: "name val chev" "verdict val chev"; column-gap: 10px; align-items: start; }
+  .vr-name { grid-area: name; font-size: 15px; font-weight: 600; line-height: 22px; }
   .vr-verdict { grid-area: verdict; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
   .vr-verdict.ok { color: var(--status-ok-fg); } .vr-verdict.low { color: var(--status-low-fg); } .vr-verdict.high { color: var(--status-high-fg); }
-  .vr-val { grid-area: val; font-size: 14px; font-weight: 600; text-align: right; }
-  .vr-chev { grid-area: chev; color: var(--text-muted); }
+  .vr-val { grid-area: val; font-size: 14px; font-weight: 600; line-height: 22px; text-align: right; }
+  .vr-chev { grid-area: chev; margin-top: 3px; color: var(--text-muted); }
   .vr.open .vr-chev { rotate: 180deg; }
   .sm { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; font: 800 11px/1 var(--font-text); }
   .sm.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .sm.low { background: var(--status-low-bg); color: var(--status-low-fg); } .sm.high { background: var(--status-high-bg); color: var(--status-high-fg); }
@@ -131,6 +131,7 @@
   <ol>
     <li><strong>„Das Wichtigste“ zuerst.</strong> Eine Überschrift mit der einen Sache, die diese Woche den größten Unterschied macht (Rangfolge aus dem Textkatalog: Grundumsatz-Warnung, Vor dem Training, Trainings- vs. Ruhetage, Defizit-Tempo, Zucker, Fett, Protein). Darunter 1–2 Sätze. Passt alles: „Rundum gut versorgt.“ plus ein Muster (Jahr: Monatsvergleich).</li>
     <li><strong>Jeder Wert in einer Zeile mit vier Antworten:</strong> Urteil in Worten mit Farbe und Symbol (passt / knapp / etwas viel), Ist-Wert, Skala mit dem empfohlenen Bereich als Band und deinem Wert als Strich (gleiche Bildsprache wie der Trainings-Marker auf Heute). „6 %“ steht damit sichtbar neben „bis 10 %“, ohne Erklärtext.</li>
+    <li><strong>Ausrichtung:</strong> Wert und Aufklapp-Pfeil stehen oben bündig mit dem Namen, nicht mittig über Name und Urteil (Nutzer).</li>
     <li><strong>Bedeutung und Tipp per Tipp.</strong> Aufklappen zeigt, warum der Wert für Leistung oder Gesundheit zählt, und bei Abweichung einen konkreten Vorschlag. Standardmäßig ist die Zeile aufgeklappt, die „Das Wichtigste“ betrifft.</li>
     <li><strong>Bilanzkarte behält alle Durchschnitte</strong> (Nutzer), jetzt als diese Zeilen: Vor dem Training, KH, Zucker, Fett, Protein, Kalorien. kcal und Ø Protein bleiben zusätzlich groß oben. Eine eigene Karte „Einordnung“ entfällt.</li>
     <li><strong>Skalen:</strong> KH 0–10 g/kg (Band nach Belastung, 5–7 bei Basketball), Zucker 0–25 % (Band bis 10 %), Fett 0–50 % (20–35 %), Protein 0–3 g/kg (1,2–2,0), Kalorien −20 bis +20 % (Toleranz ±5 %), Vor dem Training: Trainingstage mit erreichtem Ziel (Band ab 80 %). Ohne Körpergewicht zeigen KH und Protein die Skala gegen dein Soll.</li>
