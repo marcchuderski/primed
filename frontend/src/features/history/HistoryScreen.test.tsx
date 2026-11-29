@@ -57,7 +57,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
       .filter((u) => u.pathname.endsWith('/history'))
       .map((u) => `${u.searchParams.get('from') ?? ''}..${u.searchParams.get('to') ?? ''}`);
 
-  it('shows the current ISO week with balance, tiles and a table with Σ column', async () => {
+  it('shows the current ISO week with balance, averages, processing and one row per day (D-209)', async () => {
     render(<HistoryScreen />);
     expect(await screen.findByText('KW 43')).toBeInTheDocument();
     expect(screen.getByText('19.–25. Oktober')).toBeInTheDocument();
@@ -73,27 +73,30 @@ describe('HistoryScreen (6.2–6.4)', () => {
     const card = await screen.findByRole('region', { name: 'Wochenbilanz' });
     expect(card).toHaveTextContent('−50 kcal');
     expect(card).toHaveTextContent('ausgeglichen');
-    const table = screen.getByRole('table');
-    expect(within(table).getByRole('columnheader', { name: 'Σ Woche' })).toBeInTheDocument();
-    expect(within(table).getByText('läuft')).toBeInTheDocument();
-    expect(within(table).getByText('1 Tag')).toBeInTheDocument();
+    // Averages of the counted days; fat and sugar against their reference values like on "Heute".
+    expect(card).toHaveTextContent('Ø KH180 / 200 g');
+    expect(card).toHaveTextContent('Ø Zucker40 / ~50 g');
+    expect(card).toHaveTextContent('Ø Fett60 / ~67 g');
+    expect(card).not.toHaveTextContent('im Rahmen');
 
-    // kcal like the other rows: actual / target, no percentages.
-    const kcalRow = within(table).getByRole('row', { name: /^kcal \d/ });
-    expect(kcalRow).toHaveTextContent('1.950/ 2.000');
-    expect(kcalRow).not.toHaveTextContent('%');
-
-    // Fat and sugar show their reference values like on "Heute": fat = remaining kcal / 9, sugar 50 g.
-    const fatRow = within(table).getByRole('row', { name: /^Fett/ });
-    expect(fatRow).toHaveTextContent('60/ ~67');
-    const sugarRow = within(table).getByRole('row', { name: /^Zucker/ });
-    expect(sugarRow).toHaveTextContent('40/ ~50');
-
-    // Degree of processing (D-190): 450 of 1750 rated kcal ultra-processed = 26 %, supplements apart.
+    // Processing comes right after the balance, before the days.
     const processing = screen.getByRole('region', { name: 'Verarbeitung' });
+    const list = screen.getByRole('list', { name: 'Tage der Woche' });
+    expect(processing.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(processing).toHaveTextContent('mittel');
     expect(processing).toHaveTextContent('hochverarbeitet26 %');
     expect(processing).toHaveTextContent('Proteinpulver und Supplements (200 kcal) zählen nicht mit.');
+
+    const monday = within(list).getByRole('button', { name: /^Mo 19\./ });
+    expect(monday).toHaveTextContent('1.950 kcal');
+    expect(monday).toHaveTextContent('150 g P');
+    expect(within(list).getByText('läuft')).toBeInTheDocument();
+    expect(within(list).getByText('1 Tag gezählt')).toBeInTheDocument();
+
+    // A tap unfolds the details of the day.
+    await userEvent.click(monday);
+    expect(monday).toHaveAttribute('aria-expanded', 'true');
+    expect(within(list).getByText('Zucker').closest('div')).toHaveTextContent('40 / ~50 g');
   });
 
   it('hides the processing card when the analysis is switched off (D-195)', async () => {
@@ -119,7 +122,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     );
   });
 
-  it('opens a day from the week table; days older than the edit window are only viewed (D-178)', async () => {
+  it('opens a day from its unfolded row; days older than the edit window are only viewed (D-178)', async () => {
     const extra = [...october, day('2026-10-12', 2000, 150)];
     fetchMock.mockImplementation((input) => {
       const url = new URL(urlOf(input), 'https://primed.test');
@@ -131,16 +134,19 @@ describe('HistoryScreen (6.2–6.4)', () => {
     const onOpenDay = vi.fn();
     render(<HistoryScreen onOpenDay={onOpenDay} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Mo 19. öffnen' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Mo 19\./ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tag öffnen' }));
     expect(onOpenDay).toHaveBeenLastCalledWith('2026-10-19', false);
-    await userEvent.click(screen.getByRole('button', { name: 'Di 20. öffnen' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Di 20\./ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tag öffnen' }));
     expect(onOpenDay).toHaveBeenLastCalledWith('2026-10-20', true);
+    // Future days are listed but cannot be opened.
     expect(screen.queryByRole('button', { name: /^Mi 21\./ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Vorherige Woche' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Mo 12. ansehen' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Mo 12\./ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tag ansehen' }));
     expect(onOpenDay).toHaveBeenLastCalledWith('2026-10-12', false);
-    expect(screen.getByRole('button', { name: 'Fr 16. öffnen' })).toBeInTheDocument();
   });
 
   it('goes back a week and excludes empty and running days from the balance', async () => {
@@ -152,9 +158,9 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // 15.–18.: 1800 + 2000 + 2300 = 6100 vs 6000 target (17. has no entries).
     expect(card).toHaveTextContent('+100 kcal');
     expect(card).toHaveTextContent('140 g'); // Ø protein (140+160+120)/3
-    const table = screen.getByRole('table');
-    expect(within(table).getAllByRole('img', { name: 'keine Einträge' })).toHaveLength(1);
-    expect(within(table).getByText('Basket.')).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Tage der Woche' });
+    expect(within(list).getAllByRole('img', { name: 'keine Einträge' })).toHaveLength(1);
+    expect(within(list).getByText('Basketball')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nächste Woche' })).toBeEnabled();
   });
 
@@ -175,7 +181,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(screen.getByRole('region', { name: 'Monatsbilanz bis heute' })).toBeInTheDocument();
   });
 
-  it('shows the year with month bars and the month list', async () => {
+  it('shows the year as summary, then the bars, then the month list (D-209)', async () => {
     render(<HistoryScreen />);
     await screen.findByText('KW 43');
     await userEvent.click(screen.getByRole('button', { name: 'Jahr' }));
@@ -184,8 +190,14 @@ describe('HistoryScreen (6.2–6.4)', () => {
       expect(ranges()).toContain('2026-01-01..2026-12-31');
     });
     const card = await screen.findByRole('region', { name: 'Jahresbilanz bis heute' });
-    expect(within(card).getByRole('img', { name: 'Monatsbilanzen als Balken' })).toBeInTheDocument();
-    expect(card).toHaveTextContent('50 %'); // 2 of 4 counted days within the range
+    // Tiles as absolute day counts (D-209): 2 of 4 counted days within the range, 1 below, 1 above.
+    expect(card).toHaveTextContent('2✓ im Rahmen');
+    expect(card).not.toHaveTextContent('%');
+    // October: +0.6 %, within the tolerance, so no sentence about months outside the range.
+    expect(card).not.toHaveTextContent('Soll:');
+    const chart = screen.getByRole('region', { name: 'Monate im Vergleich' });
+    expect(within(chart).getByRole('img', { name: 'Monatsbilanzen als Balken' })).toBeInTheDocument();
+    expect(card.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('Oktober')).toBeInTheDocument();
     expect(screen.getByText(/2 \/ 4 im Rahmen/)).toBeInTheDocument();
   });

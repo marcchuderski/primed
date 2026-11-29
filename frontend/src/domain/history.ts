@@ -265,3 +265,52 @@ export function monthSummaries(days: HistoryDay[], tolerancePct: number): MonthS
     summary: summarize(list, tolerancePct),
   }));
 }
+
+/** Daily averages over the counted days of a period (week balance card, D-209); null without counted days. */
+export function periodAverages(summary: PeriodSummary): { eaten: Macros; targets: Targets } | null {
+  if (summary.days === 0) {
+    return null;
+  }
+  const n = summary.days;
+  return {
+    eaten: {
+      kcal: summary.eaten.kcal / n,
+      protein: summary.eaten.protein / n,
+      carbs: summary.eaten.carbs / n,
+      fat: summary.eaten.fat / n,
+      sugar: summary.eaten.sugar / n,
+    },
+    targets: {
+      kcal: summary.targets.kcal / n,
+      protein: summary.targets.protein / n,
+      carbs: summary.targets.carbs / n,
+      sugar: summary.targets.sugar / n,
+    },
+  };
+}
+
+function signedPct(value: number): string {
+  const rounded = Math.round(value);
+  return rounded > 0 ? `+${String(rounded)} %` : `−${String(-rounded)} %`;
+}
+
+/**
+ * Months outside the range for the year card (D-209): "Unter Soll: August (−8 %). Über Soll: Juni (+7 %)."
+ * No count of months, the tiles already show it. Same rule as the bars (|deviation| ≤ tolerance = im Rahmen);
+ * null when every month is within the range.
+ */
+export function yearSentence(months: MonthSummary[], tolerancePct: number): string | null {
+  const rated = months.filter((m) => m.summary.deviationPct !== null);
+  const list = (items: MonthSummary[]) =>
+    items.map((m) => `${monthName(`${m.month}-01`)} (${signedPct(m.summary.deviationPct ?? 0)})`).join(', ');
+  const low = rated.filter((m) => (m.summary.deviationPct ?? 0) < -tolerancePct);
+  const high = rated.filter((m) => (m.summary.deviationPct ?? 0) > tolerancePct);
+  const parts: string[] = [];
+  if (low.length > 0) {
+    parts.push(`Unter Soll: ${list(low)}.`);
+  }
+  if (high.length > 0) {
+    parts.push(`Über Soll: ${list(high)}.`);
+  }
+  return parts.length === 0 ? null : parts.join(' ');
+}

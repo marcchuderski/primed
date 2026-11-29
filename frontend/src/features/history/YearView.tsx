@@ -29,7 +29,7 @@ export function YearBars({
             <div className={styles['zero']} />
             <div className={styles['barDown']}>{dev !== null && dev <= 0 && bar}</div>
             <span className={`${styles['barLabel'] ?? ''} ${dev === null ? (styles['muted'] ?? '') : ''}`}>
-              {monthName(`${key}-01`).charAt(0)}
+              {monthName(`${key}-01`).slice(0, 3)}
             </span>
           </div>
         );
