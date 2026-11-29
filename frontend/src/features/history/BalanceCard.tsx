@@ -1,6 +1,8 @@
 import { formatSigned, periodAverages, type PeriodSummary } from '../../domain/history.ts';
 import { fatReference } from '../../domain/targets.ts';
 import { formatInt } from '../../domain/format.ts';
+import type { Insights } from '../../domain/insights.ts';
+import { InsightRows } from './Insights.tsx';
 import styles from './History.module.css';
 
 /** Balance card (screens 13–15): kcal balance with classification, Ø protein, ok/low/high tiles. */
@@ -9,6 +11,7 @@ export function BalanceCard({
   summary,
   proteinTarget,
   tiles = true,
+  insights = null,
 }: {
   title: string;
   summary: PeriodSummary;
@@ -16,6 +19,8 @@ export function BalanceCard({
   proteinTarget: number | null;
   /** Week shows the status per day in the rows instead of the ok/low/high tiles (D-209). */
   tiles?: boolean;
+  /** Rated values (D-215); without them (fewer than 3 counted days) the plain averages are shown. */
+  insights?: Insights | null;
 }) {
   // Absolute day counts in every view (D-209).
   const tile = (n: number) => String(n);
@@ -43,8 +48,12 @@ export function BalanceCard({
               </span>
             </div>
           </div>
-          {/* Ø KH, sugar and fat per counted day in every view (D-209, D-211). */}
-          <Averages summary={summary} />
+          {/* Every average with verdict, scale, meaning and tip (D-215); plain averages as fallback (D-211). */}
+          {insights === null ? (
+            <Averages summary={summary} />
+          ) : (
+            <InsightRows rows={insights.rows} openKey={insights.focus.key} />
+          )}
           {tiles && (
             <div className={styles['tiles']}>
               <div className={`${styles['tile'] ?? ''} ${styles['ok'] ?? ''}`}>

@@ -182,9 +182,15 @@ describe('HistoryScreen (6.2–6.4)', () => {
     ).toBeInTheDocument();
     expect(within(calendar).getByRole('button', { name: '17.: keine Einträge. öffnen' })).toBeInTheDocument();
     const monthCard = screen.getByRole('region', { name: 'Monatsbilanz bis heute' });
-    // Same averages as in the week (D-211).
-    expect(monthCard).toHaveTextContent('Ø KH180 / 200 g');
-    expect(monthCard).toHaveTextContent('Ø Fett60 / ~67 g');
+    // From three counted days on, every average is rated (D-215): verdict, value, scale; tap for meaning and tip.
+    const values = within(monthCard).getByRole('list', { name: 'Werte im Überblick' });
+    expect(within(values).getByRole('button', { name: /^Kohlenhydrate: / })).toHaveTextContent('Ø 180 g');
+    expect(within(values).getByRole('button', { name: /^Fett: im Rahmen/ })).toBeInTheDocument();
+    const sugar = within(values).getByRole('button', { name: /^Zucker: / });
+    await userEvent.click(sugar);
+    expect(sugar).toHaveAttribute('aria-expanded', 'true');
+    expect(values).toHaveTextContent('WHO und DGE empfehlen höchstens 10 % freien Zucker');
+    expect(screen.getByText('Das Wichtigste')).toBeInTheDocument();
   });
 
   it('shows the year as balance, then the bars, then the month list (D-209)', async () => {
@@ -198,8 +204,9 @@ describe('HistoryScreen (6.2–6.4)', () => {
     const card = await screen.findByRole('region', { name: 'Jahresbilanz bis heute' });
     // Tiles as absolute day counts (D-209): 2 of 4 counted days within the range, 1 below, 1 above.
     expect(card).toHaveTextContent('2✓ im Rahmen');
-    expect(card).not.toHaveTextContent('%');
-    expect(card).toHaveTextContent('Ø Zucker40 / ~50 g'); // averages like week and month (D-211)
+    expect(card).toHaveTextContent('1↓ unter Soll');
+    expect(card).not.toHaveTextContent(/\d+ % ✓ im Rahmen/);
+    expect(within(card).getByRole('list', { name: 'Werte im Überblick' })).toBeInTheDocument(); // D-215
     // No sentence about the months, the tiles and the bars say it (D-209).
     expect(card).not.toHaveTextContent('Soll:');
     const chart = screen.getByRole('region', { name: 'Monate im Vergleich' });

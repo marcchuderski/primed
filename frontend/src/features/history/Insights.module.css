@@ -1,0 +1,232 @@
+/* "Das Wichtigste" and the value rows of the balance card (D-215, proposal verlauf-zusammenfassung/aufbau.html). */
+.focus {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.focusLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.focusTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.focusText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--input-border);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+/* Value and chevron top-aligned with the name, not centred over name and verdict (user). */
+.head {
+  --press-scale: var(--press-scale-wide);
+  display: grid;
+  grid-template-columns: 1fr auto 16px;
+  grid-template-areas:
+    'name value chevron'
+    'verdict value chevron';
+  align-items: start;
+  column-gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.name {
+  grid-area: name;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.verdict {
+  grid-area: verdict;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.value {
+  grid-area: value;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: right;
+}
+
+.chevron {
+  grid-area: chevron;
+  margin-top: 3px;
+  color: var(--text-muted);
+  transition: rotate var(--dur-screen) var(--ease-out);
+}
+
+.chevron.up {
+  rotate: 180deg;
+}
+
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.verdict.ok {
+  color: var(--status-ok-fg);
+}
+
+.verdict.low {
+  color: var(--status-low-fg);
+}
+
+.verdict.high {
+  color: var(--status-high-fg);
+}
+
+.verdict.none {
+  color: var(--text-muted);
+}
+
+.mark.ok {
+  background: var(--status-ok-bg);
+}
+
+.mark.low {
+  background: var(--status-low-bg);
+}
+
+.mark.high {
+  background: var(--status-high-bg);
+}
+
+.mark.none {
+  background: var(--tonal);
+}
+
+.scale {
+  padding-top: 16px;
+}
+
+.track {
+  position: relative;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--bar-track);
+}
+
+.band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-pill);
+  background: var(--status-ok-solid, var(--status-ok-fg));
+  opacity: 0.55;
+}
+
+/* Same visual language as the training marker on "Heute". */
+.marker {
+  position: absolute;
+  top: -5px;
+  width: 3px;
+  height: 16px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--text);
+}
+
+.markerLabel {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.markerLabel.labelStart {
+  left: 0;
+  transform: none;
+}
+
+.markerLabel.labelEnd {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.details p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.details strong {
+  font-weight: 700;
+}

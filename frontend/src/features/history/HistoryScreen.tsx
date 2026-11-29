@@ -20,6 +20,8 @@ import {
 } from '../../domain/history.ts';
 import { berlinLogicalDate } from '../../domain/time.ts';
 import { BalanceCard } from './BalanceCard.tsx';
+import { FocusCard } from './Insights.tsx';
+import { buildInsights } from '../../domain/insights.ts';
 import { ProcessingCard } from './ProcessingCard.tsx';
 import { summarizeProcessing } from '../../domain/processing.ts';
 import { MonthView } from './MonthView.tsx';
@@ -125,6 +127,28 @@ export function HistoryScreen({
   const days = useMemo(() => new Map((history?.days ?? []).map((d) => [d.date, d])), [history]);
   const summary = useMemo(() => summarize(history?.days ?? [], tolerance), [history, tolerance]);
   const processing = useMemo(() => summarizeProcessing(history?.days ?? []), [history]);
+  // Rating of the period (D-215); null below three counted days.
+  const insights = useMemo(
+    () =>
+      settings === null || history === null
+        ? null
+        : buildInsights(
+            history.days,
+            {
+              tolerancePct: settings.tolerancePct,
+              dayBoundaryMin: settings.dayBoundaryMin,
+              checkpoint: settings.checkpoint,
+              restDayCarbs: settings.restDayCarbs,
+              bodyWeightKg: settings.bodyWeightKg,
+              heightCm: settings.heightCm,
+              birthYear: settings.birthYear,
+              sex: settings.sex,
+            },
+            view,
+            Number(history.today.slice(0, 4)),
+          ),
+    [settings, history, view],
+  );
 
   const segment = (
     <div className={styles['segment']} role="group" aria-label="Zeitraum">
@@ -226,7 +250,10 @@ export function HistoryScreen({
 
       {history !== null && (
         <>
+          {insights !== null && <FocusCard focus={insights.focus} />}
           <BalanceCard
+            key={key}
+            insights={insights}
             title={title}
             summary={summary}
             proteinTarget={proteinTarget}

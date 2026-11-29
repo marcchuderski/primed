@@ -216,6 +216,8 @@ describe('buildInsights', () => {
     const r = buildInsights(low, body, 'week', 2026);
     expect(r?.focus.headline).toBe('Du isst weniger als dein Grundumsatz.');
     expect(r?.focus.sentences[0]).toContain('geschätzter Grundumsatz von 1.745 kcal');
+    // No reassuring deficit-rate sentence next to the warning.
+    expect(r?.focus.sentences.some((x) => x.includes('Muskeln gut erhalten'))).toBe(false);
     expect(restingEnergy({ ...body, sex: null }, 2026)).toBeNull();
   });
 

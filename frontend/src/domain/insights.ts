@@ -571,7 +571,8 @@ function buildFocus(input: FocusInput): Insights['focus'] {
   }
 
   // 4.2 Deficit rate (needs weight).
-  if (s.bodyWeightKg !== null && dev < -tol && period !== 'year') {
+  const belowRee = blocks.some((b) => b.headline.includes('Grundumsatz'));
+  if (s.bodyWeightKg !== null && dev < -tol && period !== 'year' && !belowRee) {
     const rate = ((-kcalPerDay * 7) / KCAL_PER_KG / s.bodyWeightKg) * 100;
     blocks.push({
       key: 'kcal',
