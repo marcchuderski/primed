@@ -35,10 +35,10 @@
 <h2>1. Aufbau der Karte „Einordnung“</h2>
 <p>Unter der Bilanzkarte, in Woche, Monat und Jahr, ab 3 gezählten Tagen (abgeschlossen, mit Einträgen). Zwei Teile:</p>
 <ol>
-  <li><strong>Fünf Zeilen</strong>, je Wert eine: Symbol (✓ im Bereich · ↓ darunter · ↑ darüber · neutral ohne Bewertung) + Wert + kurze Einordnung. Reihenfolge immer kcal, Protein, KH, Zucker, Fett.</li>
-  <li><strong>Fließtext darunter</strong> mit Deutung und Vorschlägen: höchstens drei Sätze, nach Wichtigkeit (siehe 4). Steht nichts Auffälliges an, nur ein Satz (4.8).</li>
+  <li><strong>Vier Zeilen</strong>: Leistung, KH, Zucker, Fett, je mit Symbol (✓ im Bereich · ↓ darunter · ↑ darüber · neutral ohne Bewertung), Wert und kurzer Einordnung. kcal und Protein stehen groß in der Bilanzkarte darüber und bekommen keine eigene Zeile.</li>
+  <li><strong>Fließtext darunter</strong> mit Deutung und Vorschlägen: höchstens drei Sätze, nach Wichtigkeit (siehe 4). Schwerpunkt Leistung, KH, Zucker, Fett; kcal und Protein nur als Nebensatz, wenn etwas auffällt (Defizit-Tempo, Grundumsatz, Protein unter 1,2 g/kg). Steht nichts Auffälliges an, nur ein Satz (4.8).</li>
 </ol>
-<p>Nur kcal, Protein, KH, Zucker und Fett. Regelbasiert in <code>frontend/src/domain/</code>, keine KI, Bewertungsgrößen aus Fachgesellschaften (Quellen in 6). Der Ton beschreibt, wertet nicht: Unter Soll ist kein Fehler (BRIEFING §11), Vorschläge sind konkret und klein.</p>
+<p>Bewertet werden Leistung (Versorgung rund ums Training), KH, Zucker und Fett; kcal und Protein nur ergänzend. Regelbasiert in <code>frontend/src/domain/</code>, keine KI, Bewertungsgrößen aus Fachgesellschaften (Quellen in 6). Der Ton beschreibt, wertet nicht: Unter Soll ist kein Fehler (BRIEFING §11), Vorschläge sind konkret und klein.</p>
 
 <h2>2. Körperdaten im Profil (alle optional)</h2>
 <div class="wrapX"><table>
@@ -51,29 +51,19 @@
 <p class="src">Profil-Seite, neuer Abschnitt „Körperdaten“ mit Hinweis: „Optional. Damit ordnet Primed Protein, Kohlenhydrate und dein Kaloriensoll nach Empfehlungen für Sportler ein.“ Checkpoints zeigen statt Schalter und Eingabe: „Körpergewicht: 77 kg (aus deinem Profil)“ bzw. „Kein Körpergewicht im Profil, Ziel nach Uhrzeit und Ruhetag-Differenz“ mit Link zum Profil. Gespeichert pro User in <code>user_settings</code>, gelöscht mit dem Konto (bestehender Cascade).</p>
 
 <h2>3. Zeilen (Teil 1)</h2>
-<p>Ø = Mittel über die gezählten Tage. <em>d</em> = Abweichung der kcal-Summe vom Soll in % (D-044), Toleranz aus „Bewertung“ (Standard ±5 %).</p>
+<p>Ø = Mittel über die gezählten Tage. <em>d</em> = Abweichung der kcal-Summe vom Soll in % (D-044), Toleranz aus „Bewertung“ (Standard ±5 %). Die Durchschnittswerte in der Bilanzkarte (D-211) entfallen, wenn die Einordnung kommt: Die Zeilen zeigen KH, Zucker und Fett mit Bewertung.</p>
 
-<h3>3.1 Kalorien</h3>
+<h3>3.1 Leistung („Primed for success“)</h3>
+<p class="src">Versorgung rund ums Training. Für die erste Variante braucht der Verlauf je Tag, ob das Pre-Workout-Ziel (D-188) erreicht wurde; dafür liefert <code>GET /history</code> künftig je Trainingstag die bis zum Checkpoint gegessenen kcal/KH/Protein (Berechnung wie auf Heute). Nur Trainingstage zählen.</p>
 <table>
   <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
-  <tr><td class="c">|d| ≤ Toleranz</td><td>✓</td><td class="tx"><q>Kalorien ausgeglichen · Ø {x} kcal {unter|über} Soll</q></td></tr>
-  <tr><td class="c">−15 % ≤ d &lt; −Tol.</td><td>↓</td><td class="tx"><q>Leichtes Defizit · Ø {x} kcal unter Soll</q></td></tr>
-  <tr><td class="c">d &lt; −15 %</td><td>↓</td><td class="tx"><q>Defizit · Ø {x} kcal unter Soll</q></td></tr>
-  <tr><td class="c">Tol. &lt; d ≤ +10 %</td><td>↑</td><td class="tx"><q>Leichter Überschuss · Ø {x} kcal über Soll</q></td></tr>
-  <tr><td class="c">d &gt; +10 %</td><td>↑</td><td class="tx"><q>Überschuss · Ø {x} kcal über Soll</q></td></tr>
+  <tr><td class="c">Pre-Workout-KH an ≥ 80 % der Trainingstage erreicht</td><td>✓</td><td class="tx"><q>Vor dem Training versorgt · Ziel an {n} von {m} Trainingstagen erreicht</q></td></tr>
+  <tr><td class="c">an &lt; 80 % erreicht</td><td>↓</td><td class="tx"><q>Vor dem Training oft zu wenig · Ziel an {n} von {m} Trainingstagen erreicht</q></td></tr>
+  <tr><td class="c">Trainingstage im Schnitt &lt; −Toleranz unter kcal-Soll</td><td>↓</td><td class="tx"><q>Trainingstage unterversorgt · Ø {a} % unter Soll</q> (ersetzt die Zeile, wenn auffälliger)</td></tr>
+  <tr><td class="c">keine Trainingstage im Zeitraum</td><td>neutral</td><td class="tx"><q>Keine Trainingstage · nur Ruhetage im Zeitraum</q></td></tr>
 </table>
 
-<h3>3.2 Protein</h3>
-<table>
-  <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
-  <tr><td class="c">mit Gewicht, &lt; 1,2 g/kg</td><td>↓</td><td class="tx"><q>Protein Ø {p} g · {gkg} g/kg, empfohlen 1,2–2,0</q></td></tr>
-  <tr><td class="c">mit Gewicht, 1,2–2,0 g/kg</td><td>✓</td><td class="tx"><q>Protein Ø {p} g · {gkg} g/kg, im empfohlenen Bereich</q></td></tr>
-  <tr><td class="c">mit Gewicht, &gt; 2,0 g/kg</td><td>↑</td><td class="tx"><q>Protein Ø {p} g · {gkg} g/kg, über 1,2–2,0</q></td></tr>
-  <tr><td class="c">ohne Gewicht, Soll an ≥ 80 % der Tage</td><td>✓</td><td class="tx"><q>Protein Ø {p} g · Soll an {n} von {m} Tagen erreicht</q></td></tr>
-  <tr><td class="c">ohne Gewicht, sonst</td><td>↓</td><td class="tx"><q>Protein Ø {p} g · Soll an {n} von {m} Tagen erreicht</q></td></tr>
-</table>
-
-<h3>3.3 Kohlenhydrate</h3>
+<h3>3.2 Kohlenhydrate</h3>
 <p class="src">Empfohlener Bereich je Tag nach Belastung der Tagesart (Intensität aus D-188: Mehr-KH gegenüber Ruhetag ≤ 30 % leicht, ≤ 60 % mittel, darüber intensiv): Ruhetag und leicht 3–5 g/kg, mittel 5–7 g/kg, intensiv 6–10 g/kg. Ein Tag zählt als „im Bereich“, wenn er drin liegt.</p>
 <table>
   <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
@@ -84,14 +74,14 @@
   <tr><td class="c">ohne Gewicht</td><td>✓/↓/↑ nach Ø gegen Soll (±10 %)</td><td class="tx"><q>KH Ø {c} g · Soll Ø {s} g</q></td></tr>
 </table>
 
-<h3>3.4 Zucker</h3>
+<h3>3.3 Zucker</h3>
 <table>
   <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
   <tr><td class="c">≤ 10 % der kcal</td><td>✓</td><td class="tx"><q>Zucker Ø {z} g · {zp} % der Kalorien</q></td></tr>
   <tr><td class="c">&gt; 10 % der kcal</td><td>↑</td><td class="tx"><q>Zucker Ø {z} g · {zp} % der Kalorien, Grenze 10 %</q></td></tr>
 </table>
 
-<h3>3.5 Fett</h3>
+<h3>3.4 Fett</h3>
 <table>
   <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
   <tr><td class="c">&lt; 20 % der kcal</td><td>↓</td><td class="tx"><q>Fett Ø {f} g · {fp} % der Kalorien, empfohlen 20–35 %</q></td></tr>
@@ -100,7 +90,14 @@
 </table>
 
 <h2>4. Fließtext (Teil 2): Bausteine</h2>
-<p>Aus allen zutreffenden Bausteinen kommen höchstens drei in den Text, in dieser Rangfolge (wichtig vor nett). „Woche“ steht für den Zeitraum („Woche“, „Monat“, „Jahr“).</p>
+<p>Aus allen zutreffenden Bausteinen kommen höchstens drei in den Text. Rangfolge: 4.0 Leistung, 4.3 Trainings-/Ruhetage, 4.6 Zucker, 4.5 Fett, dann ergänzend 4.1 Grundumsatz, 4.2 Defizit-Tempo, 4.4 Protein, 4.7 Überschuss. „Woche“ steht für den Zeitraum („Woche“, „Monat“, „Jahr“).</p>
+
+<h3>4.0 Leistung</h3>
+<table>
+  <tr><td class="c">Pre-Workout-Ziel an &lt; 80 % erreicht</td><td class="tx"><q>An {k} von {m} Trainingstagen fehlten dir vor der Einheit Kohlenhydrate. 1–4 g pro kg in den 1–4 Stunden davor halten die Speicher voll; eine Banane oder ein Brötchen mit Honig eine Stunde vorher reicht oft.</q></td></tr>
+  <tr><td class="c">Ziel immer erreicht, Trainingstage im Rahmen</td><td class="tx"><q>Vor jeder Einheit gut versorgt. So gehst du mit vollen Speichern ins Training.</q></td></tr>
+  <tr><td class="c">Spiel-/Intensivtag im Zeitraum, KH am Vortag unter Bereich</td><td class="tx"><q>Vor dem Spiel am {tag} lagen die Kohlenhydrate am Vortag unter {bereich} g/kg. Für intensive Tage lohnt es sich, schon am Vortag aufzuladen.</q></td></tr>
+</table>
 
 <h3>4.1 Energie unter dem Grundumsatz (braucht Gewicht, Größe, Geburtsjahr, Geschlecht)</h3>
 <table>
