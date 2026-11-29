@@ -157,7 +157,7 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | 11.8 | Durchschnittswerte (Ø KH, Zucker, Fett) auch in Monats- und Jahresbilanz (D-211) | fertig |
 | 11.9 | Bilanzkarte mit Trennlinien (D-212), Kalender als Karte, Legende ganz unten (D-213) | fertig |
 | 11.11 | Körpergewicht als eigene Einstellung „Körperdaten“ (D-214) | fertig |
-| 11.10 | Textzusammenfassung im Verlauf (Entwurf `design/proposals/verlauf-zusammenfassung/`) | blockiert (Entscheidung des Nutzers offen) |
+| 11.10 | Einordnung im Verlauf: „Das Wichtigste“, bewertete Werte, Körperdaten (D-215) | in Arbeit (umgesetzt: Kern; offen: Wendepunkt im Jahr, geänderte bestehende Texte) |
 | 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
 | 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |
 

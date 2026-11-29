@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-29 – Version 2.2.0: Einordnung im Verlauf
+- Verlauf: Karte „Das Wichtigste“ und bewertete Werte in der Bilanzkarte (Urteil, Skala, Bedeutung, Tipp), `domain/insights.ts`, Komponenten `FocusCard`/`InsightRows` (D-215).
+- Körperdaten: Größe, Geburtsjahr, Geschlecht (optional). Migration `025_body_data`; `heightCm`, `birthYear`, `sex` in `/v1/settings`.
+- `GET /history`: `trainingStart`, `durationMin`, `meals` (Trainingstage) je Tag.
+
 ## 2026-11-29 – Version 2.1.4: Körperdaten als eigene Einstellung
 - Neuer Eintrag „Körperdaten“ (`BodyPage`) mit dem Körpergewicht; „Checkpoints“ ohne Gewicht, nur Verweis (D-214).
 - Entwurf `design/proposals/verlauf-zusammenfassung/aufbau.html`: Werte mit Urteil, Skala, Bedeutung und Tipp (Entscheidung offen).

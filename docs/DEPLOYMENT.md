@@ -57,3 +57,4 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 | 022 | `022_processing_setting.sql` | 2026-11-28 (Version 1.8.0) |
 | 023 | `023_nova_curated.sql` | 2026-11-28 (Version 1.8.0) |
 | 024 | `024_ai.sql` | 2026-11-28 (Version 2.0.0), dazu `.env`: `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_ALLOWED_USERS` |
+| 025 | `025_body_data.sql` | offen (Version 2.2.0) |

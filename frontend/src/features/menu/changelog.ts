@@ -11,6 +11,16 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.2.0',
+    date: '2026-11-29',
+    changes: [
+      'Das Wichtigste im Verlauf: oben steht, was in dieser Woche, diesem Monat oder Jahr den größten Unterschied macht',
+      'Jeder Wert eingeordnet: Kohlenhydrate, Zucker, Fett, Protein und Kalorien mit Urteil und empfohlenem Bereich, antippen erklärt warum',
+      'Vor dem Training: zeigt, an wie vielen Trainingstagen du rechtzeitig genug Kohlenhydrate hattest',
+      'Körperdaten erweitert: Größe, Geburtsjahr und Geschlecht, alles freiwillig',
+    ],
+  },
+  {
     version: '2.1.4',
     date: '2026-11-29',
     changes: ['Körperdaten: dein Körpergewicht hat jetzt einen eigenen Platz in den Einstellungen'],
