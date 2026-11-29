@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { updateSettings, type Settings } from '../../api/days.ts';
 import { Stepper } from '../../components/Stepper/Stepper.tsx';
-import { Switch } from '../../components/Switch/Switch.tsx';
 import { formatClock } from '../../domain/time.ts';
 import { formatDuration } from './menuSummaries.ts';
 import { SettingRow, SettingsPage } from './SettingsPage.tsx';
@@ -11,18 +10,13 @@ import styles from './Settings.module.css';
 interface Draft {
   checkpoint: Settings['checkpoint'];
   earliestTrainingMin: number;
-  bodyWeightKg: number | null;
 }
 
-/** Preset when the body weight is switched on. */
-const DEFAULT_WEIGHT_KG = 75;
-
-/** Pre-workout checkpoint rule, body weight for the training need and the earliest training start (BRIEFING §4/§5, D-188). */
+/** Pre-workout checkpoint rule and the earliest training start (BRIEFING §4/§5, D-188); body weight: Körperdaten (D-214). */
 export function CheckpointsPage({ settings, onBack }: { settings: Settings; onBack: () => void }) {
   const [draft, setDraft] = useState<Draft>({
     checkpoint: settings.checkpoint,
     earliestTrainingMin: settings.earliestTrainingMin,
-    bodyWeightKg: settings.bodyWeightKg,
   });
   const saver = useAutoSave(async (value: Draft) => {
     await updateSettings(value);
@@ -82,36 +76,10 @@ export function CheckpointsPage({ settings, onBack }: { settings: Settings; onBa
           />
         </SettingRow>
       </div>
-      <div className={styles['card']}>
-        <SettingRow label="Körpergewicht verwenden" hint="für den Bedarf vor dem Training">
-          <Switch
-            label="Körpergewicht verwenden"
-            checked={draft.bodyWeightKg !== null}
-            onChange={(on) => {
-              change({ ...draft, bodyWeightKg: on ? DEFAULT_WEIGHT_KG : null });
-            }}
-          />
-        </SettingRow>
-        {draft.bodyWeightKg !== null && (
-          <SettingRow label="Körpergewicht">
-            <Stepper
-              label="Körpergewicht"
-              value={draft.bodyWeightKg}
-              min={30}
-              max={250}
-              step={1}
-              unit="kg"
-              onChange={(bodyWeightKg) => {
-                change({ ...draft, bodyWeightKg });
-              }}
-            />
-          </SettingRow>
-        )}
-      </div>
       <p className={styles['hint']}>
-        Mit Gewicht rechnet Primed mit 1 bis 2 g Kohlenhydraten pro kg, je nachdem, wie intensiv die Tagesart
-        im Vergleich zum Ruhetag ist. Ohne Gewicht wird der Bedarf aus diesem Unterschied geschätzt. Das
-        Gewicht steuert sonst nichts.
+        {settings.bodyWeightKg === null
+          ? 'Ohne Körpergewicht schätzt Primed den Bedarf aus dem Unterschied zum Ruhetag. Gewicht angeben: Einstellungen › Körperdaten.'
+          : `Mit deinem Körpergewicht (${String(settings.bodyWeightKg)} kg, Einstellungen › Körperdaten) rechnet Primed mit 1 bis 2 g Kohlenhydraten pro kg.`}
       </p>
       <div className={styles['card']}>
         <SettingRow label="Frühester Trainingsbeginn">

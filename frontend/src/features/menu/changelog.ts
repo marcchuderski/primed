@@ -11,6 +11,11 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.1.4',
+    date: '2026-11-29',
+    changes: ['Körperdaten: dein Körpergewicht hat jetzt einen eigenen Platz in den Einstellungen'],
+  },
+  {
     version: '2.1.3',
     date: '2026-11-29',
     changes: ['Monatskalender auf einer Karte, Legende der Zeichen jetzt ganz unten'],

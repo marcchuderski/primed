@@ -286,18 +286,26 @@ describe('Menu and settings (7.1)', () => {
     const { unmount } = renderMenu();
     await userEvent.click(await screen.findByRole('button', { name: /Checkpoints/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Höchstens erhöhen' }));
-    // Body weight (D-188): off by default, switching it on presets 75 kg.
-    expect(screen.queryByRole('group', { name: 'Körpergewicht' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('switch', { name: 'Körpergewicht verwenden' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Körpergewicht erhöhen' }));
+    // The body weight lives in "Körperdaten" now (D-214); the page only points there.
+    expect(screen.queryByRole('switch', { name: /Körpergewicht/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Einstellungen › Körperdaten/)).toBeInTheDocument();
     // Leaving right away still saves (flush on close).
     await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
     await waitFor(() => {
       expect(body('/settings', 'PATCH')).toEqual({
         checkpoint: { offsetMin: 180, pct: 75, earliestMin: 360 },
         earliestTrainingMin: 540,
-        bodyWeightKg: 76,
       });
+    });
+
+    // Body weight (D-188, D-214): off by default, switching it on presets 75 kg.
+    await userEvent.click(await screen.findByRole('button', { name: /^Körperdaten/ }));
+    expect(screen.queryByRole('group', { name: 'Körpergewicht' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('switch', { name: 'Körpergewicht angeben' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Körpergewicht erhöhen' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
+    await waitFor(() => {
+      expect(body('/settings', 'PATCH')).toEqual({ bodyWeightKg: 76 });
     });
 
     await userEvent.click(await screen.findByRole('button', { name: /^Shakes/ }));
@@ -352,6 +360,7 @@ describe('Menu and settings (7.1)', () => {
     const order = [
       'Tagesarten & Sollwerte',
       'Wochenvorlage',
+      'Körperdaten',
       'Checkpoints',
       'Bewertung',
       'Shakes',

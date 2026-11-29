@@ -15,6 +15,7 @@ import { Button } from '../../components/Button/Button.tsx';
 import { Bone } from '../../components/Skeleton/Skeleton.tsx';
 import { useAuth } from '../auth/useAuth.ts';
 import { ChangelogPage } from './ChangelogPage.tsx';
+import { BodyPage } from './BodyPage.tsx';
 import { CheckpointsPage } from './CheckpointsPage.tsx';
 import { RELEASES } from './changelog.ts';
 import { DayTypesPage } from './DayTypesPage.tsx';
@@ -31,7 +32,16 @@ import common from './Settings.module.css';
 import { LoadError } from '../../components/LoadError/LoadError.tsx';
 
 type Page =
-  'profile' | 'dayTypes' | 'week' | 'shakes' | 'checkpoints' | 'rating' | 'processing' | 'ai' | 'changelog';
+  | 'profile'
+  | 'dayTypes'
+  | 'week'
+  | 'body'
+  | 'shakes'
+  | 'checkpoints'
+  | 'rating'
+  | 'processing'
+  | 'ai'
+  | 'changelog';
 
 const THEMES: { id: Settings['theme']; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -114,6 +124,8 @@ export function MenuScreen({ user, onClose }: { user: User; onClose: () => void 
         return <WeekTemplatePage {...props} />;
       case 'shakes':
         return <ShakesPage {...props} />;
+      case 'body':
+        return <BodyPage {...props} />;
       case 'checkpoints':
         return <CheckpointsPage {...props} />;
       case 'rating':
@@ -145,6 +157,16 @@ export function MenuScreen({ user, onClose }: { user: User; onClose: () => void 
       id: 'week',
       name: 'Wochenvorlage',
       meta: data === null ? null : weekSummary(data.template, data.types),
+    },
+    {
+      id: 'body',
+      name: 'Körperdaten',
+      meta:
+        data === null
+          ? null
+          : data.settings.bodyWeightKg === null
+            ? 'Nicht angegeben'
+            : `${String(data.settings.bodyWeightKg)} kg`,
     },
     { id: 'checkpoints', name: 'Checkpoints', meta: data === null ? null : checkpointSummary(data.settings) },
     {
