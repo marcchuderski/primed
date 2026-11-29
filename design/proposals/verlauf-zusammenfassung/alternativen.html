@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verlauf · Zusammenfassung</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+<style>
+  .vt { font: 800 34px/1.05 var(--font-display); letter-spacing: -0.035em; margin: 0; }
+  .nav3 { display: flex; justify-content: space-between; align-items: center; }
+  .nav3 .mid { text-align: center; font-weight: 700; font-size: 16px; }
+  .nav3 .mid small { display: block; font-weight: 500; font-size: 13px; color: var(--text-muted); }
+  .bc { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; background: var(--surface); }
+  .ct { font: 600 12px var(--font-text); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+  .figs { display: flex; justify-content: space-between; align-items: flex-end; }
+  .big2 { font: 800 36px/1 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .big2 small { font-size: 16px; color: var(--text-muted); }
+  .big2.p { color: var(--accent-text); }
+  .cap2 { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .avg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 14px; border-top: 1px solid var(--input-border); }
+  .avg dt { font-size: 12px; color: var(--text-muted); } .avg dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .avg small { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .avg dt { display: flex; align-items: center; gap: 5px; }
+  .avg dd.ev { margin-top: 3px; font-size: 12px; font-weight: 500; color: var(--text-muted); line-height: 1.3; }
+  .sm { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 999px; font: 800 10px/1 var(--font-text); }
+  .sm.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .sm.low { background: var(--status-low-bg); color: var(--status-low-fg); } .sm.high { background: var(--status-high-bg); color: var(--status-high-fg); }
+  .tiles3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 16px; border-top: 1px solid var(--input-border); }
+  .tl { padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .tl strong { font-size: 20px; font-weight: 800; } .tl span { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .tl.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .tl.low { background: var(--status-low-bg); color: var(--status-low-fg); } .tl.high { background: var(--status-high-bg); color: var(--status-high-fg); }
+  /* The proposal: interpretation card */
+  .sum { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 22px; background: var(--surface); }
+  .sum p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .sum p b { font-weight: 700; }
+  .interp { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--input-border); }
+  .interp p { font-size: 14.5px; line-height: 1.5; }
+  .rows { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .rows li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: 15px; line-height: 1.4; }
+  .rows li b { font-weight: 700; display: block; }
+  .rows li span.t { color: var(--text-muted); font-size: 14px; }
+  .m { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; font: 800 13px/1 var(--font-text); }
+  .m.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .m.low { background: var(--status-low-bg); color: var(--status-low-fg); } .m.high { background: var(--status-high-bg); color: var(--status-high-fg); } .m.neutral { background: var(--tonal); color: var(--text); }
+  .proc { padding: 18px; border-radius: 22px; background: var(--surface); }
+  .proc p { margin: 8px 0 0; font-size: 14px; color: var(--text-muted); }
+  .days { border-radius: 22px; background: var(--surface); overflow: hidden; }
+  .dr { display: grid; grid-template-columns: 44px 1fr auto 28px; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+  .dr .dn strong { display: block; font-size: 16px; } .dr .dn span { font-size: 13px; color: var(--text-muted); }
+  .dr .ty { font-size: 14px; color: var(--text-muted); } .dr .v { text-align: right; font-weight: 600; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .dr .v .p { color: var(--accent-text); font-size: 14px; display: block; }
+  .chart { height: 110px; border-radius: 22px; background: var(--surface); display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: center; padding: 14px; }
+  .chart i { display: block; border-radius: 4px; }
+
+
+  .focus { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 22px; background: var(--surface); }
+  .focus-k { font: 600 12px var(--font-text); color: var(--text-muted); }
+  .focus-h { margin: 0; font: 800 20px/1.25 var(--font-display); letter-spacing: -0.02em; }
+  .focus p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+  .vlist { display: flex; flex-direction: column; border-top: 1px solid var(--input-border); padding-top: 4px; }
+  .vr { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
+  .vr:last-child { border-bottom: none; padding-bottom: 0; }
+  .vr-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name val" "verdict val"; column-gap: 10px; align-items: center; }
+  .vr-name { grid-area: name; font-size: 15px; font-weight: 600; }
+  .vr-verdict { grid-area: verdict; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
+  .vr-verdict.ok { color: var(--status-ok-fg); } .vr-verdict.low { color: var(--status-low-fg); } .vr-verdict.high { color: var(--status-high-fg); }
+  .vr-val { grid-area: val; font-size: 14px; font-weight: 600; text-align: right; }
+  .sm { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; font: 800 11px/1 var(--font-text); flex-shrink: 0; }
+  .sm.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .sm.low { background: var(--status-low-bg); color: var(--status-low-fg); } .sm.high { background: var(--status-high-bg); color: var(--status-high-fg); } .sm.none { background: var(--tonal); color: var(--text-muted); }
+  .sc { padding-top: 16px; }
+  .sc-track { position: relative; height: 6px; border-radius: 999px; background: var(--bar-track); }
+  .sc-band { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--status-ok-solid, var(--status-ok-fg)); opacity: .55; }
+  .sc-mark, .sc-avg { position: absolute; top: -5px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--text); }
+  .sc-mark span, .sc-avg span { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); font: 700 11px var(--font-text); white-space: nowrap; }
+  .dot { position: absolute; top: -2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 999px; background: var(--surface); border: 2px solid var(--text); opacity: .75; }
+  .pw { display: flex; gap: 6px; padding-top: 4px; }
+  .pwd { min-width: 40px; height: 26px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font: 700 12px var(--font-text); }
+  .pwd.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .pwd.low { background: var(--status-low-bg); color: var(--status-low-fg); }
+  .tiles6 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; }
+  .t6 { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; background: var(--bg); }
+  .t6-n { font-size: 13px; color: var(--text-muted); } .t6-v { font-size: 15px; font-weight: 700; }
+  .t6 .sc { padding-top: 8px; }
+  .strip-h, .strip { display: grid; grid-template-columns: 1fr repeat(7, 22px); gap: 5px; align-items: center; }
+  .strip-h { padding: 10px 0 4px; font-size: 11px; color: var(--text-muted); text-align: center; }
+  .strip { padding: 9px 0; border-bottom: 1px solid var(--divider); }
+  .strip:last-child { border-bottom: none; }
+  .strip-n { display: flex; flex-direction: column; gap: 2px; } .strip-n b { font-size: 14px; font-weight: 600; }
+  .cell { height: 22px; border-radius: 6px; }
+  .cell.ok { background: var(--status-ok-bg); } .cell.low { background: var(--status-low-solid, var(--status-low-fg)); opacity: .7; } .cell.high { background: var(--status-high-solid, var(--status-high-fg)); opacity: .7; } .cell.none { border: 1px dashed var(--input-border); }
+  .sen { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--divider); align-items: start; }
+  .sen:last-child { border-bottom: none; }
+  .sen p { margin: 0; font-size: 14.5px; line-height: 1.45; } .sen .sm { margin-top: 1px; }
+</style>
+</head>
+<body class="page">
+<header>
+  <a class="back" href="aufbau.html">← Aufbau</a>
+  <h1>Verlauf · Darstellungen zur Auswahl</h1>
+  <span class="badge trade">Zur Auswahl</span>
+  <p class="lead">Gleicher Aufbau wie freigegeben („Das Wichtigste“, Bilanzkarte mit allen Werten, Bedeutung und Tipp per Tipp), gleiche Woche. Unterschiedlich ist nur, wie die Werte gezeigt werden. Kombinationen sind möglich, z. B. A in Woche und Monat, D zusätzlich in der Woche.</p>
+</header>
+<template id="a">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:16px">
+    <div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+    <div class="seg3"><span class="on">Woche</span><span>Monat</span><span>Jahr</span></div>
+    <section class="focus"><span class="focus-k">Das Wichtigste</span><p class="focus-h">Vor dem Training fehlen dir Kohlenhydrate.</p><p>An 2 von 3 Trainingstagen hast du das Ziel bis zum Checkpoint verfehlt. Am Ruhetag Mi lagst du dagegen 9 % über Soll.</p></section>
+    <section class="bc"><h2 class="ct">Wochenbilanz</h2>
+      <div class="figs"><div><div class="big2">−200 <small>kcal</small></div><div class="cap2">ausgeglichen</div></div><div style="text-align:right"><div class="big2 p">151 <small>g</small></div><div class="cap2">Ø Protein / 150</div></div></div>
+      <div class="vlist"><div class="vr"><div class="vr-head"><span class="vr-name">Vor dem Training</span><span class="vr-verdict low"><span class="sm low">↓</span>oft zu wenig</span><span class="vr-val num">1 von 3 Tagen</span></div><div class="pw"><span class="pwd low">Di</span><span class="pwd low">Do</span><span class="pwd ok">Sa</span></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Kohlenhydrate</span><span class="vr-verdict low"><span class="sm low">↓</span>knapp</span><span class="vr-val num">4,7 g/kg im Training</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:50.0%;width:20.0%"></div><div class="sc-mark" style="left:47.0%"><span>4,7</span></div></div></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Zucker</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val num">42 g · 6 %</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:0.0%;width:40.0%"></div><div class="sc-mark" style="left:24.0%"><span>6 %</span></div></div></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Fett</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val num">72 g · 25 %</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:40.0%;width:30.0%"></div><div class="sc-mark" style="left:50.0%"><span>25 %</span></div></div></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Protein</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val num">151 g · 2,0 g/kg</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:40.0%;width:26.7%"></div><div class="sc-mark" style="left:65.3%"><span>2,0</span></div></div></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Kalorien</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>ausgeglichen</span><span class="vr-val num">−29 kcal/Tag</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:37.5%;width:25.0%"></div><div class="sc-mark" style="left:47.2%"><span>−1 %</span></div></div></div></div></div>
+    </section>
+  </div>
+  <span class="homeind"></span>
+</template>
+<template id="b">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:16px">
+    <div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+    <div class="seg3"><span class="on">Woche</span><span>Monat</span><span>Jahr</span></div>
+    <section class="focus"><span class="focus-k">Das Wichtigste</span><p class="focus-h">Vor dem Training fehlen dir Kohlenhydrate.</p><p>An 2 von 3 Trainingstagen hast du das Ziel bis zum Checkpoint verfehlt. Am Ruhetag Mi lagst du dagegen 9 % über Soll.</p></section>
+    <section class="bc"><h2 class="ct">Wochenbilanz</h2>
+      <div class="figs"><div><div class="big2">−200 <small>kcal</small></div><div class="cap2">ausgeglichen</div></div><div style="text-align:right"><div class="big2 p">151 <small>g</small></div><div class="cap2">Ø Protein / 150</div></div></div>
+      <div class="vlist"><div class="tiles6"><div class="t6 low"><span class="t6-n">Vor dem Training</span><span class="t6-v num">1 von 3 Tagen</span><span class="vr-verdict low"><span class="sm low">↓</span>oft zu wenig</span></div><div class="t6 low"><span class="t6-n">Kohlenhydrate</span><span class="t6-v num">4,7 g/kg im Training</span><span class="vr-verdict low"><span class="sm low">↓</span>knapp</span><div class="sc"><div class="sc-track"><div class="sc-band" style="left:50.0%;width:20.0%"></div><div class="sc-mark" style="left:47.0%"><span></span></div></div></div></div><div class="t6 ok"><span class="t6-n">Zucker</span><span class="t6-v num">42 g · 6 %</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><div class="sc"><div class="sc-track"><div class="sc-band" style="left:0.0%;width:40.0%"></div><div class="sc-mark" style="left:24.0%"><span></span></div></div></div></div><div class="t6 ok"><span class="t6-n">Fett</span><span class="t6-v num">72 g · 25 %</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><div class="sc"><div class="sc-track"><div class="sc-band" style="left:40.0%;width:30.0%"></div><div class="sc-mark" style="left:50.0%"><span></span></div></div></div></div><div class="t6 ok"><span class="t6-n">Protein</span><span class="t6-v num">151 g · 2,0 g/kg</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><div class="sc"><div class="sc-track"><div class="sc-band" style="left:40.0%;width:26.7%"></div><div class="sc-mark" style="left:65.3%"><span></span></div></div></div></div><div class="t6 ok"><span class="t6-n">Kalorien</span><span class="t6-v num">−29 kcal/Tag</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>ausgeglichen</span><div class="sc"><div class="sc-track"><div class="sc-band" style="left:37.5%;width:25.0%"></div><div class="sc-mark" style="left:47.2%"><span></span></div></div></div></div></div></div>
+    </section>
+  </div>
+  <span class="homeind"></span>
+</template>
+<template id="c">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:16px">
+    <div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+    <div class="seg3"><span class="on">Woche</span><span>Monat</span><span>Jahr</span></div>
+    <section class="focus"><span class="focus-k">Das Wichtigste</span><p class="focus-h">Vor dem Training fehlen dir Kohlenhydrate.</p><p>An 2 von 3 Trainingstagen hast du das Ziel bis zum Checkpoint verfehlt. Am Ruhetag Mi lagst du dagegen 9 % über Soll.</p></section>
+    <section class="bc"><h2 class="ct">Wochenbilanz</h2>
+      <div class="figs"><div><div class="big2">−200 <small>kcal</small></div><div class="cap2">ausgeglichen</div></div><div style="text-align:right"><div class="big2 p">151 <small>g</small></div><div class="cap2">Ø Protein / 150</div></div></div>
+      <div class="vlist"><div class="vr"><div class="vr-head"><span class="vr-name">Vor dem Training</span><span class="vr-verdict low"><span class="sm low">↓</span>oft zu wenig</span><span class="vr-val num">1 von 3 Tagen</span></div><div class="pw"><span class="pwd low">Di</span><span class="pwd low">Do</span><span class="pwd ok">Sa</span></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Kohlenhydrate</span><span class="vr-verdict low"><span class="sm low">↓</span>knapp</span><span class="vr-val num">4,7 g/kg im Training</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:50.0%;width:20.0%"></div><i class="dot" style="left:46.0%"></i><i class="dot" style="left:43.0%"></i><i class="dot" style="left:52.0%"></i><div class="sc-avg" style="left:47.0%"><span>Ø 4,7</span></div></div></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Zucker</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val num">42 g · 6 %</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:0.0%;width:40.0%"></div><i class="dot" style="left:20.0%"></i><i class="dot" style="left:28.0%"></i><i class="dot" style="left:36.0%"></i><i class="dot" style="left:16.0%"></i><i class="dot" style="left:24.0%"></i><i class="dot" style="left:32.0%"></i><i class="dot" style="left:20.0%"></i><div class="sc-avg" style="left:24.0%"><span>Ø 6 %</span></div></div></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Fett</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val num">72 g · 25 %</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:40.0%;width:30.0%"></div><i class="dot" style="left:48.0%"></i><i class="dot" style="left:52.0%"></i><i class="dot" style="left:56.0%"></i><i class="dot" style="left:44.0%"></i><i class="dot" style="left:50.0%"></i><i class="dot" style="left:54.0%"></i><i class="dot" style="left:46.0%"></i><div class="sc-avg" style="left:50.0%"><span>Ø 25 %</span></div></div></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Protein</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val num">151 g · 2,0 g/kg</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:40.0%;width:26.7%"></div><i class="dot" style="left:64.0%"></i><i class="dot" style="left:67.0%"></i><i class="dot" style="left:60.3%"></i><i class="dot" style="left:70.0%"></i><i class="dot" style="left:65.3%"></i><i class="dot" style="left:68.3%"></i><i class="dot" style="left:61.0%"></i><div class="sc-avg" style="left:65.3%"><span>Ø 2,0</span></div></div></div></div><div class="vr"><div class="vr-head"><span class="vr-name">Kalorien</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>ausgeglichen</span><span class="vr-val num">−29 kcal/Tag</span></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:37.5%;width:25.0%"></div><i class="dot" style="left:45.0%"></i><i class="dot" style="left:40.0%"></i><i class="dot" style="left:72.5%"></i><i class="dot" style="left:25.0%"></i><i class="dot" style="left:47.5%"></i><i class="dot" style="left:55.0%"></i><i class="dot" style="left:55.0%"></i><div class="sc-avg" style="left:47.2%"><span>Ø −1 %</span></div></div></div></div></div>
+    </section>
+  </div>
+  <span class="homeind"></span>
+</template>
+<template id="d">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:16px">
+    <div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+    <div class="seg3"><span class="on">Woche</span><span>Monat</span><span>Jahr</span></div>
+    <section class="focus"><span class="focus-k">Das Wichtigste</span><p class="focus-h">Vor dem Training fehlen dir Kohlenhydrate.</p><p>An 2 von 3 Trainingstagen hast du das Ziel bis zum Checkpoint verfehlt. Am Ruhetag Mi lagst du dagegen 9 % über Soll.</p></section>
+    <section class="bc"><h2 class="ct">Wochenbilanz</h2>
+      <div class="figs"><div><div class="big2">−200 <small>kcal</small></div><div class="cap2">ausgeglichen</div></div><div style="text-align:right"><div class="big2 p">151 <small>g</small></div><div class="cap2">Ø Protein / 150</div></div></div>
+      <div class="vlist"><div class="strip-h"><span></span><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="strip"><span class="strip-n"><b>Vor dem Training</b><span class="vr-verdict low"><span class="sm low">↓</span>oft zu wenig</span></span><span class="cell none" title="None"></span><span class="cell low" title="0"></span><span class="cell none" title="None"></span><span class="cell low" title="0"></span><span class="cell none" title="None"></span><span class="cell ok" title="1"></span><span class="cell none" title="None"></span></div><div class="strip"><span class="strip-n"><b>Kohlenhydrate</b><span class="vr-verdict low"><span class="sm low">↓</span>knapp</span></span><span class="cell none" title="None"></span><span class="cell low" title="4.6"></span><span class="cell none" title="None"></span><span class="cell low" title="4.3"></span><span class="cell none" title="None"></span><span class="cell ok" title="5.2"></span><span class="cell none" title="None"></span></div><div class="strip"><span class="strip-n"><b>Zucker</b><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span></span><span class="cell ok" title="5"></span><span class="cell ok" title="7"></span><span class="cell ok" title="9"></span><span class="cell ok" title="4"></span><span class="cell ok" title="6"></span><span class="cell ok" title="8"></span><span class="cell ok" title="5"></span></div><div class="strip"><span class="strip-n"><b>Fett</b><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span></span><span class="cell ok" title="24"></span><span class="cell ok" title="26"></span><span class="cell ok" title="28"></span><span class="cell ok" title="22"></span><span class="cell ok" title="25"></span><span class="cell ok" title="27"></span><span class="cell ok" title="23"></span></div><div class="strip"><span class="strip-n"><b>Protein</b><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span></span><span class="cell ok" title="1.92"></span><span class="cell ok" title="2.01"></span><span class="cell ok" title="1.81"></span><span class="cell ok" title="2.1"></span><span class="cell ok" title="1.96"></span><span class="cell ok" title="2.05"></span><span class="cell ok" title="1.83"></span></div><div class="strip"><span class="strip-n"><b>Kalorien</b><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>ausgeglichen</span></span><span class="cell ok" title="-2"></span><span class="cell ok" title="-4"></span><span class="cell high" title="9"></span><span class="cell low" title="-10"></span><span class="cell ok" title="-1"></span><span class="cell ok" title="2"></span><span class="cell ok" title="2"></span></div></div>
+    </section>
+  </div>
+  <span class="homeind"></span>
+</template>
+<template id="e">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:16px">
+    <div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+    <div class="seg3"><span class="on">Woche</span><span>Monat</span><span>Jahr</span></div>
+    <section class="focus"><span class="focus-k">Das Wichtigste</span><p class="focus-h">Vor dem Training fehlen dir Kohlenhydrate.</p><p>An 2 von 3 Trainingstagen hast du das Ziel bis zum Checkpoint verfehlt. Am Ruhetag Mi lagst du dagegen 9 % über Soll.</p></section>
+    <section class="bc"><h2 class="ct">Wochenbilanz</h2>
+      <div class="figs"><div><div class="big2">−200 <small>kcal</small></div><div class="cap2">ausgeglichen</div></div><div style="text-align:right"><div class="big2 p">151 <small>g</small></div><div class="cap2">Ø Protein / 150</div></div></div>
+      <div class="vlist"><div class="sen"><span class="sm low">↓</span><p><b>Vor dem Training:</b> Nur vor dem Spiel am Samstag hattest du genug Kohlenhydrate; vor Di und Do fehlten sie.</p></div><div class="sen"><span class="sm low">↓</span><p><b>Kohlenhydrate:</b> An Trainingstagen 4,7 g pro kg, empfohlen sind 5–7 für Basketball.</p></div><div class="sen"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span><p><b>Zucker:</b> 6 % der Kalorien, deutlich unter der Grenze von 10 %.</p></div><div class="sen"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span><p><b>Fett:</b> 25 % der Kalorien, mitten im empfohlenen Bereich von 20–35 %.</p></div><div class="sen"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span><p><b>Protein:</b> 2,0 g pro kg, am oberen Ende der empfohlenen 1,2–2,0.</p></div><div class="sen"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span><p><b>Kalorien:</b> Im Schnitt 29 kcal unter Soll, aber verteilt: Do 10 % darunter, Mi 9 % darüber.</p></div></div>
+    </section>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<h2 class="variantTitle">A · Skala mit Band</h2>
+<p>Wie im Aufbau: empfohlener Bereich als Band, dein Durchschnitt als Strich. Ruhig, ein Blick pro Wert.</p>
+<div class="frames" data-screen="a" data-tall="true"></div>
+<h2 class="variantTitle">B · Kacheln 2 × 3</h2>
+<p>Alle sechs Werte auf einen Blick ohne Scrollen, Farbe der Kachel nach Urteil. Weniger Platz für Erklärung, Details per Tipp.</p>
+<div class="frames" data-screen="b" data-tall="true"></div>
+<h2 class="variantTitle">C · Tage als Punkte auf der Skala</h2>
+<p>Jeder Tag ein Punkt, der Durchschnitt beschriftet. Zeigt, ob ein Wert stabil ist oder an einzelnen Tagen ausreißt.</p>
+<div class="frames" data-screen="c" data-tall="true"></div>
+<h2 class="variantTitle">D · Wochenstreifen</h2>
+<p>Je Wert eine Zeile mit sieben Feldern (Mo–So), gefärbt nach Urteil. Zeigt sofort, welcher Tag nicht passt; Zahlen per Tipp. Protein über 2,0 g/kg zählt als passend, weil mehr nicht schadet.</p>
+<div class="frames" data-screen="d" data-tall="true"></div>
+<h2 class="variantTitle">E · Ein Satz pro Wert</h2>
+<p>Kein Diagramm, nur Symbol und ein Satz mit Wert und Empfehlung. Am leichtesten zu lesen, am wenigsten zu überblicken.</p>
+<div class="frames" data-screen="e" data-tall="true"></div>
+
+<script src="mock.js"></script>
+</body>
+</html>
