@@ -178,7 +178,10 @@ describe('HistoryScreen (6.2–6.4)', () => {
       within(calendar).getByRole('button', { name: '18.: über Soll, Trainingstag. öffnen' }),
     ).toBeInTheDocument();
     expect(within(calendar).getByRole('button', { name: '17.: keine Einträge. öffnen' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Monatsbilanz bis heute' })).toBeInTheDocument();
+    const monthCard = screen.getByRole('region', { name: 'Monatsbilanz bis heute' });
+    // Same averages as in the week (D-211).
+    expect(monthCard).toHaveTextContent('Ø KH180 / 200 g');
+    expect(monthCard).toHaveTextContent('Ø Fett60 / ~67 g');
   });
 
   it('shows the year as balance, then the bars, then the month list (D-209)', async () => {
@@ -193,6 +196,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // Tiles as absolute day counts (D-209): 2 of 4 counted days within the range, 1 below, 1 above.
     expect(card).toHaveTextContent('2✓ im Rahmen');
     expect(card).not.toHaveTextContent('%');
+    expect(card).toHaveTextContent('Ø Zucker40 / ~50 g'); // averages like week and month (D-211)
     // No sentence about the months, the tiles and the bars say it (D-209).
     expect(card).not.toHaveTextContent('Soll:');
     const chart = screen.getByRole('region', { name: 'Monate im Vergleich' });

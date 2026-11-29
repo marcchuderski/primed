@@ -229,7 +229,6 @@ export function HistoryScreen({
             title={title}
             summary={summary}
             proteinTarget={proteinTarget}
-            averages={view === 'week'}
             tiles={view !== 'week'}
           />
           {/* Week: processing right under the balance, then the days (D-209). */}

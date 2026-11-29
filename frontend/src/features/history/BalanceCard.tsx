@@ -8,15 +8,12 @@ export function BalanceCard({
   title,
   summary,
   proteinTarget,
-  averages = false,
   tiles = true,
 }: {
   title: string;
   summary: PeriodSummary;
   /** Ø protein target of the counted days. */
   proteinTarget: number | null;
-  /** Week: Ø KH, sugar and fat of the counted days under the big figures (D-209). */
-  averages?: boolean;
   /** Week shows the status per day in the rows instead of the ok/low/high tiles (D-209). */
   tiles?: boolean;
 }) {
@@ -46,7 +43,8 @@ export function BalanceCard({
               </span>
             </div>
           </div>
-          {averages && <Averages summary={summary} />}
+          {/* Ø KH, sugar and fat per counted day in every view (D-209, D-211). */}
+          <Averages summary={summary} />
           {tiles && (
             <div className={styles['tiles']}>
               <div className={`${styles['tile'] ?? ''} ${styles['ok'] ?? ''}`}>

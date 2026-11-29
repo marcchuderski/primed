@@ -11,6 +11,11 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.1.1',
+    date: '2026-11-29',
+    changes: ['Durchschnitt auch im Monat und Jahr: Kohlenhydrate, Zucker und Fett pro Tag in der Bilanz'],
+  },
+  {
     version: '2.1.0',
     date: '2026-11-29',
     changes: [
