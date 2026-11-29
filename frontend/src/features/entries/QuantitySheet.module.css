@@ -41,8 +41,11 @@
   font-weight: 700;
 }
 
+/* Units that do not fit the product basis (DESIGN.md §6): struck through, not only paler (D-208). */
 .segment button:disabled {
-  opacity: 0.35;
+  opacity: 0.55;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
   cursor: not-allowed;
 }
 
