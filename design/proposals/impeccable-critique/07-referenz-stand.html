@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impeccable · 07 Referenz-Stand</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>07 · Referenz-Stand der 20 Screens</h1>
+  <span class="badge ok">Entschieden 29.11.2026: Option A (D-210)</span>
+  <p class="lead">CLAUDE.md sagt: „Screens unter design/screens/ sind die Referenz. Abweichungen nur nach Rückfrage.“ 16 von 20 Screens zeigen aber einen Stand vor Version 2.0.1. Eine Sitzung, die sich an Screen 02 oder 03 hält, würde „Passwort vergessen?“ wieder einbauen oder die Aktionsleiste entfernen. Dazu kommt: Keine Datei nutzt <code>tokens.css</code>, alle Light-Dateien tragen noch das alte <code>#6A5E52</code> (313 Stellen, vor D-184).</p>
+</header>
+
+<div class="wrapX">
+<table class="refTable">
+<thead><tr><th>Nr.</th><th>Screen</th><th>Stand</th><th>Abweichung vom ausgelieferten Stand</th><th>Entscheidungen</th></tr></thead>
+<tbody><tr><td>01</td><td>Loading</td><td><span class="badge trade">entfällt</span></td><td>Kein Loading-Screen seit D-096; Lockup alt (D-095)</td><td>D-095, D-096</td></tr><tr><td><a href="../../screens/light/02-login.png">02</a></td><td>Login</td><td><span class="badge conflict">veraltet</span></td><td>„Passwort vergessen?“ führt ins Leere (D-063); Claim „Primed for performance.“ fehlt (D-097); Lockup alt</td><td>D-063, D-095, D-097</td></tr><tr><td><a href="../../screens/light/03-heute.png">03</a></td><td>Heute</td><td><span class="badge conflict">veraltet</span></td><td>Datum als H1 statt Begrüßung + Chip-Zeile (D-178); „+“/Zauberstab im Abschnittskopf statt Aktionsleiste (D-183); Abschnitt „Heute“ statt „Einträge“; Checkpoint 3 h/70 % statt D-188; Footer „v0.1“</td><td>D-178, D-183, D-188</td></tr><tr><td><a href="../../screens/light/04-hinzufuegen.png">04</a></td><td>Hinzufügen</td><td><span class="badge conflict">veraltet</span></td><td>„Vorrat“ statt „Gerichte“ (D-118); Kamera mit KI-Abzeichen fehlt (D-197/D-200); feste Fußleiste fehlt</td><td>D-118, D-197, D-200</td></tr><tr><td><a href="../../screens/light/05-suche.png">05</a></td><td>Suche</td><td><span class="badge conflict">veraltet</span></td><td>Drei Abschnitte untereinander statt Treffer-Tabs (D-166); zwei Primärbuttons; kein Sheet-Titel</td><td>D-166</td></tr><tr><td><a href="../../screens/light/06-menge.png">06</a></td><td>Menge</td><td><span class="badge conflict">veraltet</span></td><td>68/52 px statt 52/44 (D-163); „ml“ bei Basis 100 g aktiv; keine Marker in „Danach offen“ (D-188)</td><td>D-163, D-188 → Entwurf 03</td></tr><tr><td><a href="../../screens/light/07-produkt-anlegen.png">07</a></td><td>Produkt anlegen</td><td><span class="badge conflict">veraltet</span></td><td>Segment „Typ“ fehlt (D-164); alte Kategorien (D-172); Seite statt Sheet mit Rückfrage (D-185)</td><td>D-164, D-172, D-185</td></tr><tr><td><a href="../../screens/light/08-tagesart.png">08</a></td><td>Tagesart</td><td><span class="badge conflict">veraltet</span></td><td>Dauer ohne 30 min, kein 2×2-Raster; Liste klappt nicht auf Auswahl zusammen (D-107)</td><td>D-107</td></tr><tr><td><a href="../../screens/light/09-vorschlaege.png">09</a></td><td>Vorschläge</td><td><span class="badge ok">aktuell</span></td><td>Kleinigkeiten: einziger Sheet-Titel mit Icon; zwei Orange-Signale in Karte 1</td><td></td></tr><tr><td><a href="../../screens/light/10-essen-gerichte.png">10</a></td><td>Essen · Gerichte</td><td><span class="badge conflict">veraltet</span></td><td>Segment „Vorrat“ statt „Gerichte“ (D-118); Footer fehlt (D-145)</td><td>D-118, D-145</td></tr><tr><td><a href="../../screens/light/11-essen-bibliothek.png">11</a></td><td>Essen · Bibliothek</td><td><span class="badge conflict">veraltet</span></td><td>Kein Scan im Suchfeld, keine feste Leiste (D-144); alte Kategorien (D-172); kein KI-Tag (D-197)</td><td>D-144, D-172, D-197</td></tr><tr><td><a href="../../screens/light/12-meal-prep.png">12</a></td><td>Meal Prep</td><td><span class="badge conflict">veraltet</span></td><td>„In den Vorrat“ statt „Zu den Gerichten“; Schatten am Fußbereich (DESIGN §3)</td><td>D-118</td></tr><tr><td><a href="../../screens/light/13-verlauf-woche.png">13</a></td><td>Verlauf · Woche</td><td><span class="badge conflict">veraltet</span></td><td>„leichtes Defizit“ bei −1,3 % (D-044); Tageskacheln fehlen (D-178); NOVA-Karte fehlt (D-190/D-195); ⊘-Tage fehlen (D-180)</td><td>D-044, D-178, D-180, D-195 → Entwurf 04</td></tr><tr><td><a href="../../screens/light/14-verlauf-monat.png">14</a></td><td>Verlauf · Monat</td><td><span class="badge conflict">veraltet</span></td><td>„leichtes Defizit“ bei −640 kcal; NOVA fehlt</td><td>D-044, D-195</td></tr><tr><td><a href="../../screens/light/15-verlauf-jahr.png">15</a></td><td>Verlauf · Jahr</td><td><span class="badge conflict">veraltet</span></td><td>Farbe nach Vorzeichen statt Toleranz (D-136); „J J M M“</td><td>D-136 → Entwurf 04</td></tr><tr><td><a href="../../screens/light/16-menue.png">16</a></td><td>Menü</td><td><span class="badge conflict">veraltet</span></td><td>„Vorschläge · Shake-Schwellen“ entfernt (D-141); Checkpoint-Text alt (D-188); NOVA, KI-Funktionen, Changelog, „Überall abmelden“, Footer fehlen</td><td>D-064, D-141, D-169, D-188, D-195, D-197</td></tr><tr><td>17</td><td>Meal Prep · Zutat</td><td><span class="badge conflict">veraltet</span></td><td>wie 06; Hintergrunddaten widersprechen 12</td><td>D-163</td></tr><tr><td>18</td><td>PWA-Installation</td><td><span class="badge trade">Doku-Grafik</span></td><td>1080-px-Poster, kein App-Screen; in der Übersicht so kennzeichnen</td><td></td></tr><tr><td><a href="../../screens/light/19-tagesarten.png">19</a></td><td>Tagesarten & Sollwerte</td><td><span class="badge ok">aktuell</span></td><td>Kleinigkeiten: Hilfe-Karte in Akzent-Fläche konkurriert mit „Neue Tagesart“</td><td></td></tr><tr><td><a href="../../screens/light/20-richtwerte-hilfe.png">20</a></td><td>Richtwerte ermitteln</td><td><span class="badge conflict">veraltet</span></td><td>Logo-Platzhalter widersprechen D-109 (ohne Logos); Verlauf-Ausblendung (DESIGN §3)</td><td>D-109</td></tr></tbody>
+</table>
+</div>
+
+<section class="notes">
+  <h2>Ausgeliefert, aber ohne Referenz</h2>
+  <p>Tagesauswahl (D-178) · Vergangener Tag / nur ansehen (D-178) · Foto + KI (D-197–D-202, nur in proposals/ki-foto) · Scanner · Profil und Einstellungsseiten · Changelog (D-169) · Bestätigungsdialog (D-052) · Ladezustand (D-157) · Leer, Fehler, keine Treffer → Entwurf 02</p>
+
+  <h2>Optionen</h2>
+  <ol>
+    <li><strong>A · Referenz = ausgelieferte App (Empfehlung).</strong> <code>design/screens/</code> enthält PNG-Aufnahmen der echten App mit einem Demo-Konto (Light und Dark, 390 px), erzeugt per Skript aus dem lokalen DDEV-Stand. HTML-Mockups gibt es nur noch unter <code>design/proposals/</code> für Neues. CLAUDE.md-Regel bleibt, zeigt aber nie wieder etwas Veraltetes.
+      <div class="src">Vorteil: kann nicht veralten, kein doppelter Pflegeaufwand. Nachteil: Skript und Demo-Daten nötig (Seed ohne echte Werte); Bilder statt editierbarem HTML.</div></li>
+    <li><strong>B · HTML-Screens nachziehen und auf Tokens umstellen.</strong> 16 Screens nach dem Stand von 2.0.1 neu bauen, <code>tokens.css</code> einbinden, Theme über <code>data-theme</code> statt doppelter Dateien (halbiert die Dateien von 40 auf 20). Pro Screen eine Zeile „Stand: 2.0.1 · D-xxx“ in der Übersicht.
+      <div class="src">Vorteil: editierbar, gleiche Technik wie die Proposals. Nachteil: großer Aufwand, veraltet wieder mit jeder Version, wenn niemand nachzieht.</div></li>
+    <li><strong>C · Nur kennzeichnen.</strong> Übersicht bekommt die Spalte „Stand“ aus der Tabelle oben, CLAUDE.md sagt: „Bei Widerspruch gilt der Code und docs/DECISIONS.md.“
+      <div class="src">Vorteil: 30 Minuten. Nachteil: die Referenz bleibt falsch, nur mit Warnschild.</div></li>
+  </ol>
+  <p class="src">C ändert CLAUDE.md, A und B ändern den Arbeitsablauf. Beides entscheidest du.</p>
+</section>
+</body>
+</html>

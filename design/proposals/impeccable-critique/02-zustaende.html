@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impeccable · 02 Zustände</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>02 · Leer, Fehler, keine Treffer</h1>
+  <span class="badge ok">Konfliktfrei · neue Referenz-Screens 21–23</span>
+  <p class="lead">Von 20 Referenz-Screens zeigt genau einer einen Zustand außerhalb des Normalfalls (der gestrichelte Hinweis in 05). Diese drei sind die häufigsten Abweichungen. Sie verwenden nur vorhandene Bausteine: Karte, Statusfarbe „über Soll“ als ruhiger Hinweis, tonaler und primärer Button.</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<template id="leer">
+  <div class="statusbar"><span>8:12</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell">
+    <div class="topnav">
+      <nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav>
+      <span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span>
+    </div>
+    <div>
+      <h1 class="hello">Hey, Marc.</h1>
+      <p class="greeting">Guten Morgen. Heute ist Normal · Basketball.</p>
+    </div>
+    <div class="chips">
+      <span class="chip date">Di, 20.10. <svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-down"/></svg></span>
+      <span class="chip"><svg class="i ic" width="16" height="16" stroke-width="2.4"><use href="#dumbbell"/></svg> Basketball · 20:00 <svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-down"/></svg></span>
+    </div>
+    <div class="card">
+      <div class="bar"><div class="head"><b>Kalorien</b><span class="num"><strong>0</strong> <span class="tgt">/ 2.600</span></span></div>
+        <div class="track"><div class="marker" style="left:63%"></div></div></div>
+      <div class="bar p"><div class="head"><b>Protein</b><span class="num"><strong>0</strong> <span class="tgt">/ 150 g</span></span></div>
+        <div class="track"><div class="marker" style="left:73%"></div></div></div>
+      <div class="bar"><div class="head"><b>Kohlenhydrate</b><span class="num"><strong>0</strong> <span class="tgt">/ 350 g</span></span></div>
+        <div class="track"><div class="marker" style="left:57%"></div></div></div>
+      <div class="checkline num"><i></i><span>Bis 18:00 Uhr brauchst du<span class="vals"><strong>1.640 kcal</strong> · <span class="p">110 g Protein</span> · <strong>200 g KH</strong></span></span></div>
+    </div>
+    <section style="display:flex;flex-direction:column;gap:10px;position:relative">
+      <h2 class="sectionTitle">Einträge</h2>
+      <div class="emptyHint">Noch nichts eingetragen. Fang mit dem Frühstück an.</div>
+      <div class="pointer"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#arrow-down"/></svg> Hinzufügen oder Vorschläge, unten</div>
+      <span class="n" style="right:-8px;top:34px">1</span>
+    </section>
+  </div>
+  <div class="actionbar">
+    <span class="btn tonal"><svg class="i" width="20" height="20" stroke-width="2"><use href="#wand"/></svg>Vorschläge</span>
+    <span class="btn primary"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#plus"/></svg>Hinzufügen</span>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<template id="fehler">
+  <div class="statusbar"><span>16:02</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell">
+    <div class="topnav">
+      <nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav>
+      <span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span>
+    </div>
+    <div>
+      <h1 class="hello">Hey, Marc.</h1>
+      <p class="greeting"><span class="skel" style="width:240px;height:14px"></span></p>
+    </div>
+    <div class="stateCard" style="position:relative">
+      <span class="ico"><svg class="i" width="22" height="22" stroke-width="2.2"><use href="#wifi-off"/></svg></span>
+      <h2 class="h">Dein Tag lässt sich gerade nicht laden.</h2>
+      <p>Keine Verbindung zum Server. Prüf dein Netz und versuch es nochmal.</p>
+      <span class="btn tonal block" style="margin-top:6px"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#refresh"/></svg>Nochmal versuchen</span>
+      <span class="n" style="right:-8px;top:-10px">2</span>
+    </div>
+    <p style="margin:0;font-size:13px;color:var(--text-muted);text-align:center">Fehlercode für den Admin: 503 · 16:02</p>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<template id="treffer">
+  <div class="statusbar"><span>16:02</span><span class="island"></span><span>●●●</span></div>
+  <div class="scrim"></div>
+  <div class="sheet" style="top:54px;background:var(--bg)">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <h2 class="sheetTitle">Hinzufügen</h2>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="searchRow">
+      <div class="searchField"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#search"/></svg><span class="q">Skyr Vanille Kokos</span></div>
+      <span class="sq"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#scan"/></svg></span>
+      <span class="sq"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#camera"/></svg></span>
+    </div>
+    <div class="seg" style="grid-template-columns:repeat(3,1fr)"><span class="on">Bibliothek 0</span><span>Online 0</span><span>Richtwerte 0</span></div>
+    <div class="stateCard" style="position:relative;background:var(--surface)">
+      <span class="ico calm"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#search"/></svg></span>
+      <h2 class="h">Nichts zu „Skyr Vanille Kokos“.</h2>
+      <p>Weder in deiner Bibliothek noch online. Versuch es mit weniger Wörtern, oder leg es selbst an.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+        <span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#camera"/></svg>Mit KI schätzen</span>
+        <span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.4"><use href="#plus"/></svg>Produkt anlegen</span>
+      </div>
+      <span class="n" style="right:-8px;top:-10px">3</span>
+    </div>
+  </div>
+</template>
+
+<h2 class="variantTitle">21 · Heute, noch leer</h2>
+<p>Morgens am Trainingstag, noch kein Eintrag.</p>
+<div class="frames" data-screen="leer"></div>
+
+<h2 class="variantTitle">22 · Laden fehlgeschlagen</h2>
+<p>Gilt sinngemäß für Essen, Verlauf und Menü. Überschrift und feste Texte bleiben stehen (D-157).</p>
+<div class="frames" data-screen="fehler"></div>
+
+<h2 class="variantTitle">23 · Suche ohne Treffer</h2>
+<p>Alle drei Tabs leer. „Mit KI schätzen“ nur bei freigeschalteter KI (D-197, D-200), sonst ist „Produkt anlegen“ der Hauptbutton.</p>
+<div class="frames" data-screen="treffer"></div>
+
+<section class="notes">
+  <h2>Änderungen</h2>
+  <ol>
+    <li><strong>Leerer Tag zeigt das Ziel, nicht nur die Leere.</strong> Heute steht dort „Noch nichts eingetragen.“ ohne nächsten Schritt. Neu: Die Checkpoint-Zeile aus 01 nennt, was bis 18:00 gebraucht wird. Der gestrichelte Hinweis (Stil aus Screen 05) zeigt auf die Aktionsleiste. Begrüßung nach BRIEFING §4a, Regel 1.
+      <div class="src">Fund: Heuristik 1 und 10, Persona „Lena“ (Erststart mit leerer Bibliothek, D-159).</div></li>
+    <li><strong>Ladefehler mit Ursache und Ausweg.</strong> Heute zeigen 19 Stellen im Code <code>e.message</code> roh in einem <code>&lt;p role="alert"&gt;</code>, nur <code>ErrorScreen</code> hat „Erneut versuchen“. Neu: eine Karte mit Symbol in der Statusfarbe „über Soll“ (nie Orange, DESIGN §3), Ursache in einem Satz, tonaler 52-px-Button „Nochmal versuchen“. Der technische Code steht klein darunter, für dich als Admin.
+      <div class="src">Fund: Heuristik 9 (schlechteste Wertung, 1/4). Texte je Fehlerart (offline, 401, 429, 5xx) als reine Funktion in <code>frontend/src/domain/</code>.</div></li>
+    <li><strong>Keine Treffer: zwei Wege statt Sackgasse.</strong> Die Tabs zeigen alle „0“ (D-166), die Karte nennt den Suchbegriff und bietet „Mit KI schätzen“ (übernimmt den Suchtext als Beschreibung, D-200) und „Produkt anlegen“ (übernimmt den Suchtext als Namen).
+      <div class="src">Fund: Heuristik 7 und 9. Prüfen: ob der Suchtext heute schon übernommen wird.</div></li>
+  </ol>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>

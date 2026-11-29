@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impeccable · 01 Heute</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>01 · Heute: Antwort statt Anleitung</h1>
+  <span class="badge ok">Freigegeben 29.11.2026 · zweizeilig</span>
+  <p class="lead">Basis ist der ausgelieferte Stand (H1 nach D-178, Aktionsleiste nach D-183, Marker je Wert nach D-188), nicht die veraltete Referenz 03. Neu sind nur zwei Dinge: Die Zeile unter den Balken sagt, was bis zum Checkpoint fehlt. Nach dem Eintragen siehst du, was dazugekommen ist.</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<template id="ruhig">
+  <div class="statusbar"><span>16:02</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell">
+    <div class="topnav">
+      <nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav>
+      <span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span>
+    </div>
+    <div>
+      <h1 class="hello">Hey, Marc.</h1>
+      <p class="greeting">Noch 2 Stunden bis zu deinem Pre-Workout.</p>
+    </div>
+    <div class="chips">
+      <span class="chip date">Di, 20.10. <svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-down"/></svg></span>
+      <span class="chip"><svg class="i ic" width="16" height="16" stroke-width="2.4"><use href="#dumbbell"/></svg> Basketball · 20:00 <svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-down"/></svg></span>
+    </div>
+    <div class="card" style="position:relative">
+      <div class="bar"><div class="head"><b>Kalorien</b><span class="num"><strong>1.092</strong> <span class="tgt">/ 2.600</span></span></div>
+        <div class="track"><div class="fill" style="width:42%"></div><div class="marker" style="left:63%"></div></div></div>
+      <div class="bar p"><div class="head"><b>Protein</b><span class="num"><strong>95</strong> <span class="tgt">/ 150 g</span></span></div>
+        <div class="track"><div class="fill" style="width:63%"></div><div class="marker" style="left:73%"></div></div></div>
+      <div class="bar"><div class="head"><b>Kohlenhydrate</b><span class="num"><strong>128</strong> <span class="tgt">/ 350 g</span></span></div>
+        <div class="track"><div class="fill" style="width:37%"></div><div class="marker" style="left:57%"></div></div></div>
+      <div class="small2">
+        <div class="bar s"><div class="head"><span>Fett</span><span class="num">38 / 78 g</span></div><div class="track"><div class="fill" style="width:49%"></div></div></div>
+        <div class="bar s"><div class="head"><span>Zucker</span><span class="num">22 / 50 g</span></div><div class="track"><div class="fill" style="width:44%"></div></div></div>
+      </div>
+      <div class="checkline num" style="position:relative"><i></i><span>Bis 18:00 Uhr noch<span class="vals"><strong>548 kcal</strong> · <span class="p">15 g Protein</span> · <strong>72 g KH</strong></span></span>
+        <span class="n" style="right:-10px;top:4px">1</span></div>
+    </div>
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <h2 class="sectionTitle">Einträge</h2>
+      <ul class="list">
+        <li class="entry"><div class="row"><span><div class="t">Bolognese · 1 Portion</div><div class="m num">612 kcal · <b>42 g P</b> · 68 g KH · 16 g F</div></span><span class="time num">12:15</span></div></li>
+        <li class="entry"><div class="row"><span><div class="t">Haferflocken · 80 g</div><div class="m num">296 kcal · <b>11 g P</b> · 47 g KH · 6 g F</div></span><span class="time num">08:00</span></div></li>
+      </ul>
+    </section>
+  </div>
+  <div class="actionbar">
+    <span class="btn tonal"><svg class="i" width="20" height="20" stroke-width="2"><use href="#wand"/></svg>Vorschläge</span>
+    <span class="btn primary"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#plus"/></svg>Hinzufügen</span>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<template id="neu">
+  <div class="statusbar"><span>16:04</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell">
+    <div class="topnav">
+      <nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav>
+      <span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span>
+    </div>
+    <div>
+      <h1 class="hello">Hey, Marc.</h1>
+      <p class="greeting">Noch 2 Stunden bis zu deinem Pre-Workout.</p>
+    </div>
+    <div class="chips">
+      <span class="chip date">Di, 20.10. <svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-down"/></svg></span>
+      <span class="chip"><svg class="i ic" width="16" height="16" stroke-width="2.4"><use href="#dumbbell"/></svg> Basketball · 20:00 <svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-down"/></svg></span>
+    </div>
+    <div class="card">
+      <div class="bar"><div class="head"><b>Kalorien</b><span class="num"><strong>1.250</strong> <span class="tgt">/ 2.600</span></span></div>
+        <div class="track"><div class="fill" style="width:48%"></div><div class="marker" style="left:63%"></div></div></div>
+      <div class="bar p" style="position:relative"><div class="head"><b>Protein</b><span class="num"><span class="delta">+28 g</span><strong>123</strong> <span class="tgt">/ 150 g</span></span></div>
+        <div class="track"><div class="fill" style="width:82%"></div><div class="marker" style="left:73%"></div></div>
+        <span class="n" style="right:-10px;top:-14px">2</span></div>
+      <div class="bar"><div class="head"><b>Kohlenhydrate</b><span class="num"><strong>138</strong> <span class="tgt">/ 350 g</span></span></div>
+        <div class="track"><div class="fill" style="width:39%"></div><div class="marker" style="left:57%"></div></div></div>
+      <div class="small2">
+        <div class="bar s"><div class="head"><span>Fett</span><span class="num">39 / 78 g</span></div><div class="track"><div class="fill" style="width:50%"></div></div></div>
+        <div class="bar s"><div class="head"><span>Zucker</span><span class="num">32 / 50 g</span></div><div class="track"><div class="fill" style="width:64%"></div></div></div>
+      </div>
+      <div class="checkline num"><i></i><span>Bis 18:00 Uhr noch<span class="vals"><strong>390 kcal</strong> · <span class="p">Protein erreicht</span> · <strong>62 g KH</strong></span></span></div>
+    </div>
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <h2 class="sectionTitle">Einträge</h2>
+      <ul class="list">
+        <li class="entry new" style="position:relative"><div class="row"><span><div class="t">Skyr Natur · 250 g</div><div class="m num">158 kcal · <b>28 g P</b> · 10 g KH · 1 g F</div></span><span class="time num">16:00</span></div>
+          <span class="n" style="right:-8px;top:-10px">3</span></li>
+        <li class="entry"><div class="row"><span><div class="t">Bolognese · 1 Portion</div><div class="m num">612 kcal · <b>42 g P</b> · 68 g KH · 16 g F</div></span><span class="time num">12:15</span></div></li>
+        <li class="entry"><div class="row"><span><div class="t">Haferflocken · 80 g</div><div class="m num">296 kcal · <b>11 g P</b> · 47 g KH · 6 g F</div></span><span class="time num">08:00</span></div></li>
+      </ul>
+    </section>
+  </div>
+  <div class="actionbar">
+    <span class="btn tonal"><svg class="i" width="20" height="20" stroke-width="2"><use href="#wand"/></svg>Vorschläge</span>
+    <span class="btn primary"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#plus"/></svg>Hinzufügen</span>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<h2 class="variantTitle">A · Ruhezustand</h2>
+<p>Die Zeile unter den Balken beantwortet die Kernfrage aus BRIEFING §1 direkt.</p>
+<div class="frames" data-screen="ruhig"></div>
+
+<h2 class="variantTitle">B · Zwei Sekunden nach dem Eintragen</h2>
+<p>Das Sheet hat sich gerade geschlossen. Delta und hervorgehobene Zeile verschwinden nach etwa 1,5 s wieder.</p>
+<div class="frames" data-screen="neu"></div>
+
+<section class="notes">
+  <h2>Änderungen</h2>
+  <ol>
+    <li><strong>Ergebnis statt Bedienhinweis unter den Balken.</strong> Heute steht dort „Ziel bis Training · Balken antippen für Details“ (<code>TodayScreen.tsx:591</code>). Die wichtigste Zahl des Tages ist damit nur per Tipp erreichbar. Neu, zweizeilig: „Bis 18:00 Uhr noch“ (Inter 13 px, <code>--text-muted</code>), darunter die Werte „548 kcal · 15 g Protein · 72 g KH“ (Inter 15 px/600, Zahlen in <code>--text</code>, Protein in <code>--accent-text</code>). Ist ein Wert erreicht, steht dort „Protein erreicht“. Der 3-px-Strich davor bleibt die Legende für die Marker. Das Pop-up beim Tippen bleibt für Details (D-025). Nur an Trainingstagen, wie bisher.
+      <div class="src">Fund: Heuristik 6 (Erkennen statt Erinnern), Persona „Marc“. War als taste U6 vorgeschlagen, nie entschieden. Ändert den Legendentext in DESIGN §6 → <strong>braucht deine Freigabe</strong>.</div></li>
+    <li><strong>Delta am Wert nach dem Eintragen.</strong> Bisher schließt das Sheet, und nichts sagt „das hat geklappt“. Neu: Der Balken füllt sich animiert (steht schon in DESIGN §8), daneben steht für ca. 1,5 s „+28 g“ als Pill in <code>--accent-track</code>/<code>--accent-text</code>. Nur am Protein-Wert, weil Orange nur Protein bedeutet. Bei <code>prefers-reduced-motion</code> erscheint das Delta ohne Bewegung.
+      <div class="src">Fund: Heuristik 1 (Systemstatus), Peak-End-Regel. Kein Undo-Toast (D-052 bleibt).</div></li>
+    <li><strong>Neue Zeile kurz hinterlegt.</strong> Der neue Eintrag steht ca. 1,5 s auf <code>--accent-track</code> und blendet dann auf <code>--surface</code> über. So siehst du, wo er in der Liste gelandet ist, auch wenn er nicht oben steht (Sortierung nach Uhrzeit).
+      <div class="src">Keine neue Komponente, kein Text, keine Rückfrage.</div></li>
+  </ol>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>

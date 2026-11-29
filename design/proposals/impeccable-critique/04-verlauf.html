@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impeccable · 04 Verlauf</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+<style>
+  .scroller table.week td small { font-size: 11px; }  /* shipped size kept, C2 rejected in D-186 */
+  .scroller table.week th { padding: 8px 4px; }
+  .scroller .dayTile { flex-direction: row; gap: 2px; min-width: 64px; min-height: 44px; }
+</style>
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>04 · Verlauf: richtige Einordnung, lesbare Tabelle</h1>
+  <span class="badge conflict">Ersetzt durch D-209: Woche als Tageszeilen (promax B), Jahr ohne Satz</span>
+  <p class="lead">Der Code ordnet richtig ein (<code>domain/history.ts</code>), die Referenzen 13–15 aber nicht: −1,3 % heißt dort „leichtes Defizit“, das Jahr färbt nach Vorzeichen. Dazu zwei Lesbarkeitsfixes, die keine Entscheidung berühren. Schriftgrößen bleiben wie ausgeliefert (12-px-Minimum in D-186 verworfen).</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<template id="woche">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:18px">
+    <div class="topnav">
+      <nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav>
+      <span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span>
+    </div>
+    <div class="seg3"><span class="on">Woche</span><span>Monat</span><span>Jahr</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-left"/></svg></span>
+      <b style="font-size:16px">12.–18. Oktober</b>
+      <span class="iconBtn" style="opacity:.45"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-right"/></svg></span>
+    </div>
+    <div class="balance" style="position:relative">
+      <span class="big">−200</span><span class="big p">151 g</span>
+      <span class="cap">kcal Bilanz</span><span class="cap r">Ø Protein · Soll 150</span>
+      <span style="grid-column:1/-1;margin-top:10px"><span class="pill ok">✓ ausgeglichen · −1,1 %</span></span>
+      <span class="n" style="left:-10px;top:-10px">1</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <span class="pill ok" style="justify-content:center;height:36px">✓ 5 im Rahmen</span>
+      <span class="pill low" style="justify-content:center;height:36px">↓ 1 unter</span>
+      <span class="pill high" style="justify-content:center;height:36px">↑ 1 über</span>
+    </div>
+    <div class="tableHead" style="position:relative"><b>Tage</b><span class="peek">Zu Σ Woche <svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-right"/></svg></span><span class="n" style="right:-10px;top:-12px">3</span></div>
+    <div class="scroller" style="position:relative">
+      <div style="overflow:hidden"><table class="week"><thead><tr><th><span style="position:absolute;left:-9999px">Wert</span></th><th><span class="dayTile">Mo 12.<svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-right"/></svg></span></th><th><span class="dayTile">Di 13.<svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-right"/></svg></span></th><th><span class="dayTile">Mi 14.<svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-right"/></svg></span></th><th><span class="dayTile">Do 15.<svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-right"/></svg></span></th><th><span class="dayTile">Fr 16.<svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-right"/></svg></span></th><th><span class="dayTile">Sa 17.<svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-right"/></svg></span></th><th><span class="dayTile">So 18.<svg class="i" width="14" height="14" stroke-width="2.4"><use href="#chevron-right"/></svg></span></th><th>Σ Woche</th></tr></thead><tbody><tr><td>Tagesart</td><td>Normal</td><td>Basket.</td><td>Ruhetag</td><td>Basket.</td><td>Normal</td><td>Spiel</td><td>Ruhetag</td><td></td></tr><tr><td>kcal-Rahmen</td><td><span class="mark ok">✓</span></td><td><span class="mark ok">✓</span></td><td><span class="mark high">↑</span></td><td><span class="mark low">↓</span></td><td><span class="mark ok">✓</span></td><td><span class="mark ok">✓</span></td><td><span class="mark ok">✓</span></td><td></td></tr><tr><td>kcal</td><td>2.540<small>−2 %</small></td><td>2.780<small>−4 %</small></td><td>2.390<small>+9 %</small></td><td>2.610<small>−10 %</small></td><td>2.580<small>−1 %</small></td><td>3.150<small>+2 %</small></td><td>2.250<small>+2 %</small></td><td><b>18.300</b><small>−1,1 %</small></td></tr><tr><td>Protein</td><td>148</td><td>155</td><td>139</td><td>162</td><td>151</td><td>158</td><td>141</td><td><b>Ø 151</b></td></tr><tr><td>KH</td><td>310</td><td>352</td><td>240</td><td>330</td><td>298</td><td>402</td><td>236</td><td><b>Ø 310</b></td></tr></tbody></table></div>
+      <span class="n" style="left:110px;top:60px">2</span>
+    </div>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<template id="jahr">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:18px">
+    <div class="topnav">
+      <nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav>
+      <span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span>
+    </div>
+    <div class="seg3"><span>Woche</span><span>Monat</span><span class="on">Jahr</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-left"/></svg></span>
+      <b style="font-size:16px">2026</b>
+      <span class="iconBtn" style="opacity:.45"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-right"/></svg></span>
+    </div>
+    <div class="card" style="gap:12px;position:relative">
+      <p class="summary" style="margin:0"><b>7 von 10 Monaten im Rahmen.</b> Unter Soll: August (−8 %). Über Soll: Juni (+7 %), Juli (+6 %).</p>
+      <span class="n" style="right:-10px;top:-10px">4</span>
+      <div class="yearBars" aria-hidden="true" style="position:relative">
+        <div class="yb ok band"><b style="top:44%;bottom:50%"></b></div>
+        <div class="yb ok band"><b style="top:50%;bottom:46%"></b></div>
+        <div class="yb ok band"><b style="top:42%;bottom:50%"></b></div>
+        <div class="yb ok band"><b style="top:50%;bottom:44%"></b></div>
+        <div class="yb ok band"><b style="top:47%;bottom:50%"></b></div>
+        <div class="yb high band"><b style="top:22%;bottom:50%"></b></div>
+        <div class="yb high band"><b style="top:26%;bottom:50%"></b></div>
+        <div class="yb low band"><b style="top:50%;bottom:18%"></b></div>
+        <div class="yb ok band"><b style="top:50%;bottom:42%"></b></div>
+        <div class="yb ok band"><b style="top:45%;bottom:50%"></b></div>
+        <div class="yb band"></div><div class="yb band"></div>
+        <span class="n" style="left:46%;top:-6px">5</span>
+      </div>
+      <div class="months"><span>Jan</span><span>Feb</span><span>Mär</span><span>Apr</span><span>Mai</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Dez</span></div>
+    </div>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<h2 class="variantTitle">Woche</h2>
+<div class="frames" data-screen="woche"></div>
+<h2 class="variantTitle">Jahr</h2>
+<div class="frames" data-screen="jahr"></div>
+
+<section class="notes">
+  <h2>Änderungen</h2>
+  <ol>
+    <li><strong>„ausgeglichen“ statt „leichtes Defizit“ bei −1,1 %.</strong> D-044: ±5 % ist ausgeglichen. Referenz 13 und 14 schreiben bei −1,3 % bzw. −640 kcal „leichtes Defizit“. Der Code macht es richtig, die Referenz würde eine Regression nahelegen.
+      <div class="src">Fund: Assessment A (P2), taste L4 nie angewendet. Nur Referenz-Pflege.</div></li>
+    <li><strong>Erste Spalte bleibt beim Scrollen stehen.</strong> Heute rollt „kcal-Rahmen“, „Protein“ usw. mit weg, rechts sieht man dann Zahlen ohne Bezeichnung. <code>position: sticky; left: 0</code> mit Trennlinie, Hintergrund <code>--surface</code>. Tageskacheln mit › nach D-178.
+      <div class="src">Fund: Kognitive Last (Chunking), Persona „Sam“. In D-186 nicht genannt, also offen.</div></li>
+    <li><strong>Sichtbarer Hinweis auf die Σ-Spalte.</strong> Die Wochensumme liegt außerhalb des Bildschirms, nichts deutet darauf hin. Eine tonale Pill „Zu Σ Woche ›“ über der Tabelle springt beim Tippen ans Ende und verschwindet dort, wie der Pfeil in Sheets (D-163). Kein Verlauf als Ausblendung (DESIGN §3).
+      <div class="src">Fund: Heuristik 6.</div></li>
+    <li><strong>Jahr: ein Satz über den Balken.</strong> Die Balken haben keine Textfassung, VoiceOver liest nichts Sinnvolles. Der Satz fasst zusammen und ist zugleich die schnellste Lesart für alle.
+      <div class="src">Fund: Persona „Sam“, promax F16 (offen).</div></li>
+    <li><strong>Jahr: Farbe nach Toleranz, Band ±5 % sichtbar.</strong> Referenz 15 färbt nach Vorzeichen, der Code nach Toleranz (<code>YearView.tsx:24</code>, D-136). Das blasse Oliv-Band zeigt den Rahmen, die drei Monatsnamen „Jan … Dez“ ersetzen die mehrdeutigen „J J M M“.
+      <div class="src">Referenz-Pflege plus Minor 15.</div></li>
+  </ol>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>

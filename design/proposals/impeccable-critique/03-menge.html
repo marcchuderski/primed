@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impeccable · 03 Menge</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>03 · Mengen-Sheet: Referenz richtigstellen</h1>
+  <span class="badge ok">Konfliktfrei · setzt D-163, D-188 und DESIGN §6 um</span>
+  <p class="lead">Referenz 06 (und 17) widerspricht der Einheitenregel und zeigt alte Größen. Dieser Entwurf ist der Stand, den die Referenz zeigen sollte, plus eine kleine Verbesserung am Uhrzeit-Rad. 44-pt-Trefferflächen sind in D-186 verworfen und werden hier nicht erneut vorgeschlagen.</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<template id="screen">
+  <div class="statusbar"><span>14:31</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="opacity:.9">
+    <div class="topnav"><nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav></div>
+    <h1 class="hello">Hey, Marc.</h1>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet" style="top:54px">
+    <span class="grabber"></span>
+    <div class="sheetHead">
+      <div><h2 class="sheetTitle">Erdnussbutter</h2><div class="sheetSub">Barnhouse · pro 100 g</div></div>
+      <span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#x"/></svg></span>
+    </div>
+    <div class="qcard">
+      <div style="position:relative">
+        <div class="segment"><span >g</span><span class="off" aria-disabled="true">ml</span><span class="on">EL</span><span >TL</span><span >Packung</span></div>
+        <span class="n" style="left:58px;top:-12px">1</span>
+      </div>
+      <div class="amount" style="position:relative">
+        <span class="round">−</span>
+        <span class="bignum num">2<small>EL</small></span>
+        <span class="round">+</span>
+        <span class="n" style="left:50%;top:-14px;margin-left:-11px">2</span>
+      </div>
+      <div class="conv num">2 EL = 30 g · 1 EL = 15 g</div>
+      <div class="qchips"><span class="qchip">1 EL</span><span class="qchip" style="background:var(--accent-track);color:var(--accent-text)">2 EL</span><span class="qchip">3 EL</span></div>
+      <div class="conv num" style="color:var(--text)">186 kcal · <b style="color:var(--accent-text)">8 g P</b> · 4 g KH · 15 g F</div>
+    </div>
+    <div class="timeRow" style="position:relative">
+      <span class="label">Uhrzeit</span>
+      <span class="nowBtn">Jetzt</span>
+          </div>
+    <div class="wheel num" style="position:relative;gap:6px">
+      <div><span class="dim" style="opacity:1">13</span><span>14</span><span class="dim" style="opacity:1">15</span></div>
+      <div style="justify-content:center;font-weight:700">:</div>
+      <div><span class="dim" style="opacity:1">15</span><span>30</span><span class="dim" style="opacity:1">45</span></div>
+      <span class="n" style="left:-10px;top:-10px">3</span>
+    </div>
+    <div class="danach" style="position:relative">
+      <div class="row1"><span class="label">Danach offen</span><span class="key"><b></b>dieser Eintrag</span></div>
+      <div class="mini"><div class="head"><span>Kalorien bis 18:00</span><span class="num"><strong>362</strong> <small>kcal</small></span></div>
+        <div class="tr"><div class="a" style="width:42%"></div><div class="b" style="width:7%"></div><span class="mk" style="left:63%"></span></div></div>
+      <div class="mini"><div class="head"><span>Protein bis 18:00</span><span class="num"><strong style="color:var(--accent-text)">7</strong> <small>g</small></span></div>
+        <div class="tr"><div class="a" style="width:63%"></div><div class="b" style="width:5%"></div><span class="mk" style="left:73%"></span></div></div>
+      <span class="n" style="right:-10px;top:-10px">4</span>
+    </div>
+    <span class="btn primary" style="width:100%">Hinzufügen · 14:30</span>
+  </div>
+</template>
+
+<div class="frames" data-screen="screen"></div>
+
+<section class="notes">
+  <h2>Änderungen gegenüber Referenz 06</h2>
+  <ol>
+    <li><strong>„ml“ ist bei einem Produkt pro 100 g nicht wählbar.</strong> Referenz 06 und 17 zeigen „ml“ aktiv, DESIGN §6 sagt: nur passende Einheiten. Bisher nur <code>opacity</code>; neu zusätzlich durchgestrichen und <code>aria-disabled</code>, damit es nicht nur über Helligkeit erkennbar ist.
+      <div class="src">Fund: Heuristik 5, Konsistenz. Kein Konflikt.</div></li>
+    <li><strong>Größen nach D-163:</strong> Zahl 52 px statt 68, −/+ 44 px statt 52. Damit passt das Sheet samt „Danach offen“ ohne Scrollen auf ein iPhone 13.
+      <div class="src">Referenz-Pflege, setzt D-163 um.</div></li>
+    <li><strong>Uhrzeit-Rad lesbar.</strong> Die Nachbarwerte stehen in der Referenz bei 30 % Deckkraft (≈ 2 : 1); der Code nutzt bereits <code>--text-muted</code>. Neu ist nur der Doppelpunkt zwischen Stunde und Minute. Ohne ihn liest man „13 15 / 14 30 / 15 45“ leicht als Paare.
+      <div class="src">Fund: Assessment A (Minor 06), Detector low-contrast 06:23.</div></li>
+    <li><strong>„Danach offen“ mit Checkpoint-Markern und Bezug „bis 18:00“.</strong> D-188 verlangt Marker je Wert auch hier. Die Referenz zeigt keine. Die Werte beziehen sich auf den Checkpoint, deshalb steht die Uhrzeit im Label.
+      <div class="src">Setzt D-188 in der Referenz um. Prüfen: ob der Code die Zahl auf Checkpoint oder Tag bezieht, die Beschriftung muss dazu passen.</div></li>
+  </ol>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>

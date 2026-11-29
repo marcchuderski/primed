@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impeccable · 05 Kontrast</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+<style>
+  .neu { --accent-text: #9A3B0D; --status-ok-fg: #52593A; --status-low-fg: #7A530F; --status-high-fg: #7F433B; }
+  .samples { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; border-radius: 18px; background: var(--surface); margin-bottom: 10px; }
+  .samples.onbg { background: var(--bg); border: 1px solid var(--divider); }
+  .tag { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--accent-track); color: var(--accent-text); font: 600 14px var(--font-text); }
+  .tag.tonal { background: var(--tonal); }
+  .eyebrowish { font: 600 12px var(--font-text); color: var(--accent-text); background: var(--accent-track); padding: 4px 8px; border-radius: 8px; }
+  .hex { font: 500 12px ui-monospace, Menlo, monospace; color: var(--text-muted); }
+</style>
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Übersicht</a>
+  <h1>05 · Kontrast: Akzent-Schrift und Statusfarben (nur Light)</h1>
+  <span class="badge trade">Trade-off · berührt Palette D-021/D-023</span>
+  <p class="lead">Fünf Light-Paare liegen knapp unter der eigenen Regel aus DESIGN §10 (4,5 : 1): Akzent-Schrift auf getönten Flächen und die drei Status-Pills. Vorschlag: nur diese Schriftfarben ein Stück dunkler, Flächen und Dark bleiben unverändert. Gleiche Art Eingriff wie D-184 (<code>--text-muted</code>). Links der heutige Stand, rechts der Vorschlag, beide echt gerendert.</p>
+</header>
+
+<div class="board">
+  <div class="panel" data-theme="light">
+    <h2 class="h">Heute</h2>
+    <div class="samples"><span class="tag">2 EL</span><span class="tag">90 min</span><span class="tag">Snacks</span><span class="eyebrowish">Jetzt · Pre-Workout</span><span class="tag tonal">Basketball · 20:00</span></div>
+    <div class="samples"><span class="pill ok">✓ im Rahmen −2 %</span><span class="pill low">↓ unter Soll −8 %</span><span class="pill high">↑ über Soll +7 %</span></div>
+    <div class="samples onbg"><span class="pill ok">✓ 5 im Rahmen</span><span class="pill low">↓ 1 unter</span><span class="pill high">↑ 1 über</span></div>
+    <div class="rowc"><span>Akzent-Schrift auf Akzent-Fläche <span class="hex">#A8410F</span></span><span class="ratio fail">4,33</span><span class="hex">auf surface</span></div>
+    <div class="rowc"><span>Akzent-Schrift auf tonal</span><span class="ratio fail">4,08</span><span class="hex">tonal</span></div>
+    <div class="rowc"><span>Im Rahmen <span class="hex">#59603A</span></span><span class="ratio fail">4,48 / 4,13</span><span class="hex">surface / bg</span></div>
+    <div class="rowc"><span>Unter Soll <span class="hex">#875C12</span></span><span class="ratio fail">4,23 / 3,92</span><span class="hex">surface / bg</span></div>
+    <div class="rowc"><span>Über Soll <span class="hex">#87483F</span></span><span class="ratio fail">4,44 / 4,13</span><span class="hex">surface / bg</span></div>
+  </div>
+  <div class="panel neu" data-theme="light">
+    <h2 class="h">Vorschlag</h2>
+    <div class="samples"><span class="tag">2 EL</span><span class="tag">90 min</span><span class="tag">Snacks</span><span class="eyebrowish">Jetzt · Pre-Workout</span><span class="tag tonal">Basketball · 20:00</span></div>
+    <div class="samples"><span class="pill ok">✓ im Rahmen −2 %</span><span class="pill low">↓ unter Soll −8 %</span><span class="pill high">↑ über Soll +7 %</span></div>
+    <div class="samples onbg"><span class="pill ok">✓ 5 im Rahmen</span><span class="pill low">↓ 1 unter</span><span class="pill high">↑ 1 über</span></div>
+    <div class="rowc"><span>Akzent-Schrift auf Akzent-Fläche <span class="hex">#9A3B0D</span></span><span class="ratio pass">4,94</span><span class="hex">auf surface</span></div>
+    <div class="rowc"><span>Akzent-Schrift auf tonal</span><span class="ratio pass">4,65</span><span class="hex">tonal</span></div>
+    <div class="rowc"><span>Im Rahmen <span class="hex">#52593A</span></span><span class="ratio pass">4,97 / 4,58</span><span class="hex">surface / bg</span></div>
+    <div class="rowc"><span>Unter Soll <span class="hex">#7A530F</span></span><span class="ratio pass">4,92 / 4,55</span><span class="hex">surface / bg</span></div>
+    <div class="rowc"><span>Über Soll <span class="hex">#7F433B</span></span><span class="ratio pass">4,86 / 4,52</span><span class="hex">surface / bg</span></div>
+  </div>
+</div>
+
+<section class="notes">
+  <h2>Optionen</h2>
+  <ol>
+    <li><strong>A · Alle fünf Schriftfarben anpassen (Empfehlung).</strong> Erfüllt DESIGN §10 überall in Light. Der Unterschied ist beim Nebeneinanderlegen sichtbar, allein kaum. Protein-Zahlen werden etwas brauner, weniger „Glut“.
+      <div class="src">Vorteil: eine Regel ohne Ausnahme, auch Statuspills auf <code>--bg</code> (Verlauf-Kacheln) bestehen. Nachteil: Akzent-Schrift entfernt sich etwas von <code>--accent</code>.</div></li>
+    <li><strong>B · Nur die Statusfarben.</strong> Statuspills sind Bewertung, also Information. Akzent-Schrift auf Akzent-Fläche bleibt bei 4,33 (Schnellwahl, Pills, 12-px-Hinweis in Vorschläge).
+      <div class="src">Vorteil: Markenfarbe unverändert. Nachteil: die 12-px-Kopfzeile „Jetzt · Pre-Workout“ (Screen 09) bleibt knapp darunter.</div></li>
+    <li><strong>C · Nichts ändern.</strong> Alle Werte liegen über 3,9 : 1 und weit über dem WCAG-Minimum für große Schrift.
+      <div class="src">Vorteil: keine Arbeit. Nachteil: eigene Regel aus DESIGN §10 bleibt verletzt, Detector meldet weiter 20 Hinweise.</div></li>
+  </ol>
+  <p>Nicht Teil davon: Trainings-Marker (2,78 : 1, in D-186 als V7 verworfen) und Akzent-Icons auf tonal (V3, verworfen).</p>
+</section>
+</body>
+</html>
