@@ -68,6 +68,48 @@ final class SettingsFlowTest extends ApiTestCase
         }
     }
 
+    public function testOptionalBodyDataCanBeSetAndCleared(): void
+    {
+        $settings = self::json($this->call('GET', '/api/v1/settings'))['settings'];
+        self::assertIsArray($settings);
+        // D-215: height, birth year and sex are empty until entered.
+        self::assertNull($settings['heightCm']);
+        self::assertNull($settings['birthYear']);
+        self::assertNull($settings['sex']);
+
+        $set = self::json($this->call('PATCH', '/api/v1/settings', [
+            'heightCm' => 184,
+            'birthYear' => 1990,
+            'sex' => 'male',
+        ]))['settings'];
+        self::assertIsArray($set);
+        self::assertSame(184, $set['heightCm']);
+        self::assertSame(1990, $set['birthYear']);
+        self::assertSame('male', $set['sex']);
+        $other = self::json($this->call('GET', '/api/v1/settings', null, 'freund'))['settings'];
+        self::assertIsArray($other);
+        self::assertNull($other['sex']);
+
+        $clear = ['sex' => null, 'heightCm' => null];
+        $cleared = self::json($this->call('PATCH', '/api/v1/settings', $clear))['settings'];
+        self::assertIsArray($cleared);
+        self::assertNull($cleared['sex']);
+        self::assertNull($cleared['heightCm']);
+        self::assertSame(1990, $cleared['birthYear']);
+
+        // Clock in tests: 2026-10-20, so the youngest allowed birth year is 2012 (14 years).
+        $invalid = [
+            ['heightCm' => 119], ['heightCm' => 231], ['heightCm' => '180'],
+            ['birthYear' => 1919], ['birthYear' => 2013], ['birthYear' => 1990.5],
+            ['sex' => 'other'], ['sex' => ''], ['sex' => 1],
+        ];
+        foreach ($invalid as $body) {
+            $status = $this->call('PATCH', '/api/v1/settings', $body)->status;
+            self::assertSame(422, $status, (string) json_encode($body));
+        }
+        self::assertSame(200, $this->call('PATCH', '/api/v1/settings', ['birthYear' => 2012])->status);
+    }
+
     public function testProcessingAnalysisCanBeSwitchedOff(): void
     {
         $settings = self::json($this->call('GET', '/api/v1/settings'))['settings'];
@@ -102,7 +144,8 @@ final class SettingsFlowTest extends ApiTestCase
                 ['checkpoint' => 'x'],
             ] as $body
         ) {
-            self::assertSame(422, $this->call('PATCH', '/api/v1/settings', $body)->status, (string) json_encode($body));
+            $status = $this->call('PATCH', '/api/v1/settings', $body)->status;
+            self::assertSame(422, $status, (string) json_encode($body));
         }
     }
 

@@ -44,13 +44,15 @@ final class HistoryController
         }
 
         $result = $this->c->days()->history($user->id, $from, $to);
-        $totals = (new EntryRepository($this->c->pdo()))->totalsByDate($user->id, $from, $to);
+        $entries = new EntryRepository($this->c->pdo());
+        $totals = $entries->totalsByDate($user->id, $from, $to);
+        $meals = $entries->mealsByDate($user->id, $from, $to);
         $empty = ['kcal' => 0.0, 'protein' => 0.0, 'carbs' => 0.0, 'fat' => 0.0, 'sugar' => 0.0, 'count' => 0,
             'processing' => Processing::zero()];
 
         return Response::json([
             'today' => $result['today'],
-            'days' => array_map(static function (Day $day) use ($totals, $empty, $result): array {
+            'days' => array_map(static function (Day $day) use ($totals, $meals, $empty, $result): array {
                 $t = $totals[$day->date] ?? $empty;
                 $public = $day->toPublic($day->date === $result['today']);
 
@@ -59,6 +61,8 @@ final class HistoryController
                     'isToday' => $public['isToday'],
                     'dayTypeName' => $public['dayTypeName'],
                     'isTraining' => $public['isTraining'],
+                    'trainingStart' => $public['trainingStart'],
+                    'durationMin' => $public['durationMin'],
                     'targets' => $public['targets'],
                     'eaten' => [
                         'kcal' => round($t['kcal'], 1),
@@ -72,6 +76,8 @@ final class HistoryController
                     // sport = supplements; the rest of the kcal has no known NOVA group.
                     'processing' => $t['processing'],
                     'statsExcluded' => $public['statsExcluded'],
+                    // Training days only: entries with time, so the client can check the pre-workout target (D-215).
+                    'meals' => $day->isTraining && $day->trainingStart !== null ? ($meals[$day->date] ?? []) : [],
                 ];
             }, $result['days']),
         ]);

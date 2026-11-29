@@ -31,6 +31,11 @@ final class UserSettings
         public readonly bool $processingEnabled = true,
         /** Photo + AI switched on (D-197); the public state comes from AiService::status. */
         public readonly bool $aiEnabled = false,
+        /** Optional body data for the history rating (D-215). */
+        public readonly ?int $heightCm = null,
+        public readonly ?int $birthYear = null,
+        /** 'female' | 'male' | null */
+        public readonly ?string $sex = null,
     ) {
     }
 
@@ -57,6 +62,9 @@ final class UserSettings
             'shakesEnabled' => $this->shakesEnabled,
             'thresholds' => $this->thresholds,
             'bodyWeightKg' => $this->bodyWeightKg,
+            'heightCm' => $this->heightCm,
+            'birthYear' => $this->birthYear,
+            'sex' => $this->sex,
             'restDayCarbs' => $this->restDayCarbs,
             'processingEnabled' => $this->processingEnabled,
         ];

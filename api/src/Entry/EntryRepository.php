@@ -73,6 +73,33 @@ final class EntryRepository
         return $totals;
     }
 
+    /**
+     * Entries of a range with time and the macros the pre-workout check needs (D-215), ordered by time.
+     *
+     * @return array<string, list<array{timeMin: int, kcal: float, protein: float, carbs: float}>> by date
+     */
+    public function mealsByDate(int $userId, string $from, string $to): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT date, time_min, kcal, protein, carbs FROM entries
+              WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date, time_min, id',
+        );
+        $statement->execute([$userId, $from, $to]);
+        $meals = [];
+        foreach ($statement->fetchAll() as $row) {
+            if (is_array($row)) {
+                $meals[Row::string($row, 'date')][] = [
+                    'timeMin' => Row::int($row, 'time_min'),
+                    'kcal' => round(Row::float($row, 'kcal'), 1),
+                    'protein' => round(Row::float($row, 'protein'), 1),
+                    'carbs' => round(Row::float($row, 'carbs'), 1),
+                ];
+            }
+        }
+
+        return $meals;
+    }
+
     public function find(int $userId, int $id): ?Entry
     {
         $statement = $this->pdo->prepare('SELECT ' . self::COLUMNS . self::FROM . 'WHERE e.user_id = ? AND e.id = ?');

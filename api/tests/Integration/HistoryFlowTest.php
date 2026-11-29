@@ -45,6 +45,50 @@ final class HistoryFlowTest extends ApiTestCase
         self::assertFalse($byDate['2026-10-19']['isToday']);
     }
 
+    public function testTrainingDaysCarryMealsWithTime(): void
+    {
+        $days = self::json($this->call('GET', '/api/v1/history?from=2026-10-12&to=2026-10-20'))['days'];
+        self::assertIsArray($days);
+        $training = null;
+        $rest = null;
+        foreach ($days as $day) {
+            self::assertIsArray($day);
+            self::assertArrayHasKey('trainingStart', $day);
+            self::assertArrayHasKey('durationMin', $day);
+            if ($day['isTraining'] === true && $day['isToday'] === false) {
+                $training ??= $day['date'];
+            } elseif ($day['isTraining'] === false) {
+                $rest ??= $day['date'];
+            }
+        }
+        self::assertIsString($training, 'fixture needs a past training day');
+        self::assertIsString($rest, 'fixture needs a rest day');
+        foreach ([$training => [780, 600], $rest => [600]] as $date => $times) {
+            foreach ($times as $time) {
+                $created = $this->call('POST', '/api/v1/entries/shake', [
+                    'date' => $date,
+                    'timeMin' => $time,
+                    'shake' => 'big_milk_low',
+                ]);
+                self::assertSame(201, $created->status, $created->body);
+            }
+        }
+
+        $days = self::json($this->call('GET', '/api/v1/history?from=2026-10-12&to=2026-10-20'))['days'];
+        self::assertIsArray($days);
+        $byDate = array_column($days, null, 'date');
+        self::assertIsArray($byDate[$training]);
+        $meals = $byDate[$training]['meals'];
+        self::assertIsArray($meals);
+        self::assertCount(2, $meals);
+        // Ordered by time, only time and the macros the pre-workout check needs.
+        self::assertIsArray($meals[0]);
+        self::assertSame(600, $meals[0]['timeMin']);
+        self::assertSame(['timeMin', 'kcal', 'protein', 'carbs'], array_keys($meals[0]));
+        self::assertIsArray($byDate[$rest]);
+        self::assertSame([], $byDate[$rest]['meals']);
+    }
+
     public function testRejectsInvalidRanges(): void
     {
         foreach (

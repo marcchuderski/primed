@@ -77,6 +77,17 @@ final class SettingsController
         if ($input->has('bodyWeightKg')) {
             $values['body_weight_kg'] = $input->nullableInt('bodyWeightKg', 30, 250, 'Körpergewicht');
         }
+        // Optional body data (D-215); null clears a value.
+        if ($input->has('heightCm')) {
+            $values['height_cm'] = $input->nullableInt('heightCm', 120, 230, 'Größe');
+        }
+        if ($input->has('birthYear')) {
+            $year = (int) $now->format('Y');
+            $values['birth_year'] = $input->nullableInt('birthYear', 1920, $year - 14, 'Geburtsjahr');
+        }
+        if ($input->has('sex')) {
+            $values['sex'] = $input->isNull('sex') ? null : $input->enum('sex', ['female', 'male'], 'Geschlecht');
+        }
         if ($input->has('earliestTrainingMin')) {
             $values['earliest_training_min'] = self::stepped(
                 $input->int('earliestTrainingMin', 300, 720, 'Frühester Trainingsbeginn'),
