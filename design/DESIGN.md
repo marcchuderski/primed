@@ -1,6 +1,6 @@
 # Primed – Design-Richtlinien
 
-Verbindliche Gestaltungsregeln für die Umsetzung. Werte als CSS-Variablen in [`tokens.css`](tokens.css), Live-Übersicht in [`kitchen-sink.html`](kitchen-sink.html), alle Screens unter [`screens/`](screens/index.html).
+Verbindliche Gestaltungsregeln für die Umsetzung. Werte als CSS-Variablen in [`tokens.css`](tokens.css), Live-Übersicht in [`kitchen-sink.html`](kitchen-sink.html), Aufnahmen aller Screens unter [`screens/`](screens/index.html) (D-210).
 
 Bei Abweichungen oder Lücken gilt die Arbeitsregel aus `CLAUDE.md`: Trade-offs zwischen Design, Benutzerfreundlichkeit und Sicherheit werden nicht selbst entschieden, sondern mit Optionen vorgelegt.
 
@@ -95,6 +95,8 @@ Bewertet wird nur die **kcal-Bilanz gegen das Tagessoll, Toleranz ±5 %**. Drei 
 - Drei Stufen: leer (Track ~10–20 %), gegessen (Füllung ~72–88 %), überschritten (volle Breite, ~85 %, plus Label „+180“).
 - **Trainings-Marker:** 3 px breiter Strich an der Position des Bis-Training-Ziels (z. B. 70 %). Auf neutralen Balken in Akzent, auf dem Protein-Balken in Textfarbe. Nur an Trainingstagen.
 - Tap auf einen Balken öffnet ein Mini-Pop-up: „Bis 17:00: 1.092 von 1.820 kcal · noch 728. Gesamt heute: 2.600“.
+- **Ergebniszeile (D-205):** an Trainingstagen unter den Balken, über einer Trennlinie, der 3-px-Strich als Legende davor. Zweizeilig: „Bis 18:00 Uhr noch“ (13 px, `--text-muted`), darunter „548 kcal · 15 g Protein · 72 g KH“ (15 px/600, Zahlen `--text`, Protein `--accent-text`). Erreichte Werte als „Protein erreicht“; alles erreicht „Alles erreicht“; vor dem ersten Eintrag „brauchst du“, nach dem Checkpoint „fehlten“.
+- **Nach dem Eintragen (D-206):** 1,5 s lang Delta „+28 g“ als Pill (`--accent-track`/`--accent-text`) vor dem Protein-Wert, neuer Eintrag in der Akzent-Tönung hinterlegt. Kein Undo (D-052).
 
 **Navigation**
 - Oben drei Text-Tabs: Heute · Essen · Verlauf. Aktiver Tab fett mit Akzent-Unterstrich. Rechts Menü-Icon.
@@ -126,7 +128,12 @@ Bewertet wird nur die **kcal-Bilanz gegen das Tagessoll, Toleranz ±5 %**. Drei 
 
 **Filter in Listen:** eine Taxonomie als Pill-Reihe (Kategorie), die zweite hinter einem Filter-Button (Typ: Markenprodukt / Richtwert / Zutat).
 
-**Verlauf:** Bilanzkarte mit kcal-Bilanz groß links, Ø Protein groß rechts (Akzent), darunter drei getrennte Status-Kacheln. Wochentabelle: Tage als Spalten, Merkmale als Zeilen, letzte Spalte **Σ Woche**, horizontal scrollbar.
+**Verlauf (D-209):** Bilanzkarte mit kcal-Bilanz groß links, Ø Protein groß rechts (Akzent).
+- **Woche:** in der Bilanzkarte darunter Ø KH, Ø Zucker, Ø Fett je gezähltem Tag (gegen Ø Soll bzw. Richtwert), keine Status-Kacheln; direkt danach die Karte „Verarbeitung“; dann eine Liste mit einer Zeile je Tag (Wochentag + Datum, Tagesart, kcal und Protein rechts, Status-Marke, ˅). Tipp klappt die Details auf (kcal mit Abweichung, Protein, KH, Fett, Zucker, Einträge) mit „Tag öffnen ›“ bzw. „Tag ansehen“ (Schloss). Letzte Zeile Σ (tonal): gezählte Tage, kcal-Summe, Ø Protein.
+- **Monat:** Bilanzkarte mit drei Status-Kacheln, Kalender.
+- **Jahr:** Bilanzkarte mit drei Status-Kacheln in absoluten Tageszahlen, kein Text über Monate; darunter die Monatsbalken in eigener Karte (Kürzel „Jan … Dez“), dann die Monatsliste, dann „Verarbeitung“.
+
+**Zustände (D-207):** Leerer Tag: gestrichelter Hinweis „Noch nichts eingetragen.“, darunter Pfeil auf die Aktionsleiste. Ladefehler: Karte (`--surface`) mit Symbol in der Statusfarbe „über Soll“, Titel (Bricolage 20 px), Meldung, tonaler Button „Nochmal versuchen“. Suche ohne Treffer: Karte mit „Mit KI schätzen“ (nur bei freigeschalteter KI) und „Produkt anlegen“. Entwürfe: `proposals/impeccable-critique/02`.
 
 **Profil:** Username als feste Karte oben: eine Zeile mit Label „Username“ links und `@username` gedämpft mit Schloss-Icon rechts, darunter in voller Breite der Hinweis „Damit meldest du dich an. Lässt sich nicht ändern.“; kein Eingabefeld (D-152). Darunter Display-Name, Passwort ändern, Konto löschen.
 
@@ -162,25 +169,31 @@ Bewertet wird nur die **kcal-Bilanz gegen das Tagessoll, Toleranz ±5 %**. Drei 
 
 ## 11. Screens
 
-Statische Referenz-Mockups mit Beispieldaten (keine echten Werte), je Light und Dark:
+Die Referenz sind **Aufnahmen der App** (D-210): PNG, 390 × 844 bei 2×, je Light und Dark, unter [`screens/`](screens/index.html). Erzeugt mit einem lokalen Demo-Konto mit Beispieldaten (keine echten Werte):
 
-| Nr. | Screen | Zweck |
+```
+cd frontend && PRIMED_DEMO_USER=… PRIMED_DEMO_PASSWORD=… npm run screens
+```
+
+Das Skript (`frontend/tools/screens.js`) läuft nur gegen DDEV oder localhost und nutzt das installierte Google Chrome (`CHROME_PATH` zum Überschreiben). Nach jeder sichtbaren Änderung neu erzeugen und mit committen. Demo-Konto anlegen: `ddev exec php api/bin/user-create.php`, Produkte und Einträge über die App oder die API; das Passwort gehört nicht ins Repo.
+
+| Nr. | Screen | Inhalt |
 |---|---|---|
-| 01 | Loading | ~~Animiertes Logo~~ entfällt (D-096), Animation jetzt im Login |
-| 02 | Login | Lockup + Claim „Primed for performance.“ (wie Screen 18, `--accent-text`, 24 px), Username, Passwort |
-| 03 | Heute | Begrüßung, Datum-/Tagesart-Chips, Balken, Einträge (neu: H1 in `proposals/vergangene-tage/`, D-178) |
-| 04 | Hinzufügen | Suche, Scan, Gerichte, Shakes, Häufig; unten „Gericht zubereiten“ · „Produkt anlegen“ |
-| 05 | Suche | Bibliothek, Online-Treffer, Richtwerte, Neu anlegen |
+| 02 | Login | Lockup + Claim „Primed for performance.“, Username, Passwort |
+| 03 | Heute | Begrüßung, Datum-/Tagesart-Chips, Balken, Ergebniszeile, Einträge, Aktionsleiste |
+| 04 | Hinzufügen | Suche, Scan, Foto + KI, Shakes, Häufig; unten „Gericht zubereiten“ · „Produkt anlegen“ |
+| 05 | Suche | Treffer-Tabs Bibliothek · Online · Richtwerte |
 | 06 | Menge | Einheit, Menge, Uhrzeit, „Danach offen“ |
 | 07 | Produkt anlegen | Basis-Wahl, Stepper-Liste |
 | 08 | Tagesart | Tagesart, Trainingszeit, Dauer |
-| 09 | Vorschläge | Zauberstab, regelbasiert |
-| 10 | Essen · Gerichte | Meal-Prep-Portionen (Segment „Gerichte“ statt „Vorrat“, D-118), Archiv mit „Nochmal kochen“ |
+| 09 | Vorschläge | regelbasiert |
+| 10 | Essen · Gerichte | Portionen, Archiv mit „Nochmal kochen“ |
 | 11 | Essen · Bibliothek | Produkte, Filter |
 | 12 | Meal Prep | Gericht anlegen, Portionen |
 | 13–15 | Verlauf | Woche, Monat, Jahr |
 | 16 | Menü | Profil, Darstellung, Einstellungen |
-| 17 | Meal Prep · Zutat | Zutat-Menge mit Einheiten-Umschalter |
-| 19 | Tagesarten & Sollwerte | Einstellungen: Protein-Standard, Tagesarten-Liste, „Neue Tagesart“, Hilfe-Zeile |
-| 20 | Richtwerte ermitteln | Modal (Sheet, volle Höhe): Schritte, Fragebogen kopieren, KI-Anbieter, Hinweise |
-| 18 | PWA-Installation | Anleitung Homescreen, nur für die Nutzer-Doku (wird nicht als App-Screen gebaut); gerendert als `docs/assets/pwa-installation-{light,dark}.png` (1080 × 1880, „[Name]“ = Marc) |
+| 19 | Tagesarten & Sollwerte | Protein-Standard, Tagesarten-Liste, „Neue Tagesart“, Hilfe |
+| 20 | Richtwerte ermitteln | Sheet: Schritte, Fragebogen kopieren, KI-Anbieter |
+| 18 | PWA-Installation | Doku-Grafik als HTML (1080 × 1880), gerendert als `docs/assets/pwa-installation-{light,dark}.png` |
+
+Entfallen: 01 Loading (D-096), 17 Meal Prep · Zutat (gleiches Muster wie 06). Zustände ohne direkte Aufnahme (leer, Fehler, keine Treffer) stehen in `proposals/impeccable-critique/02`.

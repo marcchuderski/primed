@@ -145,6 +145,18 @@ Umgesetzt 2026-11-28, Entscheidungen in D-197. Der Plan unten ist der Stand vor 
 
 Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide mit Tageslimit. Offen für den Nutzer: Anbieter, Tarif, Kostenobergrenze, ob Freunde das Feature bekommen.
 
+## Phase 11 – Impeccable-Kritik der Referenz-Screens
+
+| ID | Item | Status |
+|---|---|---|
+| 11.1 | Heute: Ergebniszeile bis zum Checkpoint (zweizeilig) und Rückmeldung nach dem Eintragen (D-205, D-206) | fertig |
+| 11.2 | Zustände: leerer Tag, Ladefehler mit „Nochmal versuchen“, Suche ohne Treffer (D-207) | fertig |
+| 11.3 | Mengen-Sheet: unpassende Einheiten durchgestrichen (D-208) | fertig |
+| 11.4 | Verlauf: Woche als Tageszeilen mit Durchschnittswerten und Verarbeitung, Jahr ohne Satz mit absoluten Kacheln (D-209) | fertig |
+| 11.5 | Referenz-Screens als Aufnahmen der App, `npm run screens` (D-210) | fertig |
+| 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
+| 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |
+
 ## Später / vielleicht
 
 | ID | Item | Status |

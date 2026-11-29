@@ -11,6 +11,20 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.1.0',
+    date: '2026-11-29',
+    changes: [
+      'Bis zum Training auf einen Blick: unter den Balken steht, was bis zum Pre-Workout noch fehlt',
+      'Rückmeldung beim Eintragen: das Protein-Plus und der neue Eintrag leuchten kurz auf',
+      'Wochenverlauf neu: ein Tag pro Zeile, antippen zeigt Details und öffnet den Tag',
+      'Wochenbilanz mit Durchschnitt: Kohlenhydrate, Zucker und Fett pro Tag, Verarbeitung gleich darunter',
+      'Jahresverlauf aufgeräumt: Tage als Zahlen, Monate ausgeschrieben',
+      'Nichts gefunden: direkt mit der KI schätzen oder als Produkt anlegen',
+      'Ladefehler: klarer Hinweis mit „Nochmal versuchen“',
+      'Unpassende Einheiten: im Mengen-Sheet durchgestrichen',
+    ],
+  },
+  {
     version: '2.0.1',
     date: '2026-11-28',
     changes: ['Foto erfassen kompakter: alles passt auf einen Bildschirm, ohne zu scrollen'],

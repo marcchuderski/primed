@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-29 – Version 2.1.0: Impeccable-Kritik umgesetzt
+- Kritik aller 20 Referenz-Screens mit Entwürfen in `design/proposals/impeccable-critique/`; umgesetzt 01–04 und Option A der Referenz, 05 (Kontrast) und 06 (Gruppenlabels) offen.
+- Heute: zweizeilige Ergebniszeile unter den Balken statt Bedienhinweis (`checkpointSummary`, D-205); nach dem Eintragen Delta „+… g“ am Protein-Wert und hinterlegter neuer Eintrag für 1,5 s (`MacroBar` Prop `delta`, `EntryItem` Prop `fresh`, D-206).
+- Zustände (D-207): leerer Tag mit Hinweis auf die Aktionsleiste; Komponente `LoadError` mit „Nochmal versuchen“ auf Heute, Essen, Gerichte, Verlauf und Menü; Suche ohne Treffer mit „Mit KI schätzen“ (Suchtext als Beschreibung, `AiPhotoSheet` Prop `initialHint`) und „Produkt anlegen“.
+- Mengen-Sheet: unpassende Einheiten durchgestrichen (D-208).
+- Verlauf (D-209): Woche als aufklappbare Tageszeilen mit Σ-Zeile, Wochenbilanz mit Ø KH/Zucker/Fett ohne Kacheln, Verarbeitung direkt darunter; Jahr mit absoluten Kacheln, Balken in eigener Karte, Monatskürzel „Jan … Dez“; Wochentabelle entfernt (`periodAverages` in `domain/history.ts`).
+- Referenz-Screens (D-210): `npm run screens` (`frontend/tools/screens.js`, devDependency `playwright-core` 1.65.1) erzeugt PNGs der App unter `design/screens/`; HTML-Mockups außer 18 entfernt.
+
 ## 2026-11-29 – Screen-Review mit Astryx-Vorschau verworfen (nur Doku)
 - Vorschlag `design/proposals/astryx/` angelegt und auf Wunsch wieder entfernt; Befunde als Notiz in D-204 (D-203 ersetzt). Keine Änderung an der App.
 
