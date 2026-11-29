@@ -1,7 +1,7 @@
 # Changelog
 
-## 2026-11-29 – Screen-Review mit Astryx-Vorschau (nur Design)
-- Neuer Vorschlag `design/proposals/astryx/`: alle 20 Referenz-Screens geprüft, 13 veraltete Stellen gegenüber Entscheidungen (S1–S13), 2 neue Vorschläge (N1 Status-Pills, N2 feste erste Tabellenspalte), Eignung von Astryx für Primed. Vorschau V1–V8 als React-Screens mit `@astryxdesign/core` und Primed-Theme aus `tokens.css` (D-203). Keine Änderung an der App.
+## 2026-11-29 – Screen-Review mit Astryx-Vorschau verworfen (nur Doku)
+- Vorschlag `design/proposals/astryx/` angelegt und auf Wunsch wieder entfernt; Befunde als Notiz in D-204 (D-203 ersetzt). Keine Änderung an der App.
 
 ## 2026-11-28 – Version 2.0.1: Foto-Sheet kompakter
 - Foto-Box ohne Mindesthöhe, weniger Innenabstand, Vorschau höchstens 180 px: das Foto-Sheet passt auf einen iPhone-13-Bildschirm (D-202).
