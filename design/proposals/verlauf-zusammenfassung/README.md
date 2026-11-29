@@ -1,6 +1,6 @@
 # Einordnung im Verlauf – Stand und Abschluss
 
-Stand: 29.11.2026 · Version 2.2.0 gebaut (`build/release-2.2.0-deef374`), noch nicht ausgeliefert · Entscheidung D-215 · Roadmap 11.10
+Stand: 29.11.2026 · Version 2.2.0 ausgeliefert inkl. Migration 025 · Entscheidung D-215 · Roadmap 11.10
 
 ## Entwürfe in diesem Ordner
 
@@ -24,8 +24,8 @@ Stand: 29.11.2026 · Version 2.2.0 gebaut (`build/release-2.2.0-deef374`), noch 
 Reihenfolge nach CLAUDE.md: erst Funktionen, dann Tests, Security Audit, Doku, Screens, Release.
 
 ### 1. Ausliefern
-- [ ] Datenbank-Backup, `025_body_data.sql` in phpMyAdmin ausführen, Paket hochladen (`httpdocs/` mit geleertem `assets/`, `primed-app/` wegen API-Änderung).
-- [ ] In `docs/DEPLOYMENT.md` bei 025 das Datum eintragen, in `docs/CHANGELOG.md` „ausgeliefert“ vermerken.
+- [x] 2.2.0 mit Migration 025 ausgeliefert (2026-11-29), in DEPLOYMENT und CHANGELOG vermerkt.
+- [ ] Restliche Punkte (2–8) später gemeinsam als 2.2.1 ausliefern.
 
 ### 2. Noch nicht umgesetzte Bausteine (Textkatalog)
 - [ ] 4.10 **Wendepunkt** im Jahr (KH an Trainingstagen ab einem Monat dauerhaft im/außerhalb des Bereichs).

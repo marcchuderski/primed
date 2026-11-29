@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29 – Version 2.2.0 ausgeliefert
+- Live inkl. Migration `025_body_data` (Versionen 2.1.0–2.2.0).
+
 ## 2026-11-29 – Version 2.2.0: Einordnung im Verlauf
 - Verlauf: Karte „Das Wichtigste“ und bewertete Werte in der Bilanzkarte (Urteil, Skala, Bedeutung, Tipp), `domain/insights.ts`, Komponenten `FocusCard`/`InsightRows` (D-215).
 - Körperdaten: Größe, Geburtsjahr, Geschlecht (optional). Migration `025_body_data`; `heightCm`, `birthYear`, `sex` in `/v1/settings`.
