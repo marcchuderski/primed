@@ -26,6 +26,7 @@ import { ScannerSheet } from '../add/ScannerSheet.tsx';
 import { DishesView } from '../dishes/DishesView.tsx';
 import { ProductSheet } from '../foods/ProductSheet.tsx';
 import styles from './EssenScreen.module.css';
+import { LoadError } from '../../components/LoadError/LoadError.tsx';
 
 const TYPES: { id: FoodType; label: string }[] = [
   { id: 'product', label: 'Markenprodukt' },
@@ -232,7 +233,19 @@ function Library() {
         </span>
       </div>
 
-      {error !== null && <p role="alert">{error}</p>}
+      {error !== null &&
+        (foods === null ? (
+          <LoadError
+            title="Deine Bibliothek lässt sich gerade nicht laden."
+            message={error}
+            onRetry={() => {
+              setError(null);
+              setReload((r) => r + 1);
+            }}
+          />
+        ) : (
+          <p role="alert">{error}</p>
+        ))}
       {foods === null && error === null && (
         <Loading>
           <SkeletonRows count={6} variant="card" />

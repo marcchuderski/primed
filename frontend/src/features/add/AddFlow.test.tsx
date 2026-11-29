@@ -246,6 +246,28 @@ describe('AddFlow', () => {
     expect(screen.getByRole('button', { name: 'Bibliothek 0' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('offers "Produkt anlegen" with the search text when nothing is found anywhere (D-207)', async () => {
+    fetchMock.mockImplementation((input) => {
+      const url = urlOf(input);
+      if (url.endsWith('/shakes')) return respond({ shakes });
+      if (url.endsWith('/foods/frequent')) return respond({ foods: [] });
+      if (url.includes('/foods?q=')) return respond({ foods: [] });
+      if (url.includes('/references?q=')) return respond({ references: [] });
+      if (url.includes('/off/search')) return respond({ products: [] });
+      return respond({ error: { code: 'x', message: `unexpected ${url}` } }, 500);
+    });
+    setup();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Lebensmittel suchen' }), 'zupfkuchen');
+
+    const title = await screen.findByText('Nichts zu „zupfkuchen“.', {}, { timeout: 2000 });
+    const card = title.closest<HTMLElement>('[role="status"]');
+    if (card === null) throw new Error('no status card');
+    // Without the AI switched on there is only one way out, and it is the primary action.
+    expect(within(card).queryByRole('button', { name: /Mit KI schätzen/ })).not.toBeInTheDocument();
+    await userEvent.click(within(card).getByRole('button', { name: /Produkt anlegen/ }));
+    expect(await screen.findByDisplayValue('zupfkuchen')).toBeInTheDocument();
+  });
+
   it('adopts a shared reference value and prefills one piece with its weight', async () => {
     const roll = {
       id: 5,

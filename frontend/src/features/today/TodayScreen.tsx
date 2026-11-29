@@ -1,4 +1,5 @@
 import {
+  ArrowDown,
   Check,
   ChevronDown,
   CircleSlash2,
@@ -13,6 +14,7 @@ import { Fragment, useEffect, useId, useState } from 'react';
 import { fetchDay, fetchSettings, fetchToday, type Day, type Settings } from '../../api/days.ts';
 import { Button } from '../../components/Button/Button.tsx';
 import { Footer } from '../../components/Footer/Footer.tsx';
+import { LoadError } from '../../components/LoadError/LoadError.tsx';
 import { MacroBar } from '../../components/MacroBar/MacroBar.tsx';
 import { Bone, Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
 import {
@@ -89,6 +91,8 @@ export function TodayScreen({
   const [suggesting, setSuggesting] = useState(false);
   const [deleting, setDeleting] = useState<Entry | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  // Bumped by "Nochmal versuchen" to load again after an error (D-207).
+  const [attempt, setAttempt] = useState(0);
   // Entries just added and their protein: highlighted for a moment after the sheet closes (D-206).
   const [fresh, setFresh] = useState<{ ids: number[]; protein: number } | null>(null);
 
@@ -125,7 +129,7 @@ export function TodayScreen({
     return () => {
       cancelled = true;
     };
-  }, [dayKey, date]);
+  }, [dayKey, date, attempt]);
 
   function replaceEntries(entries: Entry[]) {
     setData((current) => (current === null ? current : { ...current, entries }));
@@ -147,7 +151,28 @@ export function TodayScreen({
   const minuteNow = data === null ? 0 : toLogicalMinute(berlinWallMinute(now), data.settings.dayBoundaryMin);
 
   if (data === null) {
-    return error === null ? <TodaySkeleton /> : <p role="alert">{error}</p>;
+    if (error === null) {
+      return <TodaySkeleton />;
+    }
+    return (
+      <div className={styles['screen']}>
+        <div className={styles['intro']}>
+          <h1 className={styles['hello']}>Hey, {displayName}.</h1>
+        </div>
+        <LoadError
+          title={
+            date === null
+              ? 'Dein Tag lässt sich gerade nicht laden.'
+              : 'Der Tag lässt sich gerade nicht laden.'
+          }
+          message={error}
+          onRetry={() => {
+            setError(null);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      </div>
+    );
   }
 
   const { day, settings } = data;
@@ -283,7 +308,20 @@ export function TodayScreen({
           Einträge
         </h2>
         {data.entries.length === 0 ? (
-          <p className={styles['empty']}>Noch nichts eingetragen.</p>
+          // Empty day with a next step (D-207, reference screen 21); read-only days only say so.
+          <div className={styles['empty']}>
+            <p className={styles['emptyText']}>
+              {editable ? 'Noch nichts eingetragen.' : 'Nichts eingetragen.'}
+            </p>
+            {editable && (
+              <p className={styles['emptyHint']}>
+                <ArrowDown size={16} strokeWidth={2.2} aria-hidden="true" />
+                {isToday
+                  ? 'Unten über „Hinzufügen“ oder „Vorschläge“'
+                  : `Unten über „Für ${formatShortDay(day.date)} hinzufügen“`}
+              </p>
+            )}
+          </div>
         ) : (
           <ul className={styles['list']}>
             {[...data.entries].reverse().map((entry) => (

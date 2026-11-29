@@ -9,6 +9,7 @@ import { formatDecimal, formatInt } from '../../domain/format.ts';
 import { cookedText } from './dishModel.ts';
 import { DishEditorSheet } from './DishEditorSheet.tsx';
 import styles from './DishesView.module.css';
+import { LoadError } from '../../components/LoadError/LoadError.tsx';
 
 function PortionDots({ dish }: { dish: Dish }) {
   const count = Math.ceil(dish.portionsTotal);
@@ -77,7 +78,19 @@ export function DishesView() {
         <ChefHat size={18} strokeWidth={2.2} aria-hidden="true" /> Neues Gericht kochen
       </button>
 
-      {error !== null && <p role="alert">{error}</p>}
+      {error !== null &&
+        (dishes === null ? (
+          <LoadError
+            title="Deine Gerichte lassen sich gerade nicht laden."
+            message={error}
+            onRetry={() => {
+              setError(null);
+              setReload((r) => r + 1);
+            }}
+          />
+        ) : (
+          <p role="alert">{error}</p>
+        ))}
       {dishes === null && error === null && (
         <Loading className={styles['cards']}>
           <Bone height={112} radius="card" />

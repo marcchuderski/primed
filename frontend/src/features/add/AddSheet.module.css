@@ -164,6 +164,50 @@
   font-size: 14px;
 }
 
+/* No hits in any tab (D-207, reference screen 23). */
+.noHits {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.noHitsIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  background: var(--tonal);
+  color: var(--text);
+}
+
+.noHitsTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.noHitsText {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.noHitsActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
 .footer {
   display: grid;
   grid-template-columns: 1fr 1fr;

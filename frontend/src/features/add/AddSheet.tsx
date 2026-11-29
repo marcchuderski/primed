@@ -38,8 +38,11 @@ interface AddSheetProps {
   onPickReference: (reference: ReferenceFood) => void;
   onShake: (shake: Shake) => void;
   onScan: () => void;
-  /** Photo + AI (D-197); the camera button only shows when this is set (switched on, own account). */
-  onAi?: (() => void) | undefined;
+  /**
+   * Photo + AI (D-197); the camera button only shows when this is set (switched on, own account).
+   * With `hint` the AI sheet starts with that description (no hits, D-207).
+   */
+  onAi?: ((hint?: string) => void) | undefined;
   onCreate: (name: string) => void;
   onClose: () => void;
   error?: string | null;
@@ -181,6 +184,13 @@ export function AddSheet({
   };
   const autoTab = (Object.keys(TAB_LABELS) as ResultTab[]).find((t) => (counts[t] ?? 0) > 0) ?? 'library';
   const tab = pickedTab ?? autoTab;
+  // Nothing anywhere (all tabs searched, no error): one card with two ways out instead of three empty tabs (D-207).
+  const noHits =
+    onlineEnabled &&
+    onlineError === null &&
+    counts.library === 0 &&
+    counts.online === 0 &&
+    counts.references === 0;
 
   const sheetHeader = (
     <div className={styles['searchRow']}>
@@ -208,7 +218,14 @@ export function AddSheet({
         <ScanBarcode size={22} strokeWidth={2.2} aria-hidden="true" />
       </button>
       {onAi !== undefined && (
-        <button type="button" className={styles['ai']} aria-label="Mit Foto und KI erfassen" onClick={onAi}>
+        <button
+          type="button"
+          className={styles['ai']}
+          aria-label="Mit Foto und KI erfassen"
+          onClick={() => {
+            onAi();
+          }}
+        >
           <Camera size={22} strokeWidth={2.2} aria-hidden="true" />
           <span className={styles['aiBadge']} aria-hidden="true">
             KI
@@ -334,7 +351,39 @@ export function AddSheet({
         </>
       ) : (
         <>
-          {tab === 'library' && (
+          {noHits && (
+            <div className={styles['noHits']} role="status">
+              <span className={styles['noHitsIcon']} aria-hidden="true">
+                <Search size={20} strokeWidth={2.2} />
+              </span>
+              <h3 className={styles['noHitsTitle']}>Nichts zu „{trimmed}“.</h3>
+              <p className={styles['noHitsText']}>
+                Weder in deiner Bibliothek noch online. Versuch es mit weniger Wörtern, oder leg es selbst an.
+              </p>
+              <div className={styles['noHitsActions']}>
+                {onAi !== undefined && (
+                  <Button
+                    block
+                    onClick={() => {
+                      onAi(trimmed);
+                    }}
+                  >
+                    <Camera size={18} strokeWidth={2.2} aria-hidden="true" /> Mit KI schätzen
+                  </Button>
+                )}
+                <Button
+                  block
+                  variant={onAi === undefined ? 'primary' : 'tonal'}
+                  onClick={() => {
+                    onCreate(trimmed);
+                  }}
+                >
+                  <Plus size={18} strokeWidth={2.2} aria-hidden="true" /> Produkt anlegen
+                </Button>
+              </div>
+            </div>
+          )}
+          {!noHits && tab === 'library' && (
             <section className={styles['section']} aria-label="Deine Bibliothek">
               {own === null ? (
                 <Loading>
@@ -347,7 +396,7 @@ export function AddSheet({
               )}
             </section>
           )}
-          {tab === 'online' && (
+          {!noHits && tab === 'online' && (
             <section className={styles['section']} aria-label="Online-Treffer">
               <h3 className={styles['sectionTitle']}>
                 <small>Daten: Open Food Facts</small>
@@ -388,7 +437,7 @@ export function AddSheet({
               </ul>
             </section>
           )}
-          {tab === 'references' && (
+          {!noHits && tab === 'references' && (
             <section className={styles['section']} aria-label="Richtwerte">
               {references === null || shared === null ? (
                 <Loading>

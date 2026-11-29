@@ -33,7 +33,8 @@ type View =
   | { kind: 'product'; initial: Partial<FoodDraft>; notice: string | null }
   | { kind: 'dish'; dish: Dish }
   | { kind: 'cook' }
-  | { kind: 'ai' };
+  /** `hint`: search text handed over from "Mit KI schätzen" when nothing was found (D-207). */
+  | { kind: 'ai'; hint?: string };
 
 function nowMinute(): number {
   return roundUpToQuarterHour(berlinWallMinute(new Date())) % MINUTES_PER_DAY;
@@ -187,8 +188,8 @@ export function AddFlow({
           }}
           onAi={
             ai?.enabled === true
-              ? () => {
-                  setView({ kind: 'ai' });
+              ? (hint?: string) => {
+                  setView(hint === undefined ? { kind: 'ai' } : { kind: 'ai', hint });
                 }
               : undefined
           }
@@ -201,6 +202,7 @@ export function AddFlow({
       {view.kind === 'ai' && ai !== null && (
         <AiPhotoSheet
           open
+          initialHint={view.hint}
           remainingToday={aiRemaining}
           dailyLimit={ai.dailyLimit}
           addLabel={

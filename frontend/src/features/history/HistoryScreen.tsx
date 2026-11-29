@@ -26,6 +26,7 @@ import { MonthView } from './MonthView.tsx';
 import { WeekView } from './WeekView.tsx';
 import { MonthList, YearBars } from './YearView.tsx';
 import styles from './History.module.css';
+import { LoadError } from '../../components/LoadError/LoadError.tsx';
 
 type View = 'week' | 'month' | 'year';
 
@@ -71,6 +72,8 @@ export function HistoryScreen({
   const [today, setToday] = useState<string | null>(null);
   const [data, setData] = useState<{ key: string; history: History } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Bumped by "Nochmal versuchen" (D-207).
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     fetchSettings()
@@ -83,7 +86,12 @@ export function HistoryScreen({
       .catch((e: unknown) => {
         setError(e instanceof Error ? e.message : 'Verlauf konnte nicht geladen werden.');
       });
-  }, []);
+  }, [attempt]);
+
+  function retry() {
+    setError(null);
+    setAttempt((n) => n + 1);
+  }
 
   const range = anchor === null ? null : period(view, anchor);
   const key = range === null ? '' : `${range.from}_${range.to}`;
@@ -109,7 +117,7 @@ export function HistoryScreen({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key covers the range
-  }, [key]);
+  }, [key, attempt]);
 
   const history = data?.key === key ? data.history : null;
   const tolerance = settings?.tolerancePct ?? 5;
@@ -140,7 +148,7 @@ export function HistoryScreen({
         <h1 className={styles['title']}>Verlauf</h1>
         {segment}
         {error !== null ? (
-          <p role="alert">{error}</p>
+          <LoadError title="Dein Verlauf lässt sich gerade nicht laden." message={error} onRetry={retry} />
         ) : (
           <>
             <div className={styles['nav']} aria-hidden="true">
@@ -210,7 +218,9 @@ export function HistoryScreen({
         </button>
       </div>
 
-      {error !== null && <p role="alert">{error}</p>}
+      {error !== null && (
+        <LoadError title="Dein Verlauf lässt sich gerade nicht laden." message={error} onRetry={retry} />
+      )}
       {history === null && error === null && <HistorySkeleton title={title} />}
 
       {history !== null && (

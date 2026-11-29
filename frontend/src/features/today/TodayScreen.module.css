@@ -325,11 +325,29 @@
 }
 
 .empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Dashed like the empty search hint (screen 05): a placeholder, not a card. */
+.emptyText {
+  margin: 0;
   padding: 14px 16px;
+  border: 1px dashed var(--input-border);
   border-radius: var(--r-item);
-  background: var(--surface);
   color: var(--text-muted);
   font-size: 15px;
+}
+
+.emptyHint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 /* Loading state (D-157): same boxes as the real content. */

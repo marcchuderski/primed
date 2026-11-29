@@ -28,6 +28,7 @@ import { applyTheme } from './theme.ts';
 import { WeekTemplatePage } from './WeekTemplatePage.tsx';
 import styles from './MenuScreen.module.css';
 import common from './Settings.module.css';
+import { LoadError } from '../../components/LoadError/LoadError.tsx';
 
 type Page =
   'profile' | 'dayTypes' | 'week' | 'shakes' | 'checkpoints' | 'rating' | 'processing' | 'ai' | 'changelog';
@@ -279,11 +280,21 @@ export function MenuScreen({ user, onClose }: { user: User; onClose: () => void 
         </div>
       </section>
 
-      {error !== null && (
-        <p className={common['error']} role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null &&
+        (data === null ? (
+          <LoadError
+            title="Deine Einstellungen lassen sich gerade nicht laden."
+            message={error}
+            onRetry={() => {
+              setError(null);
+              load();
+            }}
+          />
+        ) : (
+          <p className={common['error']} role="alert">
+            {error}
+          </p>
+        ))}
 
       <div className={styles['actions']}>
         <Button variant="tonal" block busy={busy} onClick={() => void run(logout)}>

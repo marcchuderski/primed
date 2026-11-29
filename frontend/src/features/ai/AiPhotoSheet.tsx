@@ -53,13 +53,15 @@ export interface AiPhotoSheetProps {
   onSaveLabel: (draft: FoodDraft) => Promise<void>;
   /** An Open Food Facts match instead of the estimate. */
   onUseOff: (product: OffProduct) => void;
+  /** Prefilled description, e.g. the search text when nothing was found (D-207). */
+  initialHint?: string | undefined;
 }
 
 /** Photo + AI (10.8, D-197, screens design/proposals/ki-foto 02–05). */
 export function AiPhotoSheet(props: AiPhotoSheetProps) {
   const [mode, setMode] = useState<AiMode>('food');
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
-  const [hint, setHint] = useState('');
+  const [hint, setHint] = useState(props.initialHint ?? '');
   const [ownWeight, setOwnWeight] = useState<number | null>(null);
   const [phase, setPhase] = useState<'capture' | 'loading' | 'result'>('capture');
   const [answer, setAnswer] = useState<AiAnswer | null>(null);
