@@ -35,7 +35,8 @@
 <h2>1. Aufbau der Karte „Einordnung“</h2>
 <p>Unter der Bilanzkarte, in Woche, Monat und Jahr, ab 3 gezählten Tagen (abgeschlossen, mit Einträgen). Zwei Teile:</p>
 <ol>
-  <li><strong>Vier Zeilen</strong>: Leistung, KH, Zucker, Fett, je mit Symbol (✓ im Bereich · ↓ darunter · ↑ darüber · neutral ohne Bewertung), Wert und kurzer Einordnung. kcal und Protein stehen groß in der Bilanzkarte darüber und bekommen keine eigene Zeile.</li>
+  <li><strong>Bewertung in der Bilanzkarte:</strong> Die Durchschnittswerte KH, Zucker und Fett (D-211) bekommen ein kleines Symbol am Label (✓ im Bereich · ↓ darunter · ↑ darüber) und darunter eine kurze Zeile (g/kg bzw. % der Kalorien), siehe 3.2–3.4 („Zeile“ = diese Bewertungszeile ohne den Wert, der schon darüber steht).</li>
+  <li><strong>Karte „Einordnung“:</strong> oben eine Zeile „Vor dem Training“ (3.1), darunter der Fließtext.</li>
   <li><strong>Fließtext darunter</strong> mit Deutung und Vorschlägen: höchstens drei Sätze, nach Wichtigkeit (siehe 4). Schwerpunkt Leistung, KH, Zucker, Fett; kcal und Protein nur als Nebensatz, wenn etwas auffällt (Defizit-Tempo, Grundumsatz, Protein unter 1,2 g/kg). Steht nichts Auffälliges an, nur ein Satz (4.8).</li>
 </ol>
 <p>Bewertet werden Leistung (Versorgung rund ums Training), KH, Zucker und Fett; kcal und Protein nur ergänzend. Regelbasiert in <code>frontend/src/domain/</code>, keine KI, Bewertungsgrößen aus Fachgesellschaften (Quellen in 6). Der Ton beschreibt, wertet nicht: Unter Soll ist kein Fehler (BRIEFING §11), Vorschläge sind konkret und klein.</p>
@@ -50,8 +51,8 @@
 </table></div>
 <p class="src">Profil-Seite, neuer Abschnitt „Körperdaten“ mit Hinweis: „Optional. Damit ordnet Primed Protein, Kohlenhydrate und dein Kaloriensoll nach Empfehlungen für Sportler ein.“ Checkpoints zeigen statt Schalter und Eingabe: „Körpergewicht: 77 kg (aus deinem Profil)“ bzw. „Kein Körpergewicht im Profil, Ziel nach Uhrzeit und Ruhetag-Differenz“ mit Link zum Profil. Gespeichert pro User in <code>user_settings</code>, gelöscht mit dem Konto (bestehender Cascade).</p>
 
-<h2>3. Zeilen (Teil 1)</h2>
-<p>Ø = Mittel über die gezählten Tage. <em>d</em> = Abweichung der kcal-Summe vom Soll in % (D-044), Toleranz aus „Bewertung“ (Standard ±5 %). Die Durchschnittswerte in der Bilanzkarte (D-211) bleiben (Nutzer); die Zeilen bewerten sie zusätzlich.</p>
+<h2>3. Bewertungszeilen (Teil 1)</h2>
+<p>Ø = Mittel über die gezählten Tage. <em>d</em> = Abweichung der kcal-Summe vom Soll in % (D-044), Toleranz aus „Bewertung“ (Standard ±5 %). Die Durchschnittswerte bleiben in der Bilanzkarte (Nutzer); 3.2–3.4 sind ihre Bewertungszeilen, 3.1 steht in der Karte „Einordnung“.</p>
 
 <h3>3.1 Leistung („Primed for success“)</h3>
 <p class="src">Versorgung rund ums Training. Für die erste Variante braucht der Verlauf je Tag, ob das Pre-Workout-Ziel (D-188) erreicht wurde; dafür liefert <code>GET /history</code> künftig je Trainingstag die bis zum Checkpoint gegessenen kcal/KH/Protein (Berechnung wie auf Heute). Nur Trainingstage zählen.</p>
@@ -67,26 +68,26 @@
 <p class="src">Empfohlener Bereich je Tag nach Belastung der Tagesart (Intensität aus D-188: Mehr-KH gegenüber Ruhetag ≤ 30 % leicht, ≤ 60 % mittel, darüber intensiv): Ruhetag und leicht 3–5 g/kg, mittel 5–7 g/kg, intensiv 6–10 g/kg. Ein Tag zählt als „im Bereich“, wenn er drin liegt.</p>
 <table>
   <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
-  <tr><td class="c">mit Gewicht, ≥ 80 % der Tage im Bereich</td><td>✓</td><td class="tx"><q>KH passend zur Belastung · Training Ø {t} g/kg, Ruhetage Ø {r} g/kg</q></td></tr>
-  <tr><td class="c">mit Gewicht, Trainingstage meist darunter</td><td>↓</td><td class="tx"><q>KH an Trainingstagen knapp · Ø {t} g/kg, empfohlen {bereich}</q></td></tr>
-  <tr><td class="c">mit Gewicht, meist darüber</td><td>↑</td><td class="tx"><q>KH über Bedarf · Ø {t} g/kg an Trainingstagen, {r} g/kg an Ruhetagen</q></td></tr>
-  <tr><td class="c">mit Gewicht, gemischt</td><td>neutral</td><td class="tx"><q>KH · Training Ø {t} g/kg, Ruhetage Ø {r} g/kg</q></td></tr>
-  <tr><td class="c">ohne Gewicht</td><td>✓/↓/↑ nach Ø gegen Soll (±10 %)</td><td class="tx"><q>KH Ø {c} g · Soll Ø {s} g</q></td></tr>
+  <tr><td class="c">mit Gewicht, ≥ 80 % der Tage im Bereich</td><td>✓</td><td class="tx"><q>{t} g/kg, passt</q> (Trainingstage; Ruhetage im Text)</td></tr>
+  <tr><td class="c">mit Gewicht, Trainingstage meist darunter</td><td>↓</td><td class="tx"><q>{t} von {bereich} g/kg</q> (Trainingstage)</td></tr>
+  <tr><td class="c">mit Gewicht, meist darüber</td><td>↑</td><td class="tx"><q>{t} g/kg, über {bereich}</q></td></tr>
+  <tr><td class="c">mit Gewicht, gemischt</td><td>neutral</td><td class="tx"><q>Training {t}, Ruhetag {r} g/kg</q></td></tr>
+  <tr><td class="c">ohne Gewicht</td><td>✓/↓/↑ nach Ø gegen Soll (±10 %)</td><td class="tx"><q>im Soll (±10 %)</q> · <q>{d} % unter Soll</q> · <q>{d} % über Soll</q></td></tr>
 </table>
 
 <h3>3.3 Zucker</h3>
 <table>
   <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
-  <tr><td class="c">≤ 10 % der kcal</td><td>✓</td><td class="tx"><q>Zucker Ø {z} g · {zp} % der Kalorien</q></td></tr>
-  <tr><td class="c">&gt; 10 % der kcal</td><td>↑</td><td class="tx"><q>Zucker Ø {z} g · {zp} % der Kalorien, Grenze 10 %</q></td></tr>
+  <tr><td class="c">≤ 10 % der kcal</td><td>✓</td><td class="tx"><q>{zp} % der kcal</q></td></tr>
+  <tr><td class="c">&gt; 10 % der kcal</td><td>↑</td><td class="tx"><q>{zp} % der kcal</q> (↑, Grenze im Text)</td></tr>
 </table>
 
 <h3>3.4 Fett</h3>
 <table>
   <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
-  <tr><td class="c">&lt; 20 % der kcal</td><td>↓</td><td class="tx"><q>Fett Ø {f} g · {fp} % der Kalorien, empfohlen 20–35 %</q></td></tr>
-  <tr><td class="c">20–35 %</td><td>✓</td><td class="tx"><q>Fett Ø {f} g · {fp} % der Kalorien</q></td></tr>
-  <tr><td class="c">&gt; 35 %</td><td>↑</td><td class="tx"><q>Fett Ø {f} g · {fp} % der Kalorien, empfohlen 20–35 %</q></td></tr>
+  <tr><td class="c">&lt; 20 % der kcal</td><td>↓</td><td class="tx"><q>{fp} % der kcal</q> (↓ bzw. ↑, Bereich im Text)</td></tr>
+  <tr><td class="c">20–35 %</td><td>✓</td><td class="tx"><q>{fp} % der kcal</q></td></tr>
+  <tr><td class="c">&gt; 35 %</td><td>↑</td><td class="tx"><q>{fp} % der kcal</q> (↓ bzw. ↑, Bereich im Text)</td></tr>
 </table>
 
 <h2>4. Fließtext (Teil 2): Bausteine</h2>
