@@ -33,8 +33,13 @@ Reihenfolge nach CLAUDE.md: erst Funktionen, dann Tests, Security Audit, Doku, S
 - [ ] 4.10 **Trainings- und Ruhetage übers Jahr** als eigener Satz (bisher greifen die allgemeinen Regeln aus 4.3).
 - [ ] 4.0 **Vortag eines Spiel-/Intensivtags** (KH am Vortag unter Bereich).
 - [ ] 4.7 Überschuss: Bedingung „Training nicht unter Soll“ prüfen (heute: nur, wenn kein Trainingstag-Satz greift).
+- [ ] **Kalorien: Hinweis zu Gewichtsab- und -zunahme** (Wunsch des Nutzers) in der Zeile „Kalorien“ (Bedeutung) und, wenn auffällig, in „Das Wichtigste“, für Defizit **und** Überschuss:
+  - Ohne Gewicht: „Rechnerisch entspricht das etwa {g} g {weniger|mehr} Körpergewicht pro Woche.“ (Ø kcal pro Tag × 7 / 7.700 kcal je kg; Jahr: in kg über den Zeitraum).
+  - Mit Gewicht zusätzlich in % pro Woche mit Einordnung: Abnahme 0,5–1 % pro Woche schont Muskeln (Helms et al. 2014), darüber Hinweis auf Muskel- und Leistungsverlust; Zunahme: Bereich für mageren Aufbau (z. B. 0,25–0,5 % pro Woche, Quelle vor Umsetzung prüfen, etwa Iraki et al. 2019), darüber Hinweis, dass ein größerer Teil als Fett ansetzt.
+  - Innerhalb der Toleranz: „Rechnerisch hältst du dein Gewicht.“
+  - Immer als „rechnerisch“ formulieren (7.700-kcal-Regel ist eine Näherung). Bestehender Satz zum Defizit-Tempo (4.2) wird darin aufgenommen.
 
-### 3. Bestehende Texte (Katalog Abschnitt 5) – vor Umsetzung kurz vom Nutzer bestätigen lassen
+### 3. Bestehende Texte (Katalog Abschnitt 5) – vom Nutzer freigegeben, ohne weitere Rückfrage umsetzen
 - [ ] Begrüßung Regel 4 mit Gewicht: „Starke Einheit. Jetzt {p} g Protein für die Regeneration.“ (0,3 g/kg, gerundet auf 5 g, mindestens 20 g).
 - [ ] Begrüßung Regel 7: „Kalorien über dem Soll. Kein Drama, die Woche zählt.“
 - [ ] Begrüßung Regel 8: „Protein-Soll erreicht.“ (ohne „Stark gemacht.“).

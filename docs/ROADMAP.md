@@ -159,8 +159,8 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | 11.11 | Körpergewicht als eigene Einstellung „Körperdaten“ (D-214) | fertig |
 | 11.10 | Einordnung im Verlauf: „Das Wichtigste“, bewertete Werte, Körperdaten (D-215) | in Arbeit (Kern in 2.2.0; Abschluss-Liste in `design/proposals/verlauf-zusammenfassung/README.md`) |
 | 11.12 | Ausliefern 2.2.0 mit Migration 025 | geplant |
-| 11.13 | Fehlende Bausteine der Einordnung: Wendepunkt, Jahreszeit Fett/Winter, Jahres-Trainingstage, Spiel-Vortag | geplant |
-| 11.14 | Bestehende Texte nach Katalog Abschnitt 5 (Begrüßung, Verarbeitung, Vorschläge) | geplant (kurze Bestätigung durch Nutzer) |
+| 11.13 | Fehlende Bausteine der Einordnung: Wendepunkt, Jahreszeit Fett/Winter, Jahres-Trainingstage, Spiel-Vortag, Hinweis zu Gewichtsab- und -zunahme bei Kalorien | geplant |
+| 11.14 | Bestehende Texte nach Katalog Abschnitt 5 (Begrüßung, Verarbeitung, Vorschläge) | geplant (vom Nutzer freigegeben) |
 | 11.15 | Tests, Security Audit, Doku (DESIGN, BRIEFING, ARCHITECTURE, Textkatalog), Referenz-Screens, Version 2.2.1 | geplant |
 | 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
 | 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |
