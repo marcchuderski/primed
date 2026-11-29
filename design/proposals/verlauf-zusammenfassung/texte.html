@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verlauf · Textkatalog</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+<style>
+  .doc { max-width: 980px; margin: 0 auto; }
+  .doc h2 { font: 800 22px/1.2 'Bricolage Grotesque', sans-serif; margin: 40px 0 8px; }
+  .doc h3 { font: 700 16px/1.3 'Inter', sans-serif; margin: 26px 0 6px; }
+  .doc p { margin: 0 0 10px; }
+  .doc table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 14px; }
+  .doc th, .doc td { padding: 8px 10px; border-bottom: 1px solid rgba(127,127,127,.25); text-align: left; vertical-align: top; }
+  .doc th { font-weight: 700; white-space: nowrap; }
+  .doc td.c { white-space: nowrap; color: var(--page-muted); font-size: 13px; }
+  .doc q { quotes: '„' '“'; }
+  .doc .tx { font-size: 14.5px; }
+  .doc code { font-size: 13px; }
+  .doc .src { font-size: 13px; color: var(--page-muted); }
+  .wrapX { overflow-x: auto; }
+</style>
+</head>
+<body class="page">
+<header>
+  <a class="back" href="index.html">← Simulation</a>
+  <h1>Textkatalog: Einordnung im Verlauf und bestehende Texte</h1>
+  <span class="badge trade">Zur Freigabe · noch kein Code</span>
+  <p class="lead">Alle Varianten der neuen Einordnung (Woche, Monat, Jahr) mit Bedingungen und Quellen, die neuen Körperdaten im Profil und Verbesserungsvorschläge für die übrigen deutenden Texte der App. Platzhalter in geschweiften Klammern werden aus den Zahlen des Zeitraums gefüllt.</p>
+</header>
+
+<main class="doc">
+
+<h2>1. Aufbau der Karte „Einordnung“</h2>
+<p>Unter der Bilanzkarte, in Woche, Monat und Jahr, ab 3 gezählten Tagen (abgeschlossen, mit Einträgen). Zwei Teile:</p>
+<ol>
+  <li><strong>Fünf Zeilen</strong>, je Wert eine: Symbol (✓ im Bereich · ↓ darunter · ↑ darüber · neutral ohne Bewertung) + Wert + kurze Einordnung. Reihenfolge immer kcal, Protein, KH, Zucker, Fett.</li>
+  <li><strong>Fließtext darunter</strong> mit Deutung und Vorschlägen: höchstens drei Sätze, nach Wichtigkeit (siehe 4). Steht nichts Auffälliges an, nur ein Satz (4.8).</li>
+</ol>
+<p>Nur kcal, Protein, KH, Zucker und Fett. Regelbasiert in <code>frontend/src/domain/</code>, keine KI, Bewertungsgrößen aus Fachgesellschaften (Quellen in 6). Der Ton beschreibt, wertet nicht: Unter Soll ist kein Fehler (BRIEFING §11), Vorschläge sind konkret und klein.</p>
+
+<h2>2. Körperdaten im Profil (alle optional)</h2>
+<div class="wrapX"><table>
+  <tr><th>Feld</th><th>Eingabe</th><th>Wofür</th><th>Ohne Angabe</th></tr>
+  <tr><td>Körpergewicht</td><td>kg, 30–250 (zieht aus Checkpoints um)</td><td>Protein und KH in g/kg gegen Empfehlungen, Tempo des Defizits in % pro Woche, Pre-Workout-Bedarf (D-188), Protein nach dem Training</td><td>Protein und KH nur gegen dein Soll</td></tr>
+  <tr><td>Größe</td><td>cm, 120–230</td><td rowspan="3">geschätzter Grundumsatz (Mifflin-St Jeor): Prüfung, ob Soll oder Ø-Essen darunter liegt</td><td rowspan="3">keine Grundumsatz-Prüfung</td></tr>
+  <tr><td>Geburtsjahr</td><td>Jahr (nur das Jahr, nicht das Datum)</td></tr>
+  <tr><td>Geschlecht</td><td>weiblich · männlich · keine Angabe</td></tr>
+</table></div>
+<p class="src">Profil-Seite, neuer Abschnitt „Körperdaten“ mit Hinweis: „Optional. Damit ordnet Primed Protein, Kohlenhydrate und dein Kaloriensoll nach Empfehlungen für Sportler ein.“ Checkpoints zeigen statt Schalter und Eingabe: „Körpergewicht: 77 kg (aus deinem Profil)“ bzw. „Kein Körpergewicht im Profil, Ziel nach Uhrzeit und Ruhetag-Differenz“ mit Link zum Profil. Gespeichert pro User in <code>user_settings</code>, gelöscht mit dem Konto (bestehender Cascade).</p>
+
+<h2>3. Zeilen (Teil 1)</h2>
+<p>Ø = Mittel über die gezählten Tage. <em>d</em> = Abweichung der kcal-Summe vom Soll in % (D-044), Toleranz aus „Bewertung“ (Standard ±5 %).</p>
+
+<h3>3.1 Kalorien</h3>
+<table>
+  <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
+  <tr><td class="c">|d| ≤ Toleranz</td><td>✓</td><td class="tx"><q>Kalorien ausgeglichen · Ø {x} kcal {unter|über} Soll</q></td></tr>
+  <tr><td class="c">−15 % ≤ d &lt; −Tol.</td><td>↓</td><td class="tx"><q>Leichtes Defizit · Ø {x} kcal unter Soll</q></td></tr>
+  <tr><td class="c">d &lt; −15 %</td><td>↓</td><td class="tx"><q>Defizit · Ø {x} kcal unter Soll</q></td></tr>
+  <tr><td class="c">Tol. &lt; d ≤ +10 %</td><td>↑</td><td class="tx"><q>Leichter Überschuss · Ø {x} kcal über Soll</q></td></tr>
+  <tr><td class="c">d &gt; +10 %</td><td>↑</td><td class="tx"><q>Überschuss · Ø {x} kcal über Soll</q></td></tr>
+</table>
+
+<h3>3.2 Protein</h3>
+<table>
+  <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
+  <tr><td class="c">mit Gewicht, &lt; 1,2 g/kg</td><td>↓</td><td class="tx"><q>Protein Ø {p} g · {gkg} g/kg, empfohlen 1,2–2,0</q></td></tr>
+  <tr><td class="c">mit Gewicht, 1,2–2,0 g/kg</td><td>✓</td><td class="tx"><q>Protein Ø {p} g · {gkg} g/kg, im empfohlenen Bereich</q></td></tr>
+  <tr><td class="c">mit Gewicht, &gt; 2,0 g/kg</td><td>↑</td><td class="tx"><q>Protein Ø {p} g · {gkg} g/kg, über 1,2–2,0</q></td></tr>
+  <tr><td class="c">ohne Gewicht, Soll an ≥ 80 % der Tage</td><td>✓</td><td class="tx"><q>Protein Ø {p} g · Soll an {n} von {m} Tagen erreicht</q></td></tr>
+  <tr><td class="c">ohne Gewicht, sonst</td><td>↓</td><td class="tx"><q>Protein Ø {p} g · Soll an {n} von {m} Tagen erreicht</q></td></tr>
+</table>
+
+<h3>3.3 Kohlenhydrate</h3>
+<p class="src">Empfohlener Bereich je Tag nach Belastung der Tagesart (Intensität aus D-188: Mehr-KH gegenüber Ruhetag ≤ 30 % leicht, ≤ 60 % mittel, darüber intensiv): Ruhetag und leicht 3–5 g/kg, mittel 5–7 g/kg, intensiv 6–10 g/kg. Ein Tag zählt als „im Bereich“, wenn er drin liegt.</p>
+<table>
+  <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
+  <tr><td class="c">mit Gewicht, ≥ 80 % der Tage im Bereich</td><td>✓</td><td class="tx"><q>KH passend zur Belastung · Training Ø {t} g/kg, Ruhetage Ø {r} g/kg</q></td></tr>
+  <tr><td class="c">mit Gewicht, Trainingstage meist darunter</td><td>↓</td><td class="tx"><q>KH an Trainingstagen knapp · Ø {t} g/kg, empfohlen {bereich}</q></td></tr>
+  <tr><td class="c">mit Gewicht, meist darüber</td><td>↑</td><td class="tx"><q>KH über Bedarf · Ø {t} g/kg an Trainingstagen, {r} g/kg an Ruhetagen</q></td></tr>
+  <tr><td class="c">mit Gewicht, gemischt</td><td>neutral</td><td class="tx"><q>KH · Training Ø {t} g/kg, Ruhetage Ø {r} g/kg</q></td></tr>
+  <tr><td class="c">ohne Gewicht</td><td>✓/↓/↑ nach Ø gegen Soll (±10 %)</td><td class="tx"><q>KH Ø {c} g · Soll Ø {s} g</q></td></tr>
+</table>
+
+<h3>3.4 Zucker</h3>
+<table>
+  <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
+  <tr><td class="c">≤ 10 % der kcal</td><td>✓</td><td class="tx"><q>Zucker Ø {z} g · {zp} % der Kalorien</q></td></tr>
+  <tr><td class="c">&gt; 10 % der kcal</td><td>↑</td><td class="tx"><q>Zucker Ø {z} g · {zp} % der Kalorien, Grenze 10 %</q></td></tr>
+</table>
+
+<h3>3.5 Fett</h3>
+<table>
+  <tr><th>Bedingung</th><th>Symbol</th><th>Zeile</th></tr>
+  <tr><td class="c">&lt; 20 % der kcal</td><td>↓</td><td class="tx"><q>Fett Ø {f} g · {fp} % der Kalorien, empfohlen 20–35 %</q></td></tr>
+  <tr><td class="c">20–35 %</td><td>✓</td><td class="tx"><q>Fett Ø {f} g · {fp} % der Kalorien</q></td></tr>
+  <tr><td class="c">&gt; 35 %</td><td>↑</td><td class="tx"><q>Fett Ø {f} g · {fp} % der Kalorien, empfohlen 20–35 %</q></td></tr>
+</table>
+
+<h2>4. Fließtext (Teil 2): Bausteine</h2>
+<p>Aus allen zutreffenden Bausteinen kommen höchstens drei in den Text, in dieser Rangfolge (wichtig vor nett). „Woche“ steht für den Zeitraum („Woche“, „Monat“, „Jahr“).</p>
+
+<h3>4.1 Energie unter dem Grundumsatz (braucht Gewicht, Größe, Geburtsjahr, Geschlecht)</h3>
+<table>
+  <tr><td class="c">Ø gegessen &lt; Grundumsatz</td><td class="tx"><q>Im Schnitt hast du {x} kcal gegessen, weniger als dein geschätzter Grundumsatz von {bmr} kcal. Mit Training ist das auf Dauer zu wenig für Leistung, Hormone und Knochen. Iss an Trainingstagen mindestens bis zum Soll.</q></td></tr>
+  <tr><td class="c">Soll eines Trainingstags &lt; Grundumsatz</td><td class="tx"><q>Dein Soll für {tagesart} liegt unter deinem geschätzten Grundumsatz ({bmr} kcal). Prüf deine Richtwerte unter Einstellungen › Tagesarten & Sollwerte.</q></td></tr>
+</table>
+
+<h3>4.2 Tempo des Defizits (braucht Gewicht)</h3>
+<p class="src">Rechnerisch: Ø Defizit × 7 / 7.700 kcal pro kg, bezogen auf das Körpergewicht. Nur bei d &lt; −Toleranz.</p>
+<table>
+  <tr><td class="c">≤ 1 % pro Woche</td><td class="tx"><q>Rechnerisch verlierst du so etwa {r} % deines Körpergewichts pro Woche, ein Tempo, bei dem Muskeln gut erhalten bleiben.</q></td></tr>
+  <tr><td class="c">&gt; 1 % pro Woche</td><td class="tx"><q>Rechnerisch wären das etwa {r} % deines Körpergewichts pro Woche, mehr als die empfohlenen 0,5–1 %. Das kostet leicht Muskeln und Leistung; ein etwas kleineres Defizit hält beides besser.</q></td></tr>
+</table>
+
+<h3>4.3 Trainings- und Ruhetage (ab je 2 gezählten Tagen)</h3>
+<table>
+  <tr><td class="c">Training &lt; −Tol., Ruhetage &gt; +Tol.</td><td class="tx"><q>An Trainingstagen lagst du im Schnitt {a} % unter Soll, an Ruhetagen {b} % darüber. Die Kalorien landen eher am falschen Tag: Verschieb etwas vom Ruhetag auf den Tag mit Training, am einfachsten als Kohlenhydrate vor der Einheit.</q></td></tr>
+  <tr><td class="c">nur Training &lt; −Tol.</td><td class="tx"><q>An Trainingstagen fehlten im Schnitt {x} kcal, gerade dort brauchst du die Energie. Eine zusätzliche kohlenhydratreiche Mahlzeit 2–3 Stunden vor der Einheit schließt die Lücke.</q></td></tr>
+  <tr><td class="c">nur Ruhetage &gt; +Tol.</td><td class="tx"><q>An Ruhetagen lagst du im Schnitt {b} % über Soll. Dort reicht weniger, vor allem weniger Kohlenhydrate.</q></td></tr>
+  <tr><td class="c">KH Trainingstage unter Bereich (mit Gewicht)</td><td class="tx"><q>Für deine Einheiten empfehlen Sportfachgesellschaften {bereich} g KH pro kg, du lagst bei {t} g/kg. Mehr Kohlenhydrate vor dem Training heben Leistung und Regeneration.</q></td></tr>
+</table>
+
+<h3>4.4 Protein</h3>
+<table>
+  <tr><td class="c">&lt; 1,2 g/kg</td><td class="tx"><q>Mit {gkg} g Protein pro kg liegst du unter den 1,2–2,0 g/kg, die für Sportler empfohlen werden. Am leichtesten holst du das über 20–40 g Protein pro Mahlzeit, zum Beispiel Skyr, Quark oder einen Shake nach dem Training.</q></td></tr>
+  <tr><td class="c">im Defizit und &lt; 1,6 g/kg</td><td class="tx"><q>Im Defizit lohnt sich eher das obere Ende von 1,6 bis 2,0 g/kg und mehr, damit Muskeln erhalten bleiben. Du lagst bei {gkg} g/kg.</q></td></tr>
+  <tr><td class="c">&gt; 2,0 g/kg</td><td class="tx"><q>{gkg} g Protein pro kg ist mehr als nötig. Für Gesunde gilt das nach aktuellem Stand als unbedenklich; den Platz könnten auch Kohlenhydrate fürs Training nutzen.</q></td></tr>
+  <tr><td class="c">ohne Gewicht, Soll an &lt; 80 % der Tage</td><td class="tx"><q>Dein Protein-Soll hast du an {n} von {m} Tagen erreicht. Verteil es auf 3–4 Mahlzeiten mit je 20–40 g, das fällt leichter als ein großer Rest am Abend.</q></td></tr>
+</table>
+
+<h3>4.5 Fett</h3>
+<table>
+  <tr><td class="c">&lt; 20 %</td><td class="tx"><q>Mit {fp} % Fett liegst du unter den empfohlenen 20 %. Dauerhaft zu wenig Fett bremst Hormone und die Aufnahme fettlöslicher Vitamine; Nüsse, Öl oder Lachs bringen es leicht dazu.</q></td></tr>
+  <tr><td class="c">&gt; 35 %</td><td class="tx"><q>{fp} % deiner Kalorien kamen aus Fett, mehr als die empfohlenen 35 %. Das nimmt Platz für Kohlenhydrate, die du fürs Training brauchst.</q></td></tr>
+</table>
+
+<h3>4.6 Zucker</h3>
+<table>
+  <tr><td class="c">10–20 %</td><td class="tx"><q>Zucker machte {zp} % deiner Kalorien aus. WHO und DGE empfehlen höchstens 10 % freien Zucker; Zucker aus Milch und Obst zählt dort nicht mit, Primed kann das nicht trennen. Ein Teil davon ist also unbedenklich.</q></td></tr>
+  <tr><td class="c">&gt; 20 %</td><td class="tx"><q>Mit {zp} % kam deutlich mehr Energie aus Zucker als empfohlen. Süßes rund ums Training ist sinnvoll, im Rest des Tages lohnt sich der Tausch gegen Vollkorn und Obst.</q></td></tr>
+</table>
+
+<h3>4.7 Überschuss</h3>
+<table>
+  <tr><td class="c">d &gt; +Tol., Training nicht unter Soll</td><td class="tx"><q>Im Schnitt {x} kcal über Soll. Wenn du gerade aufbauen willst, passt das; sonst reicht es, an Ruhetagen etwas weniger zu essen.</q></td></tr>
+</table>
+
+<h3>4.8 Nichts Auffälliges</h3>
+<table>
+  <tr><td class="c">kein Baustein trifft zu</td><td class="tx"><q>Alle fünf Werte liegen im empfohlenen Bereich. Genau so versorgst du Training und Regeneration gut.</q> · Jahr: <q>Über das ganze Jahr im empfohlenen Bereich, eine starke Konstanz.</q></td></tr>
+</table>
+
+<h3>4.9 Zu wenig Daten</h3>
+<table>
+  <tr><td class="c">&lt; 3 gezählte Tage</td><td class="tx">Karte entfällt. Monat und Jahr nennen nur abgeschlossene Tage.</td></tr>
+</table>
+
+<h2>5. Bestehende deutende Texte: Vorschläge</h2>
+<div class="wrapX"><table>
+  <tr><th>Ort</th><th>Heute</th><th>Vorschlag</th><th>Warum</th></tr>
+  <tr><td>Begrüßung, Regel 4 (nach dem Training)</td><td><q>Starke Einheit. Jetzt zählt die Regeneration.</q></td><td>mit Gewicht: <q>Starke Einheit. Jetzt {p} g Protein für die Regeneration.</q> ({p} = 0,3 g/kg, gerundet auf 5 g); ohne Gewicht wie heute</td><td>konkrete Menge statt allgemeinem Satz (ISSN 2017: 0,25–0,4 g/kg pro Mahlzeit)</td></tr>
+  <tr><td>Begrüßung, Regel 7 (über Soll)</td><td><q>Kalorien sind durch. Morgen geht's weiter.</q></td><td><q>Kalorien über dem Soll. Kein Drama, die Woche zählt.</q></td><td>klingt nach Versagen; der Verlauf bewertet ohnehin die Woche</td></tr>
+  <tr><td>Begrüßung, neue Regel vor 2 (Pre-Workout, mit Gewicht)</td><td>–</td><td><q>Noch {zeit} bis zum Pre-Workout. Plane etwa {k} g Kohlenhydrate ein.</q> ({k} = offene KH bis zum Checkpoint)</td><td>die Zahl, die vor dem Training zählt (ACSM 2016: 1–4 g/kg 1–4 h vorher)</td></tr>
+  <tr><td>Begrüßung, Regel 8</td><td><q>Protein-Soll erreicht. Stark gemacht.</q></td><td><q>Protein-Soll erreicht.</q></td><td>„Stark gemacht“ steht schon in Regel 6, wirkt doppelt</td></tr>
+  <tr><td>Verarbeitung, viel, Hinweis 1</td><td><q>… Versuch, weniger davon zu essen.</q></td><td><q>… Ersetz pro Tag ein Fertigprodukt durch etwas aus Grundzutaten, zum Beispiel Haferflocken statt Müsliriegel.</q></td><td>konkreter, gleicher Ton wie die anderen Hinweise</td></tr>
+  <tr><td>Verarbeitung, mittel, Hinweis 1</td><td><q>… jeder um 10 Prozentpunkte geringere Anteil mit rund 10 % geringerem Sterberisiko …</q></td><td>in die Stufe „viel“ verschieben, für „mittel“: <q>{upf} % hochverarbeitet, etwa europäischer Durchschnitt. Ein bis zwei Tausche pro Tag bringen dich in den grünen Bereich.</q></td><td>Sterberisiko wirkt bei „mittel“ zu schwer</td></tr>
+  <tr><td>Vorschläge, nach dem Training</td><td><q>Nach dem Training hat der Shake Vorrang …</q></td><td>mit Gewicht ergänzen: <q>… etwa {p} g Protein sind jetzt ideal.</q></td><td>gleiche Größe wie in der Begrüßung</td></tr>
+  <tr><td>Bilanz-Einordnung (D-044)</td><td>ausgeglichen · leichtes Defizit · Defizit · leichter Überschuss · Überschuss</td><td>bleibt</td><td>neutral und kurz, passt zur neuen Karte</td></tr>
+  <tr><td>Ergebniszeile Heute (D-205)</td><td><q>Bis 18:00 Uhr noch …</q></td><td>bleibt</td><td>erst kürzlich freigegeben</td></tr>
+</table></div>
+
+<h2>6. Quellen</h2>
+<ul class="src">
+  <li>Thomas DT, Erdman KA, Burke LM. ACSM, Academy of Nutrition and Dietetics, Dietitians of Canada: Nutrition and Athletic Performance. Med Sci Sports Exerc 2016 (Protein 1,2–2,0 g/kg; KH 3–5 / 5–7 / 6–10 g/kg; Fett 20–35 %; vor dem Training 1–4 g/kg).</li>
+  <li>Jäger R et al. ISSN Position Stand: Protein and Exercise. J Int Soc Sports Nutr 2017 (1,4–2,0 g/kg; 0,25–0,4 g/kg pro Mahlzeit).</li>
+  <li>Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation. J Int Soc Sports Nutr 2014 (0,5–1 % Körpergewicht pro Woche).</li>
+  <li>Mifflin MD, St Jeor ST et al. A new predictive equation for resting energy expenditure. Am J Clin Nutr 1990.</li>
+  <li>WHO. Guideline: Sugars intake for adults and children, 2015 (freier Zucker &lt; 10 % der Energie). DGE, DAG, DDG: Konsensuspapier Zucker, 2018.</li>
+  <li>EFSA. Scientific Opinion on Dietary Reference Values for fats, 2010 (20–35 % der Energie).</li>
+</ul>
+<p class="src">Werte werden vor der Umsetzung gegen die Originalquellen geprüft; Abweichungen stehen dann hier.</p>
+</main>
+</body>
+</html>

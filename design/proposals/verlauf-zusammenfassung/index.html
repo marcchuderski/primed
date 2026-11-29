@@ -29,7 +29,8 @@
   .sum { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 22px; background: var(--surface); }
   .sum p { margin: 0; font-size: 15px; line-height: 1.5; }
   .sum p b { font-weight: 700; }
-  .sum .src { font-size: 12px; color: var(--text-muted); }
+  .interp { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--input-border); }
+  .interp p { font-size: 14.5px; line-height: 1.5; }
   .rows { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
   .rows li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: 15px; line-height: 1.4; }
   .rows li b { font-weight: 700; display: block; }
@@ -50,12 +51,12 @@
 <body class="page">
 <header>
   <h1>Verlauf · Textzusammenfassung</h1>
-  <span class="badge trade">Nur Simulation · Entscheidung offen</span>
-  <p class="lead">Eine kurze Einordnung direkt unter der Bilanzkarte, in Woche, Monat und Jahr. Regelbasiert aus den Zahlen des Zeitraums (wie die Begrüßung auf Heute), ohne KI. Beispieldaten: KW 42 mit Basketball Di/Do, Spiel am Samstag.</p>
+  <span class="badge trade">Nur Simulation · Freigabe offen</span>
+  <p class="lead">Einordnung direkt unter der Bilanzkarte, in Woche, Monat und Jahr: fünf Zeilen (kcal, Protein, KH, Zucker, Fett) gegen Empfehlungen für Sportler, darunter Deutung und Vorschläge als Fließtext. Regelbasiert, ohne KI.</p>
   <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
 </header>
 
-<template id="wa">
+<template id="w1">
   <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
   <div class="shell" style="gap:16px">
     <div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
@@ -67,8 +68,8 @@
       <dl class="avg" style="margin:0"><div><dt>Ø KH</dt><dd>310 <small>/ 330 g</small></dd></div><div><dt>Ø Zucker</dt><dd>42 <small>/ ~50 g</small></dd></div><div><dt>Ø Fett</dt><dd>72 <small>/ ~78 g</small></dd></div></dl>
     </section>
     <section class="sum"><h2 class="ct">Einordnung</h2>
-      <p><b>Ausgeglichene Woche:</b> im Schnitt 29 kcal unter Soll pro Tag. Protein hast du an 5 von 7 Tagen erreicht.</p>
-      <p>Auffällig: Am Trainingstag Do lagst du 10 % unter Soll, am Ruhetag Mi 9 % darüber. Die Kalorien sind eher am falschen Tag gelandet.</p>
+      <ul class="rows"><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Kalorien ausgeglichen</b><span class="t">Ø 29 kcal unter Soll</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Protein Ø 151 g</b><span class="t">2,0 g/kg, im empfohlenen Bereich</span></span></li><li><span class="m low">↓</span><span><b>KH an Trainingstagen knapp</b><span class="t">Ø 4,7 g/kg, empfohlen 5–7</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Zucker Ø 42 g</b><span class="t">6 % der Kalorien</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Fett Ø 72 g</b><span class="t">25 % der Kalorien</span></span></li></ul>
+      <div class="interp"><p>Für deine Einheiten empfehlen Sportfachgesellschaften 5–7 g Kohlenhydrate pro kg, du lagst bei 4,7 g/kg. Mehr Kohlenhydrate vor dem Training heben Leistung und Regeneration.</p><p>Am Ruhetag Mi lagst du dagegen 9 % über Soll: Verschieb etwas davon auf den Trainingstag.</p></div>
       <span class="n" style="right:-10px;top:-10px">1</span>
     </section>
     <section class="proc"><h2 class="ct">Verarbeitung</h2><p>Hochverarbeitet 18 % · wenig</p></section>
@@ -80,7 +81,7 @@
   </div>
   <span class="homeind"></span>
 </template>
-<template id="wb">
+<template id="w2">
   <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
   <div class="shell" style="gap:16px">
     <div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
@@ -92,11 +93,8 @@
       <dl class="avg" style="margin:0"><div><dt>Ø KH</dt><dd>310 <small>/ 330 g</small></dd></div><div><dt>Ø Zucker</dt><dd>42 <small>/ ~50 g</small></dd></div><div><dt>Ø Fett</dt><dd>72 <small>/ ~78 g</small></dd></div></dl>
     </section>
     <section class="sum"><h2 class="ct">Einordnung</h2>
-      <ul class="rows">
-        <li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Kalorien ausgeglichen</b><span class="t">im Schnitt 29 kcal unter Soll pro Tag</span></span></li>
-        <li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Protein an 5 von 7 Tagen erreicht</b><span class="t">Mi und So knapp darunter</span></span></li>
-        <li><span class="m neutral"><svg class="i" width="14" height="14" stroke-width="2.4"><use href="#arrow-up-down"/></svg></span><span><b>Verteilung</b><span class="t">Trainingstag Do 10 % unter Soll, Ruhetag Mi 9 % darüber</span></span></li>
-      </ul>
+      <ul class="rows"><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Kalorien ausgeglichen</b><span class="t">Ø 29 kcal unter Soll</span></span></li><li><span class="m low">↓</span><span><b>Protein Ø 151 g</b><span class="t">Soll an 5 von 7 Tagen erreicht</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>KH Ø 310 g</b><span class="t">Soll Ø 330 g</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Zucker Ø 42 g</b><span class="t">6 % der Kalorien</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Fett Ø 72 g</b><span class="t">25 % der Kalorien</span></span></li></ul>
+      <div class="interp"><p>Dein Protein-Soll hast du an 5 von 7 Tagen erreicht. Verteil es auf 3–4 Mahlzeiten mit je 20–40 g, das fällt leichter als ein großer Rest am Abend.</p><p>Mit Körpergewicht im Profil ordnet Primed Protein und Kohlenhydrate nach Empfehlungen für Sportler ein.</p></div>
       <span class="n" style="right:-10px;top:-10px">2</span>
     </section>
     <section class="proc"><h2 class="ct">Verarbeitung</h2><p>Hochverarbeitet 18 % · wenig</p></section>
@@ -120,8 +118,8 @@
       <dl class="avg" style="margin:0"><div><dt>Ø KH</dt><dd>292 <small>/ 320 g</small></dd></div><div><dt>Ø Zucker</dt><dd>39 <small>/ ~50 g</small></dd></div><div><dt>Ø Fett</dt><dd>70 <small>/ ~76 g</small></dd></div></dl><div class="tiles3"><div class="tl ok"><strong>18</strong><span>✓ im Rahmen</span></div><div class="tl low"><strong>5</strong><span>↓ unter Soll</span></div><div class="tl high"><strong>2</strong><span>↑ über Soll</span></div></div>
     </section>
     <section class="sum"><h2 class="ct">Einordnung</h2>
-      <p><b>Leichtes Defizit:</b> im Schnitt 126 kcal unter Soll pro Tag, 18 von 25 Tagen im Rahmen.</p>
-      <p>4 der 5 Tage unter Soll waren Trainingstage. Protein fehlte vor allem an Ruhetagen (Ø 138 g).</p>
+      <ul class="rows"><li><span class="m low">↓</span><span><b>Leichtes Defizit</b><span class="t">Ø 126 kcal unter Soll</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Protein Ø 146 g</b><span class="t">1,9 g/kg, im empfohlenen Bereich</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>KH passend zur Belastung</b><span class="t">Training Ø 5,6 g/kg, Ruhetage Ø 3,4 g/kg</span></span></li><li><span class="m high">↑</span><span><b>Zucker Ø 78 g</b><span class="t">12 % der Kalorien, Grenze 10 %</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Fett Ø 70 g</b><span class="t">25 % der Kalorien</span></span></li></ul>
+      <div class="interp"><p>Rechnerisch verlierst du so etwa 0,2 % deines Körpergewichts pro Woche, ein Tempo, bei dem Muskeln gut erhalten bleiben.</p><p>Zucker machte 12 % deiner Kalorien aus. WHO und DGE empfehlen höchstens 10 % freien Zucker; Zucker aus Milch und Obst zählt dort nicht mit, Primed kann das nicht trennen. Ein Teil davon ist also unbedenklich.</p></div>
       <span class="n" style="right:-10px;top:-10px">3</span>
     </section>
     <div class="days" style="height:150px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:14px">Kalender</div>
@@ -140,8 +138,8 @@
       <dl class="avg" style="margin:0"><div><dt>Ø KH</dt><dd>298 <small>/ 322 g</small></dd></div><div><dt>Ø Zucker</dt><dd>41 <small>/ ~50 g</small></dd></div><div><dt>Ø Fett</dt><dd>71 <small>/ ~77 g</small></dd></div></dl><div class="tiles3"><div class="tl ok"><strong>214</strong><span>✓ im Rahmen</span></div><div class="tl low"><strong>61</strong><span>↓ unter Soll</span></div><div class="tl high"><strong>29</strong><span>↑ über Soll</span></div></div>
     </section>
     <section class="sum"><h2 class="ct">Einordnung</h2>
-      <p><b>Über das Jahr ausgeglichen:</b> −1 % gegenüber dem Soll.</p>
-      <p>Im Sommer leicht darüber (Juni, Juli), im August darunter. Protein liegt seit September stabil über 145 g.</p>
+      <ul class="rows"><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Kalorien ausgeglichen</b><span class="t">Ø 14 kcal unter Soll</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Protein Ø 147 g</b><span class="t">1,9 g/kg, im empfohlenen Bereich</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>KH passend zur Belastung</b><span class="t">Training Ø 5,8 g/kg, Ruhetage Ø 3,5 g/kg</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Zucker Ø 54 g</b><span class="t">8 % der Kalorien</span></span></li><li><span class="m ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span><b>Fett Ø 71 g</b><span class="t">25 % der Kalorien</span></span></li></ul>
+      <div class="interp"><p>Über das ganze Jahr im empfohlenen Bereich, eine starke Konstanz.</p></div>
       <span class="n" style="right:-10px;top:-10px">4</span>
     </section>
     <div class="chart"><i style="height:8px;background:var(--status-ok-solid,var(--status-ok-fg))"></i><i style="height:6px;background:var(--status-ok-solid,var(--status-ok-fg))"></i><i style="height:10px;background:var(--status-ok-solid,var(--status-ok-fg))"></i><i style="height:7px;background:var(--status-ok-solid,var(--status-ok-fg))"></i><i style="height:9px;background:var(--status-ok-solid,var(--status-ok-fg))"></i><i style="height:30px;background:var(--status-high-solid,var(--status-high-fg))"></i><i style="height:26px;background:var(--status-high-solid,var(--status-high-fg))"></i><i style="height:34px;background:var(--status-low-solid,var(--status-low-fg))"></i><i style="height:8px;background:var(--status-ok-solid,var(--status-ok-fg))"></i><i style="height:6px;background:var(--status-ok-solid,var(--status-ok-fg))"></i><i style="height:4px;background:var(--status-ok-solid,var(--status-ok-fg))"></i><i style="height:0px;background:var(--status-ok-solid,var(--status-ok-fg))"></i></div>
@@ -149,30 +147,24 @@
   <span class="homeind"></span>
 </template>
 
-<h2 class="variantTitle">Woche · Variante A: zwei kurze Absätze</h2>
-<p>Erst das Ergebnis, dann das Auffällige. Gleicher Ton wie die Hinweise in „Verarbeitung“.</p>
-<div class="frames" data-screen="wa"></div>
-<h2 class="variantTitle">Woche · Variante B: drei Zeilen mit Symbol</h2>
-<p>Schneller zu überfliegen, Symbole wie im Verlauf (Häkchen, Pfeile), neutral getönt für die Verteilung.</p>
-<div class="frames" data-screen="wb"></div>
-<h2 class="variantTitle">Monat (Variante A)</h2>
-<div class="frames" data-screen="mo"></div>
-<h2 class="variantTitle">Jahr (Variante A)</h2>
-<div class="frames" data-screen="ye"></div>
+<h2 class="variantTitle">Woche · mit Körperdaten</h2>
+<p>Oben die fünf Werte mit Symbol, darunter Deutung und Vorschlag als Fließtext. Beispiel: 77 kg, Basketball Di/Do, Spiel Sa.</p>
+<div class="frames" data-screen="w1" data-tall="true"></div>
+<h2 class="variantTitle">Woche · ohne Körperdaten</h2>
+<p>Protein und KH nur gegen dein Soll; der letzte Satz erklärt, was die Körperdaten bringen.</p>
+<div class="frames" data-screen="w2" data-tall="true"></div>
+<h2 class="variantTitle">Monat</h2>
+<div class="frames" data-screen="mo" data-tall="true"></div>
+<h2 class="variantTitle">Jahr · alles im Bereich</h2>
+<div class="frames" data-screen="ye" data-tall="true"></div>
 
 <section class="notes">
-  <h2>Wie die Texte entstehen</h2>
+  <h2>Zum Entwurf</h2>
   <ol>
-    <li><strong>Regelbasiert, ohne KI.</strong> Reine Funktion in <code>frontend/src/domain/</code>, wie die Begrüßung (BRIEFING §4a). Höchstens drei Aussagen, nur aus den Zahlen des Zeitraums, feste Satzvorlagen. Eine KI-Variante wäre später über L.1 möglich, braucht dann aber Freigabe, Kosten und Datenschutz wie bei Foto + KI.</li>
-    <li><strong>Bausteine, nach Wichtigkeit:</strong> 1) Einordnung der Bilanz mit kcal pro Tag (D-044-Texte) · 2) Protein: an wie vielen Tagen erreicht · 3) ein Muster, falls vorhanden: Trainings- vs. Ruhetage, Wochentag mit Ausreißern, Monate über/unter Soll, Trend beim Protein. Kein Muster → nur 1) und 2).</li>
-    <li><strong>Ton:</strong> beschreibend, nie wertend. Unter Soll ist kein Fehler (BRIEFING §11), deshalb „Defizit“ statt „zu wenig“, keine Ratschläge wie „iss mehr“. Orange nur für Protein, deshalb ist der Text neutral gefärbt.</li>
-    <li><strong>Wann sie erscheint:</strong> erst ab 3 gezählten Tagen (vorher wäre jede Aussage Zufall). Laufende Zeiträume beziehen sich nur auf abgeschlossene Tage.</li>
-  </ol>
-  <h2>Offene Fragen an dich</h2>
-  <ol>
-    <li><strong>Überhaupt?</strong> Die Zahlen stehen schon darüber. Der Mehrwert liegt im dritten Baustein (Muster), den man aus den Zahlen nicht sofort sieht.</li>
-    <li><strong>A oder B?</strong> A liest sich wie ein Satz von einem Coach, B lässt sich schneller überfliegen und braucht weniger Platz bei langen Monaten.</li>
-    <li><strong>Platz:</strong> direkt unter der Bilanzkarte (wie gezeigt) oder ganz oben, noch vor der Bilanz?</li>
+    <li><strong>Alle Textvarianten, Bedingungen und Quellen</strong> stehen im <a href="texte.html">Textkatalog</a>, dazu die Körperdaten im Profil und Vorschläge für die übrigen Texte der App.</li>
+    <li><strong>Regelbasiert, ohne KI:</strong> reine Funktionen in <code>frontend/src/domain/</code>, höchstens drei Sätze, nur kcal, Protein, KH, Zucker, Fett.</li>
+    <li><strong>Platz:</strong> direkt unter der Bilanzkarte, vor „Verarbeitung“. Ab 3 gezählten Tagen.</li>
+    <li><strong>Doppelung:</strong> Ø KH, Zucker und Fett stehen dann zweimal, in der Bilanzkarte und in den Zeilen. Vorschlag: Mit der Einordnung entfallen die Durchschnittswerte in der Bilanzkarte (D-211), die Zeilen ersetzen sie mit Bewertung.</li>
   </ol>
 </section>
 <script src="mock.js"></script>
