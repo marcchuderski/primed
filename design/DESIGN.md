@@ -128,7 +128,7 @@ Bewertet wird nur die **kcal-Bilanz gegen das Tagessoll, Toleranz ±5 %**. Drei 
 
 **Filter in Listen:** eine Taxonomie als Pill-Reihe (Kategorie), die zweite hinter einem Filter-Button (Typ: Markenprodukt / Richtwert / Zutat).
 
-**Verlauf (D-209):** Bilanzkarte mit kcal-Bilanz groß links, Ø Protein groß rechts (Akzent).
+**Verlauf (D-209):** Bilanzkarte mit kcal-Bilanz groß links, Ø Protein groß rechts (Akzent). Darunter, jeweils durch eine Linie (`--input-border`) getrennt, die Durchschnittswerte (14 px) und, in Monat und Jahr, die Status-Kacheln (D-212).
 - **Woche:** in der Bilanzkarte darunter Ø KH, Ø Zucker, Ø Fett je gezähltem Tag (gegen Ø Soll bzw. Richtwert), keine Status-Kacheln; direkt danach die Karte „Verarbeitung“; dann eine Liste mit einer Zeile je Tag (Wochentag + Datum, Tagesart, kcal und Protein rechts, Status-Marke, ˅). Tipp klappt die Details auf (kcal mit Abweichung, Protein, KH, Fett, Zucker, Einträge) mit „Tag öffnen ›“ bzw. „Tag ansehen“ (Schloss). Letzte Zeile Σ (tonal): gezählte Tage, kcal-Summe, Ø Protein.
 - **Monat:** Bilanzkarte mit Ø KH/Zucker/Fett und drei Status-Kacheln, Kalender (D-211).
 - **Jahr:** Bilanzkarte mit Ø KH/Zucker/Fett (D-211) und drei Status-Kacheln in absoluten Tageszahlen, kein Text über Monate; darunter die Monatsbalken in eigener Karte (Kürzel „Jan … Dez“), dann die Monatsliste, dann „Verarbeitung“.

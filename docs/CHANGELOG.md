@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29 – Version 2.1.2: Bilanzkarte klarer gegliedert
+- Trennlinie zwischen Durchschnittswerten und Status-Kacheln, beide Linien in `--input-border`, Durchschnittswerte 14 px (D-212).
+
 ## 2026-11-29 – Version 2.1.1: Durchschnitt auch in Monat und Jahr
 - Ø KH, Ø Zucker und Ø Fett jetzt auch in Monats- und Jahresbilanz (`BalanceCard` ohne Prop `averages`, D-211).
 
