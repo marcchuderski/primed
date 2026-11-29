@@ -51,7 +51,7 @@
 <p class="src">Profil-Seite, neuer Abschnitt „Körperdaten“ mit Hinweis: „Optional. Damit ordnet Primed Protein, Kohlenhydrate und dein Kaloriensoll nach Empfehlungen für Sportler ein.“ Checkpoints zeigen statt Schalter und Eingabe: „Körpergewicht: 77 kg (aus deinem Profil)“ bzw. „Kein Körpergewicht im Profil, Ziel nach Uhrzeit und Ruhetag-Differenz“ mit Link zum Profil. Gespeichert pro User in <code>user_settings</code>, gelöscht mit dem Konto (bestehender Cascade).</p>
 
 <h2>3. Zeilen (Teil 1)</h2>
-<p>Ø = Mittel über die gezählten Tage. <em>d</em> = Abweichung der kcal-Summe vom Soll in % (D-044), Toleranz aus „Bewertung“ (Standard ±5 %). Die Durchschnittswerte in der Bilanzkarte (D-211) entfallen, wenn die Einordnung kommt: Die Zeilen zeigen KH, Zucker und Fett mit Bewertung.</p>
+<p>Ø = Mittel über die gezählten Tage. <em>d</em> = Abweichung der kcal-Summe vom Soll in % (D-044), Toleranz aus „Bewertung“ (Standard ±5 %). Die Durchschnittswerte in der Bilanzkarte (D-211) bleiben (Nutzer); die Zeilen bewerten sie zusätzlich.</p>
 
 <h3>3.1 Leistung („Primed for success“)</h3>
 <p class="src">Versorgung rund ums Training. Für die erste Variante braucht der Verlauf je Tag, ob das Pre-Workout-Ziel (D-188) erreicht wurde; dafür liefert <code>GET /history</code> künftig je Trainingstag die bis zum Checkpoint gegessenen kcal/KH/Protein (Berechnung wie auf Heute). Nur Trainingstage zählen.</p>
@@ -150,6 +150,22 @@
 <h3>4.8 Nichts Auffälliges</h3>
 <table>
   <tr><td class="c">kein Baustein trifft zu</td><td class="tx"><q>Alle fünf Werte liegen im empfohlenen Bereich. Genau so versorgst du Training und Regeneration gut.</q> · Jahr: <q>Über das ganze Jahr im empfohlenen Bereich, eine starke Konstanz.</q></td></tr>
+</table>
+
+<h3>4.10 Nur im Jahr: Muster über die Monate</h3>
+<p class="src">Das Jahr zeigt bis zu fünf Sätze und nutzt immer mindestens zwei dieser Bausteine, auch wenn alle Werte im Bereich liegen (dann ersetzen sie 4.8). Monate zählen ab 10 gezählten Tagen.</p>
+<table>
+  <tr><td class="c">Konstanz</td><td class="tx"><q>In {n} von {m} Monaten lagen Leistung, KH, Zucker und Fett im empfohlenen Bereich.</q></td></tr>
+  <tr><td class="c">Bester und knappster Monat (Pre-Workout-Quote, Abstand ≥ 20 Prozentpunkte)</td><td class="tx"><q>Vor dem Training am besten versorgt warst du im {monat1} ({a} von {b} Trainingstagen), am knappsten im {monat2} ({c} von {d}).</q></td></tr>
+  <tr><td class="c">Jahreszeit (Zucker oder Fett im Sommer Jun–Aug bzw. Winter Dez–Feb ≥ 3 Prozentpunkte anders als im Rest)</td><td class="tx"><q>Im {Sommer|Winter} lag der Zucker bei {z1} % der Kalorien, im Rest des Jahres bei {z2} %.</q> · Fett entsprechend.</td></tr>
+  <tr><td class="c">Wendepunkt (KH an Trainingstagen: ab einem Monat dauerhaft im Bereich, vorher darunter)</td><td class="tx"><q>Seit {monat} liegen die Kohlenhydrate an Trainingstagen im empfohlenen Bereich, davor im Schnitt bei {x} g/kg.</q> · umgekehrt: <q>Seit {monat} liegen sie unter dem Bereich ({x} g/kg).</q></td></tr>
+  <tr><td class="c">Trainings- und Ruhetage übers Jahr (4.3 auf Jahresbasis)</td><td class="tx"><q>Übers Jahr lagen Trainingstage im Schnitt {a} % {unter|über} Soll, Ruhetage {b} % {unter|über}.</q> + passende Folgerung aus 4.3</td></tr>
+  <tr><td class="c">Jahresbilanz in kg (braucht Gewicht)</td><td class="tx"><q>Rechnerisch entspricht deine Jahresbilanz etwa {kg} kg {weniger|mehr}{, also praktisch gehalten (unter 1 kg)}.</q></td></tr>
+</table>
+
+<h3>4.11 Nur im Monat: Wochen im Vergleich</h3>
+<table>
+  <tr><td class="c">Beste und knappste Woche (Pre-Workout-Quote oder KH an Trainingstagen)</td><td class="tx"><q>Am besten versorgt warst du in KW {w1}, am knappsten in KW {w2}, dort fehlten vor {k} Einheiten die Kohlenhydrate.</q></td></tr>
 </table>
 
 <h3>4.9 Zu wenig Daten</h3>
