@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29 – Version 2.1.1: Durchschnitt auch in Monat und Jahr
+- Ø KH, Ø Zucker und Ø Fett jetzt auch in Monats- und Jahresbilanz (`BalanceCard` ohne Prop `averages`, D-211).
+
 ## 2026-11-29 – Version 2.1.0: Impeccable-Kritik umgesetzt
 - Kritik aller 20 Referenz-Screens mit Entwürfen in `design/proposals/impeccable-critique/`; umgesetzt 01–04 und Option A der Referenz, 05 (Kontrast) und 06 (Gruppenlabels) offen.
 - Heute: zweizeilige Ergebniszeile unter den Balken statt Bedienhinweis (`checkpointSummary`, D-205); nach dem Eintragen Delta „+… g“ am Protein-Wert und hinterlegter neuer Eintrag für 1,5 s (`MacroBar` Prop `delta`, `EntryItem` Prop `fresh`, D-206).
