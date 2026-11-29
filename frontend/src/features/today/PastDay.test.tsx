@@ -103,7 +103,7 @@ describe('past days (D-176, D-178)', () => {
     expect(screen.getByText('Tagesbilanz')).toBeInTheDocument();
     expect(screen.getByText('im Rahmen').closest('span')).toHaveTextContent('im Rahmen−2 %');
     expect(screen.queryByRole('button', { name: 'Vorschläge' })).not.toBeInTheDocument();
-    expect(screen.queryByText(/Ziel bis Training/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Bis \d\d:\d\d Uhr/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Für Mo, 19.10. hinzufügen' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Zu heute' }));

@@ -1,5 +1,6 @@
 import {
   checkpointFor,
+  checkpointSummary,
   eatenUntil,
   intensityOf,
   markerPercent,
@@ -136,5 +137,51 @@ describe('trainingEnd', () => {
   it('adds the duration', () => {
     expect(trainingEnd(training)).toBe(21 * 60 + 30);
     expect(trainingEnd({ isTraining: false, trainingStart: null, durationMin: null })).toBeNull();
+  });
+});
+
+describe('checkpointSummary', () => {
+  const cp = { time: 18 * 60, kcal: 1640, protein: 110, carbs: 200 };
+  const eaten = (kcal: number, protein: number, carbs: number) => ({
+    kcal,
+    protein,
+    carbs,
+    sugar: 0,
+    fat: 0,
+  });
+
+  it('lists what is still open before the checkpoint', () => {
+    expect(checkpointSummary(cp, eaten(1092, 95, 128), 16 * 60)).toEqual({
+      head: 'Bis 18:00 Uhr noch',
+      parts: [
+        { key: 'kcal', text: '548 kcal', accent: false },
+        { key: 'protein', text: '15 g Protein', accent: true },
+        { key: 'carbs', text: '72 g KH', accent: false },
+      ],
+    });
+  });
+
+  it('marks single values as reached', () => {
+    const parts = checkpointSummary(cp, eaten(1250, 123, 138), 16 * 60).parts.map((p) => p.text);
+    expect(parts).toEqual(['390 kcal', 'Protein erreicht', '62 g KH']);
+  });
+
+  it('says "brauchst du" while nothing is eaten yet', () => {
+    expect(checkpointSummary(cp, eaten(0, 0, 0), 8 * 60).head).toBe('Bis 18:00 Uhr brauchst du');
+  });
+
+  it('uses the past tense after the checkpoint', () => {
+    expect(checkpointSummary(cp, eaten(1500, 90, 180), 19 * 60).head).toBe('Bis 18:00 Uhr fehlten');
+  });
+
+  it('collapses to one line when everything is reached', () => {
+    expect(checkpointSummary(cp, eaten(1700, 120, 210), 17 * 60)).toEqual({
+      head: 'Bis 18:00 Uhr',
+      parts: [{ key: 'kcal', text: 'Alles erreicht', accent: false }],
+    });
+  });
+
+  it('formats thousands the German way', () => {
+    expect(checkpointSummary(cp, eaten(0, 0, 0), 8 * 60).parts[0]?.text).toBe('1.640 kcal');
   });
 });

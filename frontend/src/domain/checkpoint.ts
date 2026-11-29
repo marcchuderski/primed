@@ -1,3 +1,5 @@
+import { formatInt } from './format.ts';
+import { formatClock } from './time.ts';
 import { sumMacros } from './targets.ts';
 import type { CheckpointRule, EntryMacros, Macros, Targets, TrainingInfo } from './types.ts';
 
@@ -125,4 +127,56 @@ export function trainingEnd(day: TrainingInfo): number | null {
     return null;
   }
   return day.trainingStart + (day.durationMin ?? 0);
+}
+
+/** One value of the checkpoint summary; `accent` marks protein (DESIGN.md §3: orange only for protein). */
+export interface CheckpointPart {
+  key: 'kcal' | 'protein' | 'carbs';
+  text: string;
+  accent: boolean;
+}
+
+/** Result line under the bars on training days (D-205): what is still open by the checkpoint. */
+export interface CheckpointSummary {
+  /** First line, e.g. "Bis 18:00 Uhr noch". */
+  head: string;
+  /** Second line, joined with " · " in the UI. */
+  parts: CheckpointPart[];
+}
+
+const REACHED: Record<CheckpointPart['key'], string> = {
+  kcal: 'Kalorien erreicht',
+  protein: 'Protein erreicht',
+  carbs: 'KH erreicht',
+};
+
+function openText(key: CheckpointPart['key'], open: number): string {
+  if (key === 'kcal') {
+    return `${formatInt(open)} kcal`;
+  }
+  return key === 'protein' ? `${formatInt(open)} g Protein` : `${formatInt(open)} g KH`;
+}
+
+/**
+ * Summary of the checkpoint goals against what was eaten up to the checkpoint (D-205).
+ * `now` uses the same minute scale as `checkpoint.time` (see greeting.ts).
+ */
+export function checkpointSummary(checkpoint: Checkpoint, until: Macros, now: number): CheckpointSummary {
+  const clock = `Bis ${formatClock(checkpoint.time)} Uhr`;
+  const keys: CheckpointPart['key'][] = ['kcal', 'protein', 'carbs'];
+  const open = keys.map((key) => ({ key, open: Math.max(0, Math.round(checkpoint[key] - until[key])) }));
+  if (open.every((o) => o.open === 0)) {
+    return { head: clock, parts: [{ key: 'kcal', text: 'Alles erreicht', accent: false }] };
+  }
+  const past = now >= checkpoint.time;
+  const nothingYet = keys.every((key) => until[key] <= 0);
+  const head = past ? `${clock} fehlten` : nothingYet ? `${clock} brauchst du` : `${clock} noch`;
+  return {
+    head,
+    parts: open.map(({ key, open: value }) => ({
+      key,
+      text: value > 0 ? openText(key, value) : REACHED[key],
+      accent: key === 'protein',
+    })),
+  };
 }

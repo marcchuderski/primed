@@ -105,3 +105,26 @@
 .small .fill {
   opacity: 0.6;
 }
+
+/* Change after adding (D-206): protein only, so it uses the accent pair. */
+.delta {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--accent-track);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: 2px;
+  animation: delta-in var(--dur-screen) var(--ease-out);
+}
+
+@keyframes delta-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

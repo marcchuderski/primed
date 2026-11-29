@@ -64,7 +64,9 @@ describe('TodayScreen', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('/ 2.600')).toBeInTheDocument();
     expect(screen.getByText('0 / ~67 g')).toBeInTheDocument();
-    expect(screen.getByText('Ziel bis Training · Balken antippen für Details')).toBeInTheDocument();
+    // Result line instead of instructions (D-205): nothing eaten yet, so the full checkpoint goal is shown.
+    expect(screen.getByText('Bis 17:00 Uhr brauchst du')).toBeInTheDocument();
+    expect(screen.getByText('1.820 kcal')).toBeInTheDocument();
   });
 
   it('opens the checkpoint details when a bar is tapped and closes them with Escape', async () => {
@@ -94,6 +96,6 @@ describe('TodayScreen', () => {
     render(<TodayScreen displayName="Marc" />);
 
     expect(await screen.findByRole('button', { name: 'Tagesart: Ruhetag. Ändern' })).toBeInTheDocument();
-    expect(screen.queryByText(/Ziel bis Training/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Bis \d\d:\d\d Uhr/)).not.toBeInTheDocument();
   });
 });

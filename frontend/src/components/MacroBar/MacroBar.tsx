@@ -11,6 +11,8 @@ interface MacroBarProps {
   approximate?: boolean;
   /** Position of the training marker in percent of the target, if any. */
   markerPct?: number | null;
+  /** Short-lived change label next to the value, e.g. "+28 g" after adding (D-206). */
+  delta?: string | null;
   expanded?: boolean;
   controls?: string;
   onToggle?: () => void;
@@ -25,6 +27,7 @@ export function MacroBar({
   variant = 'main',
   approximate = false,
   markerPct = null,
+  delta = null,
   expanded,
   controls,
   onToggle,
@@ -51,6 +54,11 @@ export function MacroBar({
             `${formatInt(eaten)} / ${targetText}`
           ) : (
             <span className={styles['value']}>
+              {delta !== null && (
+                <span className={styles['delta']} role="status">
+                  {delta}
+                </span>
+              )}
               <strong>{formatInt(eaten)}</strong> <span className={styles['target']}>/ {targetText}</span>
             </span>
           )}

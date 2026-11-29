@@ -14,6 +14,16 @@ describe('MacroBar', () => {
     expect(screen.getByText('+180')).toBeInTheDocument();
   });
 
+  it('announces a short-lived delta next to the value (D-206)', () => {
+    render(<MacroBar label="Protein" eaten={123} target={150} unit="g" variant="protein" delta="+28 g" />);
+    expect(screen.getByRole('status')).toHaveTextContent('+28 g');
+  });
+
+  it('shows no delta by default', () => {
+    render(<MacroBar label="Protein" eaten={95} target={150} unit="g" variant="protein" />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
   it('marks reference targets as approximate', () => {
     render(<MacroBar label="Fett" eaten={19} target={67} unit="g" variant="small" approximate />);
     expect(screen.getByText('19 / ~67 g')).toBeInTheDocument();

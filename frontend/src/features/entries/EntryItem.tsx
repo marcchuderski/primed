@@ -15,10 +15,13 @@ const SWIPE_MAX_PX = 110;
  */
 export function EntryItem({
   entry,
+  fresh = false,
   onEdit,
   onDelete,
 }: {
   entry: Entry;
+  /** Just added: background tinted for a moment (D-206). */
+  fresh?: boolean;
   onEdit?: ((entry: Entry) => void) | undefined;
   onDelete?: ((entry: Entry) => void) | undefined;
 }) {
@@ -73,7 +76,7 @@ export function EntryItem({
   if (onEdit === undefined || onDelete === undefined) {
     return (
       <li className={styles['wrap']}>
-        <div className={styles['item']}>{content}</div>
+        <div className={`${styles['item'] ?? ''} ${fresh ? (styles['fresh'] ?? '') : ''}`}>{content}</div>
       </li>
     );
   }
@@ -86,7 +89,7 @@ export function EntryItem({
       </span>
       <button
         type="button"
-        className={`${styles['item'] ?? ''} ${offset !== 0 ? (styles['dragging'] ?? '') : ''}`}
+        className={`${styles['item'] ?? ''} ${offset !== 0 ? (styles['dragging'] ?? '') : ''} ${fresh ? (styles['fresh'] ?? '') : ''}`}
         style={{ transform: `translateX(${String(offset)}px)` }}
         onPointerDown={down}
         onPointerMove={move}

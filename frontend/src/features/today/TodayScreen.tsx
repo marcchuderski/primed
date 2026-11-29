@@ -9,13 +9,19 @@ import {
   Plus,
   WandSparkles,
 } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { Fragment, useEffect, useId, useState } from 'react';
 import { fetchDay, fetchSettings, fetchToday, type Day, type Settings } from '../../api/days.ts';
 import { Button } from '../../components/Button/Button.tsx';
 import { Footer } from '../../components/Footer/Footer.tsx';
 import { MacroBar } from '../../components/MacroBar/MacroBar.tsx';
 import { Bone, Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
-import { checkpointFor, eatenUntil, markerPercent, type Checkpoint } from '../../domain/checkpoint.ts';
+import {
+  checkpointFor,
+  checkpointSummary,
+  eatenUntil,
+  markerPercent,
+  type Checkpoint,
+} from '../../domain/checkpoint.ts';
 import { formatInt } from '../../domain/format.ts';
 import { greetingLine } from '../../domain/greeting.ts';
 import {
@@ -43,6 +49,9 @@ import { useNow } from './useNow.ts';
 import styles from './TodayScreen.module.css';
 
 type BarKey = 'kcal' | 'protein' | 'carbs';
+
+/** How long a new entry and the protein delta stay highlighted (D-206). */
+const FRESH_MS = 1500;
 
 const DEFAULT_DAY_BOUNDARY_MIN = 120;
 
@@ -80,6 +89,20 @@ export function TodayScreen({
   const [suggesting, setSuggesting] = useState(false);
   const [deleting, setDeleting] = useState<Entry | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  // Entries just added and their protein: highlighted for a moment after the sheet closes (D-206).
+  const [fresh, setFresh] = useState<{ ids: number[]; protein: number } | null>(null);
+
+  useEffect(() => {
+    if (fresh === null) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setFresh(null);
+    }, FRESH_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [fresh]);
   const now = useNow();
   // Reload whenever a new logical day starts while the app is open (day boundary 02:00).
   const dayKey = berlinLogicalDate(now, data?.settings.dayBoundaryMin ?? DEFAULT_DAY_BOUNDARY_MIN);
@@ -106,6 +129,19 @@ export function TodayScreen({
 
   function replaceEntries(entries: Entry[]) {
     setData((current) => (current === null ? current : { ...current, entries }));
+  }
+
+  /** Replaces the list after adding and marks what is new compared to `before`. */
+  function showAdded(before: readonly Entry[], entries: Entry[]) {
+    replaceEntries(entries);
+    const known = new Set(before.map((e) => e.id));
+    const added = entries.filter((e) => !known.has(e.id));
+    if (added.length > 0) {
+      setFresh({
+        ids: added.map((e) => e.id),
+        protein: added.reduce((sum, e) => sum + e.nutrients.protein, 0),
+      });
+    }
   }
 
   const minuteNow = data === null ? 0 : toLogicalMinute(berlinWallMinute(now), data.settings.dayBoundaryMin);
@@ -232,7 +268,15 @@ export function TodayScreen({
         </>
       )}
 
-      <MacroCard day={day} checkpoint={checkpoint} entries={entries} eaten={eaten} rating={rating} />
+      <MacroCard
+        day={day}
+        checkpoint={checkpoint}
+        entries={entries}
+        eaten={eaten}
+        rating={rating}
+        now={minuteNow}
+        proteinDelta={fresh !== null && fresh.protein >= 1 ? fresh.protein : null}
+      />
 
       <section className={styles['section']} aria-labelledby="today-entries">
         <h2 id="today-entries" className={styles['sectionTitle']}>
@@ -246,6 +290,7 @@ export function TodayScreen({
               <EntryItem
                 key={entry.id}
                 entry={entry}
+                fresh={fresh?.ids.includes(entry.id) === true}
                 onEdit={editable ? setEditing : undefined}
                 onDelete={editable ? setDeleting : undefined}
               />
@@ -297,7 +342,9 @@ export function TodayScreen({
           }}
           onAdded={() => {
             fetchEntries(day.date)
-              .then(replaceEntries)
+              .then((next) => {
+                showAdded(data.entries, next);
+              })
               .catch(() => {
                 // The list refreshes on the next load.
               });
@@ -327,9 +374,11 @@ export function TodayScreen({
             setAdding(false);
             if (entry.date === day.date) {
               fetchEntries(day.date)
-                .then(replaceEntries)
+                .then((next) => {
+                  showAdded(data.entries, next);
+                })
                 .catch(() => {
-                  replaceEntries([...data.entries, entry]);
+                  showAdded(data.entries, [...data.entries, entry]);
                 });
             }
           }}
@@ -444,11 +493,17 @@ function MacroCard({
   entries,
   eaten,
   rating,
+  now,
+  proteinDelta,
 }: {
   day: Day;
   checkpoint: Checkpoint | null;
   entries: EntryMacros[];
   eaten: ReturnType<typeof sumMacros>;
+  /** Current minute on the scale of the checkpoint time (see greeting.ts). */
+  now: number;
+  /** Protein of the entries just added, shown briefly next to the value (D-206). */
+  proteinDelta: number | null;
   /** Past days: the rating as in the history (kcal ±tolerance), shown in the head of the card. */
   rating: { status: KcalRating; deviation: number | null } | null;
 }) {
@@ -477,6 +532,7 @@ function MacroCard({
   }, [open]);
 
   const until = checkpoint === null ? null : eatenUntil(entries, checkpoint.time);
+  const summary = checkpoint === null || until === null ? null : checkpointSummary(checkpoint, until, now);
   const fatRef = fatReference(day.targets);
 
   const bars: {
@@ -554,6 +610,7 @@ function MacroCard({
             unit={bar.unit}
             variant={bar.variant}
             markerPct={checkpoint === null ? null : markerPercent(checkpoint[bar.key], bar.target)}
+            delta={bar.key === 'protein' && proteinDelta !== null ? `+${formatInt(proteinDelta)} g` : null}
             expanded={open === bar.key}
             controls={popoverId}
             onToggle={() => {
@@ -585,10 +642,23 @@ function MacroCard({
         />
       </div>
 
-      {checkpoint !== null && (
+      {summary !== null && (
+        // Result instead of instructions (D-205); the mark doubles as the legend for the markers.
         <p className={styles['legend']}>
           <span className={styles['legendMark']} aria-hidden="true" />
-          Ziel bis Training · Balken antippen für Details
+          <span className={styles['legendTexts']}>
+            <span>{summary.head}</span>
+            <span className={`${styles['legendValues'] ?? ''} num`}>
+              {summary.parts.map((part, i) => (
+                <Fragment key={part.key}>
+                  {i > 0 && ' · '}
+                  <span className={part.accent ? styles['legendProtein'] : styles['legendValue']}>
+                    {part.text}
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+          </span>
         </p>
       )}
     </div>

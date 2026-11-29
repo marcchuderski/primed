@@ -34,8 +34,14 @@
   cursor: pointer;
   transition:
     transform 200ms ease-out,
-    scale var(--dur-press) var(--ease-out);
+    scale var(--dur-press) var(--ease-out),
+    background-color 400ms var(--ease-out);
   --press-scale: var(--press-scale-wide);
+}
+
+/* Just added (D-206): the accent tint of the protein track, fades back to the surface. */
+.fresh {
+  background-color: color-mix(in srgb, var(--accent) 20%, var(--surface));
 }
 
 .dragging {

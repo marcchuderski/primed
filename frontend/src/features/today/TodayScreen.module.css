@@ -242,19 +242,45 @@
   gap: 16px;
 }
 
+/* Result line under the bars (D-205): head muted, values below; the mark is the marker legend. */
 .legend {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
+  align-items: stretch;
+  gap: 10px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--text-muted);
 }
 
 .legendMark {
+  flex-shrink: 0;
   width: 3px;
-  height: 12px;
   border-radius: 2px;
   background: var(--text);
+}
+
+.legendTexts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legendValues {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.legendValue {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.legendProtein {
+  color: var(--accent-text);
+  white-space: nowrap;
 }
 
 .section {
