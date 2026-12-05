@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heute · Tag wählen, aufgeräumt</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../verlauf-zusammenfassung/proposal.css">
+<style>
+  .behind { position: absolute; inset: 0; background: var(--scrim); opacity: .85; }
+  .sh { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; display: flex; flex-direction: column; gap: 14px; padding: 12px 20px 34px; border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg); }
+  .sh .closeBtn { background: var(--surface); }
+  .hint { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 8px 8px 16px; border: 2px solid transparent; border-radius: var(--r-item); background: var(--surface); }
+  .row.sel { border-color: var(--accent); }
+  .row.dim .lb { opacity: .75; }
+  .lb { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .lb b { font-size: 15px; font-weight: 600; }
+  .lb span { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .mk { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0; font-weight: 700; }
+  .mk.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); }
+  .mk.low { background: var(--status-low-bg); color: var(--status-low-fg); }
+  .mk.high { background: var(--status-high-bg); color: var(--status-high-fg); }
+  .mk.flex { background: var(--tonal); color: var(--accent-text); }
+  .mk.excl, .mk.empty { color: var(--text-muted); }
+  .run { font-size: 13px; color: var(--text-muted); padding-right: 8px; }
+  .more { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; color: var(--text-muted); }
+  .more.on { background: var(--tonal); color: var(--text); }
+  .pop { position: relative; z-index: 2; margin: -2px 0 2px 34px; display: flex; flex-direction: column; padding: 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--input-border); box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; color: var(--text); }
+  .opt + .opt { border-top: 1px solid var(--divider); border-radius: 0 0 12px 12px; }
+  .opt > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .opt b { font-size: 15px; font-weight: 600; }
+  .opt small { font-size: 12.5px; color: var(--text-muted); line-height: 1.35; }
+  .opt.on > svg:first-child { color: var(--accent-text); }
+  .opt.on > svg:last-child { color: var(--accent-text); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pill { flex-shrink: 0; height: 36px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--surface); font: 600 14px var(--font-text); }
+  .pill.acc { background: var(--accent); color: var(--on-accent, #fff); }
+  .tg { display: flex; align-items: center; justify-content: center; width: 44px; height: 40px; border-radius: 12px; background: var(--bg); color: var(--text-muted); }
+  .tg.on { background: var(--accent); color: var(--on-accent, #fff); }
+  .leg { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+  .leg li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
+  .leg svg { margin-top: 1px; color: var(--text); } .leg b { color: var(--text); font-weight: 600; }
+  .leg1 { margin: -4px 0 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+  .leg1 svg { color: var(--text); } .leg1 .dot { margin: 0 4px; }
+  .group { display: flex; flex-direction: column; border-radius: 22px; background: var(--surface); overflow: hidden; }
+  .grow { display: flex; align-items: center; gap: 6px; min-height: 54px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--divider); }
+  .grow:last-child { border-bottom: none; }
+  .grow.sel { box-shadow: inset 3px 0 0 var(--accent); }
+  .slot { width: 30px; display: flex; justify-content: center; }
+  .sep { width: 1px; height: 24px; margin: 0 4px; background: var(--divider); }
+  .tq { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; color: var(--text-muted); opacity: .8; }
+  .tq.on { background: var(--tonal); color: var(--accent-text); opacity: 1; }
+  .tq.ghost { visibility: hidden; }
+</style>
+</head>
+<body class="page">
+<header>
+  <a class="back" href="../verlauf-zusammenfassung/index.html">← Verlauf-Entwürfe</a>
+  <h1>Heute › Tag wählen: aufgeräumte Tageszeile</h1>
+  <span class="badge trade">Zur Freigabe · nur Dark, nur dieser Screen</span>
+  <p class="lead">Heute ist jede Zeile voll: Tag, Datum, kcal, Tagesart, Status und zwei Buttons, dazu eine Legende. Alle drei Entwürfe lassen kcal und Tagesart weg. Beides steht im Verlauf, und wer nachtragen will, sieht es nach dem Antippen ohnehin auf Heute. Pro Zeile bleiben Tag, Datum und Status. Die Varianten unterscheiden sich darin, wie man markiert.</p>
+</header>
+
+<template id="a1" data-label="A · Liste">
+<div class="statusbar"><span>12:57</span><span class="island"></span><span>●●●</span></div>
+<div class="behind"></div>
+<div class="sh">
+  <span class="grabber"></span>
+  <div class="sheetHead"><h2 class="sheetTitle">Tag wählen</h2><span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
+<p class="hint">Tag antippen zum Nachtragen, bis 7 Tage zurück.</p><div class="list"><div class="row sel"><span class="lb"><b>Heute</b><span>Sa, 05.12.</span></span><span class="run">läuft</span></div><div class="row"><span class="lb"><b>Gestern</b><span>Fr, 04.12.</span></span><span class="mk flex"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Donnerstag</b><span>03.12.</span></span><span class="mk ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Mittwoch</b><span>02.12.</span></span><span class="mk high"><span style="rotate:180deg;display:flex"><svg class="i" width="14" height="14" stroke-width="3"><use href="#arrow-down"/></svg></span></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Dienstag</b><span>01.12.</span></span><span class="mk ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Montag</b><span>30.11.</span></span><span class="mk low"><svg class="i" width="14" height="14" stroke-width="3"><use href="#arrow-down"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Sonntag</b><span>29.11.</span></span><span class="mk excl"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Samstag</b><span>28.11.</span></span><span class="mk empty">–</span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div></div></div>
+<span class="homeind"></span>
+</template>
+<template id="a2" data-label="A · ⋯ bei „Gestern“ angetippt">
+<div class="statusbar"><span>12:57</span><span class="island"></span><span>●●●</span></div>
+<div class="behind"></div>
+<div class="sh">
+  <span class="grabber"></span>
+  <div class="sheetHead"><h2 class="sheetTitle">Tag wählen</h2><span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
+<p class="hint">Tag antippen zum Nachtragen, bis 7 Tage zurück.</p><div class="list"><div class="row sel"><span class="lb"><b>Heute</b><span>Sa, 05.12.</span></span><span class="run">läuft</span></div><div class="row"><span class="lb"><b>Gestern</b><span>Fr, 04.12.</span></span><span class="mk flex"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="more on"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="pop">
+  <div class="opt on"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#hamburger"/></svg><span><b>Gönnertag</b><small>Zählt in die Energiebilanz, nicht in die Bewertung</small></span><svg class="i" width="18" height="18" stroke-width="2.6"><use href="#check"/></svg></div>
+  <div class="opt"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#circle-slash-2"/></svg><span><b>Nicht mitzählen</b><small>z. B. bei Krankheit oder Urlaub</small></span></div>
+</div><div class="row"><span class="lb"><b>Donnerstag</b><span>03.12.</span></span><span class="mk ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Mittwoch</b><span>02.12.</span></span><span class="mk high"><span style="rotate:180deg;display:flex"><svg class="i" width="14" height="14" stroke-width="3"><use href="#arrow-down"/></svg></span></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Dienstag</b><span>01.12.</span></span><span class="mk ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Montag</b><span>30.11.</span></span><span class="mk low"><svg class="i" width="14" height="14" stroke-width="3"><use href="#arrow-down"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Sonntag</b><span>29.11.</span></span><span class="mk excl"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div><div class="row"><span class="lb"><b>Samstag</b><span>28.11.</span></span><span class="mk empty">–</span><span class="more"><svg class="i" width="20" height="20" stroke-width="2.4"><use href="#ellipsis"/></svg></span></div></div></div>
+<span class="homeind"></span>
+</template>
+<template id="b1" data-label="B · Normal">
+<div class="statusbar"><span>12:57</span><span class="island"></span><span>●●●</span></div>
+<div class="behind"></div>
+<div class="sh">
+  <span class="grabber"></span>
+  <div class="sheetHead"><h2 class="sheetTitle">Tag wählen</h2><span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
+<div class="bar"><p class="hint">Tag antippen zum Nachtragen, bis 7 Tage zurück.</p><span class="pill">Markieren</span></div><div class="list"><div class="row sel"><span class="lb"><b>Heute</b><span>Sa, 05.12.</span></span><span class="run">läuft</span></div><div class="row"><span class="lb"><b>Gestern</b><span>Fr, 04.12.</span></span><span class="mk flex"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#hamburger"/></svg></span></div><div class="row"><span class="lb"><b>Donnerstag</b><span>03.12.</span></span><span class="mk ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span></div><div class="row"><span class="lb"><b>Mittwoch</b><span>02.12.</span></span><span class="mk high"><span style="rotate:180deg;display:flex"><svg class="i" width="14" height="14" stroke-width="3"><use href="#arrow-down"/></svg></span></span></div><div class="row"><span class="lb"><b>Dienstag</b><span>01.12.</span></span><span class="mk ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span></div><div class="row"><span class="lb"><b>Montag</b><span>30.11.</span></span><span class="mk low"><svg class="i" width="14" height="14" stroke-width="3"><use href="#arrow-down"/></svg></span></div><div class="row"><span class="lb"><b>Sonntag</b><span>29.11.</span></span><span class="mk excl"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="row"><span class="lb"><b>Samstag</b><span>28.11.</span></span><span class="mk empty">–</span></div></div></div>
+<span class="homeind"></span>
+</template>
+<template id="b2" data-label="B · nach Tipp auf „Markieren“">
+<div class="statusbar"><span>12:57</span><span class="island"></span><span>●●●</span></div>
+<div class="behind"></div>
+<div class="sh">
+  <span class="grabber"></span>
+  <div class="sheetHead"><h2 class="sheetTitle">Tag wählen</h2><span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
+<div class="bar"><p class="hint">Tage markieren:</p><span class="pill acc">Fertig</span></div>
+<ul class="leg"><li><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#hamburger"/></svg><span><b>Gönnertag</b> · zählt in die Energiebilanz, nicht in die Bewertung</span></li><li><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#circle-slash-2"/></svg><span><b>Nicht mitzählen</b> · z. B. bei Krankheit oder Urlaub</span></li></ul><div class="list"><div class="row dim"><span class="lb"><b>Heute</b><span>Sa, 05.12.</span></span></div><div class="row dim"><span class="lb"><b>Gestern</b><span>Fr, 04.12.</span></span><span class="tg on"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="row dim"><span class="lb"><b>Donnerstag</b><span>03.12.</span></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="row dim"><span class="lb"><b>Mittwoch</b><span>02.12.</span></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="row dim"><span class="lb"><b>Dienstag</b><span>01.12.</span></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="row dim"><span class="lb"><b>Montag</b><span>30.11.</span></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="row dim"><span class="lb"><b>Sonntag</b><span>29.11.</span></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tg on"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="row dim"><span class="lb"><b>Samstag</b><span>28.11.</span></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tg"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div></div></div>
+<span class="homeind"></span>
+</template>
+<template id="c1" data-label="C · Liste">
+<div class="statusbar"><span>12:57</span><span class="island"></span><span>●●●</span></div>
+<div class="behind"></div>
+<div class="sh">
+  <span class="grabber"></span>
+  <div class="sheetHead"><h2 class="sheetTitle">Tag wählen</h2><span class="closeBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
+<p class="hint">Tag antippen zum Nachtragen, bis 7 Tage zurück.</p><p class="leg1"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#hamburger"/></svg> Gönnertag <span class="dot">·</span> <svg class="i" width="15" height="15" stroke-width="2.2"><use href="#circle-slash-2"/></svg> Nicht mitzählen</p><div class="group"><div class="grow sel"><span class="lb"><b>Heute</b><span>Sa, 05.12.</span></span><span class="slot"><span class="run">läuft</span></span><span class="sep"></span><span class="tq ghost"></span><span class="tq ghost"></span></div><div class="grow"><span class="lb"><b>Gestern</b><span>Fr, 04.12.</span></span><span class="slot"></span><span class="sep"></span><span class="tq on"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="grow"><span class="lb"><b>Donnerstag</b><span>03.12.</span></span><span class="slot"><span class="mk ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span></span><span class="sep"></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="grow"><span class="lb"><b>Mittwoch</b><span>02.12.</span></span><span class="slot"><span class="mk high"><span style="rotate:180deg;display:flex"><svg class="i" width="14" height="14" stroke-width="3"><use href="#arrow-down"/></svg></span></span></span><span class="sep"></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="grow"><span class="lb"><b>Dienstag</b><span>01.12.</span></span><span class="slot"><span class="mk ok"><svg class="i" width="14" height="14" stroke-width="3"><use href="#check"/></svg></span></span><span class="sep"></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="grow"><span class="lb"><b>Montag</b><span>30.11.</span></span><span class="slot"><span class="mk low"><svg class="i" width="14" height="14" stroke-width="3"><use href="#arrow-down"/></svg></span></span><span class="sep"></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="grow"><span class="lb"><b>Sonntag</b><span>29.11.</span></span><span class="slot"></span><span class="sep"></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tq on"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div><div class="grow"><span class="lb"><b>Samstag</b><span>28.11.</span></span><span class="slot"><span class="mk empty">–</span></span><span class="sep"></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#hamburger"/></svg></span><span class="tq"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#circle-slash-2"/></svg></span></div></div></div>
+<span class="homeind"></span>
+</template>
+
+<h2 class="variantTitle">A · Ein ⋯ pro Zeile, Markieren im Menü (Empfehlung)</h2>
+<div class="frames" data-screen="a1,a2" data-tall="true" data-themes="dark"></div>
+<h2 class="variantTitle">B · Markieren als eigener Modus</h2>
+<div class="frames" data-screen="b1,b2" data-tall="true" data-themes="dark"></div>
+<h2 class="variantTitle">C · Beide Schalter bleiben, aber leiser in einer Liste</h2>
+<div class="frames" data-screen="c1" data-tall="true" data-themes="dark"></div>
+
+<section class="notes">
+  <h2>Gemeinsam</h2>
+  <ol>
+    <li><strong>Weggelassen:</strong> kcal und Tagesart. Die Zeile zeigt nur noch Tag, Datum und Status (✓ ↓ ↑, Gönnertag, nicht mitgezählt, – ohne Einträge, „läuft“ bei heute).</li>
+    <li><strong>Eine Zeile Text statt drei:</strong> „Heute Sa, 05.12.“ bzw. „Donnerstag 03.12.“ nebeneinander, nichts wird mehr abgeschnitten.</li>
+    <li><strong>Hinweis kürzer:</strong> „Tag antippen zum Nachtragen, bis 7 Tage zurück.“ Erklärt wird nur noch, was man ohne Erklärung nicht sieht.</li>
+  </ol>
+  <h2>Abwägung (Benutzerfreundlichkeit gegen Design)</h2>
+  <ol>
+    <li><strong>A, Empfehlung:</strong> am ruhigsten. Ein bekanntes Symbol pro Zeile, im Menü stehen Name und Erklärung direkt an der Option, deshalb keine Legende. Nachteil: Markieren braucht zwei Tipps statt einem. Das passiert selten (ein paar Mal im Monat), das Nachtragen dagegen täglich, und das wird dadurch klarer.</li>
+    <li><strong>B:</strong> die Liste ist am leersten, Markieren ist ein eigener Schritt mit Legende. Nachteil: Modus-Wechsel; man muss wissen, dass sich hinter „Markieren“ die Schalter verbergen, und im Modus kann man keinen Tag öffnen.</li>
+    <li><strong>C:</strong> weiterhin ein Tipp zum Markieren, aber die Schalter sind randlos, die Zeilen sitzen in einer gemeinsamen Karte, die Legende ist eine Zeile. Nachteil: Drei Symbole pro Zeile bleiben, die Zeile bleibt am dichtesten. Ein gesetzter Schalter ersetzt dort die Status-Marke.</li>
+  </ol>
+  <h2>Aufwand</h2>
+  <ol>
+    <li><strong>A:</strong> mittel. Neues kleines Menü (Popover am ⋯, schließt bei Tipp daneben), Tests für Öffnen, Setzen und Fokus.</li>
+    <li><strong>B:</strong> gering bis mittel. Ein Zustand im Sheet, Zeilen schalten zwischen Status und Schaltern.</li>
+    <li><strong>C:</strong> gering. Nur Aufbau und Stil der Zeilen ändern sich.</li>
+  </ol>
+</section>
+<script src="../verlauf-zusammenfassung/mock.js"></script>
+</body>
+</html>

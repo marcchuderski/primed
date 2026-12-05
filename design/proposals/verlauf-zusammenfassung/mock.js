@@ -27,6 +27,7 @@ const ICONS = {
   'chevron-left': '<path d="m15 18-6-6 6-6"/>',
   'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  ellipsis: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
   hamburger: '<path d="M12 16H4a2 2 0 1 1 0-4h16a2 2 0 1 1 0 4h-4.25"/><path d="M5 12a2 2 0 0 1-2-2 9 7 0 0 1 18 0 2 2 0 0 1-2 2"/><path d="m6.67 12 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2"/>',
   'circle-slash-2': '<circle cx="12" cy="12" r="10"/><path d="M22 2 2 22"/>',
   'arrow-up-down': '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
@@ -41,18 +42,22 @@ document.body.insertAdjacentHTML(
   `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${sprite}</svg>`,
 );
 
+// data-screen may list several templates ("a1,a2"): each is rendered per theme, side by side.
 for (const target of document.querySelectorAll('.frames[data-screen]')) {
-  const tpl = document.getElementById(target.dataset.screen);
   const tall = target.dataset.tall === 'true';
+  for (const id of target.dataset.screen.split(',')) {
+  const tpl = document.getElementById(id);
   for (const theme of (target.dataset.themes ?? 'light,dark').split(',')) {
     const col = document.createElement('div');
     col.className = 'frameCol';
-    col.innerHTML = `<div class="frameLabel">${theme === 'light' ? 'Light · Sand & Glut' : 'Dark · Night Court'}</div>`;
+    const themeName = theme === 'light' ? 'Light · Sand & Glut' : 'Dark · Night Court';
+    col.innerHTML = `<div class="frameLabel">${tpl.dataset.label ?? themeName}</div>`;
     const phone = document.createElement('div');
     phone.className = tall ? 'phone tall' : 'phone';
     phone.dataset.theme = theme;
     phone.append(tpl.content.cloneNode(true));
     col.append(phone);
     target.append(col);
+  }
   }
 }

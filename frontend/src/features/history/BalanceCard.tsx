@@ -51,11 +51,7 @@ export function BalanceCard({
           </div>
           <SpecialDays summary={summary} />
           {/* Every average with verdict, scale, meaning and tip (D-215); plain averages as fallback (D-211). */}
-          {insights === null ? (
-            <Averages summary={summary} />
-          ) : (
-            <InsightRows rows={insights.rows} openKey={insights.focus.key} />
-          )}
+          {insights === null ? <Averages summary={summary} /> : <InsightRows rows={insights.rows} />}
           {tiles && (
             <div className={styles['tiles']}>
               <div className={`${styles['tile'] ?? ''} ${styles['ok'] ?? ''}`}>

@@ -114,10 +114,10 @@ function Row({ row, open, onToggle }: { row: InsightRow; open: boolean; onToggle
 
 /**
  * The values of the balance card with verdict, scale (recommended range as band, your value as marker) and, on tap,
- * meaning and tip (D-215). The row "Das Wichtigste" is about starts open.
+ * meaning and tip (D-215). All rows start closed (D-222).
  */
-export function InsightRows({ rows, openKey }: { rows: InsightRow[]; openKey: InsightRow['key'] | null }) {
-  const [open, setOpen] = useState<InsightRow['key'] | null>(openKey);
+export function InsightRows({ rows }: { rows: InsightRow[] }) {
+  const [open, setOpen] = useState<InsightRow['key'] | null>(null);
   return (
     <ul className={styles['rows']} aria-label="Werte im Überblick">
       {rows.map((row) => (

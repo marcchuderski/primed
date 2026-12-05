@@ -300,8 +300,11 @@ button.dayHead {
 }
 
 .dayType {
+  /* Top-aligned on the line of the weekday (16 px × 1.2), not centred in the row. */
+  align-self: start;
   overflow: hidden;
   font-size: 14px;
+  line-height: 19.2px;
   color: var(--text-muted);
   white-space: nowrap;
   text-overflow: ellipsis;

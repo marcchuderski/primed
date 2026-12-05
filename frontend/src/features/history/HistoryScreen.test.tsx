@@ -184,6 +184,10 @@ describe('HistoryScreen (6.2–6.4)', () => {
     const monthCard = screen.getByRole('region', { name: 'Monatsbilanz bis heute' });
     // From three counted days on, every average is rated (D-215): verdict, value, scale; tap for meaning and tip.
     const values = within(monthCard).getByRole('list', { name: 'Werte im Überblick' });
+    // Every row starts closed (D-222).
+    for (const button of within(values).getAllByRole('button')) {
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+    }
     expect(within(values).getByRole('button', { name: /^Kohlenhydrate: / })).toHaveTextContent('Ø 180 g');
     expect(within(values).getByRole('button', { name: /^Fett: im Rahmen/ })).toBeInTheDocument();
     const sugar = within(values).getByRole('button', { name: /^Zucker: / });
