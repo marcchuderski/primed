@@ -9,7 +9,6 @@ import { dayStatus } from '../../domain/history.ts';
 import { fetchDayTypes, fetchWeekTemplate } from '../../api/days.ts';
 import {
   addDays,
-  counts,
   dateRange,
   formatWeekRange,
   isoWeek,
@@ -225,8 +224,8 @@ export function HistoryScreen({
   }
 
   const atEnd = range.to >= today;
-  const counted = (history?.days ?? []).filter(counts);
-  const proteinTarget = counted.length === 0 ? null : summary.targets.protein / counted.length;
+  // Ø protein target over the rated days; the sum of all counted days has no protein target (D-216).
+  const proteinTarget = summary.rated.days === 0 ? null : summary.rated.targets.protein / summary.rated.days;
   const year = anchor.slice(0, 4);
   const label =
     view === 'week'

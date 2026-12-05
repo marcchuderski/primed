@@ -275,6 +275,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // Tiles as absolute day counts (D-209): 3 of 4 counted days within the range (deficit counts as passt, D-224), 1 above.
     expect(card).toHaveTextContent('3✓ passt');
     expect(card).toHaveTextContent('0↓ zu wenig');
+    expect(card).not.toHaveTextContent('Ø Protein / 0'); // 12.23
     expect(card).not.toHaveTextContent(/\d+ % ✓ im Rahmen/);
     expect(within(card).getByRole('list', { name: 'Werte im Überblick' })).toBeInTheDocument(); // D-215
     // No sentence about the months, the tiles and the bars say it (D-209).

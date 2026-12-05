@@ -193,7 +193,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.20 | Nacharbeit R1: kcal-Zeile der Einordnung und Monatsbalken im Jahr werten ein Defizit als „passt“ außer bei „aufbauen“; Rollen-Tokens in `tokens.css`; DESIGN §3 umstellen (D-224) | geplant |
 | 12.21 | Nacharbeit Heute: Gönnertag-Pill neutral (D-223); vergangener Tag ohne Einträge mit Pill „nicht gezählt“ und `CircleSlash2`, ohne Symbole (D-228); Symbole auch, wenn kcal über dem Soll liegt; Schutz bei Soll 0 (D-227) | geplant |
 | 12.22 | Nacharbeit „nicht gezählt“: automatisch nicht gezählte Tage in Legende und Zeile „nicht mitgezählt“ der Bilanzkarte; Reste von „/“ (`empty`) entfernen; DESIGN.md Tagesauswahl ohne „/“ (D-228) | geplant |
-| 12.23 | Fehler: Bilanzkarte zeigt „Ø Protein / 0“, weil `summarize` das Protein-Soll seit D-216 nicht mehr summiert | geplant |
+| 12.23 | Fehler: Bilanzkarte zeigt „Ø Protein / 0“, weil `summarize` das Protein-Soll seit D-216 nicht mehr summiert | fertig |
 | 12.24 | Nacharbeit Tag wählen: Statusspalte nie leer, auch wenn ein Tag nicht geladen ist (D-223) | geplant |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.4.0)
