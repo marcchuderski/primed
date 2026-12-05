@@ -139,12 +139,11 @@ describe('past days (D-176, D-178)', () => {
     );
     const sheet = screen.getByRole('dialog', { name: 'Tag wählen' });
     const yesterday = await within(sheet).findByRole('button', { name: /Gestern · Mo, 19\.10\./ });
-    expect(yesterday).toHaveTextContent('2.540 kcal');
-    // Day rows only (the legend above the list has no buttons).
-    const dayRows = within(sheet)
-      .getAllByRole('listitem')
-      .filter((li) => li.querySelector('button') !== null);
-    expect(dayRows).toHaveLength(8);
+    expect(yesterday).toHaveTextContent('Gestern');
+    expect(within(sheet).getAllByRole('listitem')).toHaveLength(8);
+    // Today keeps both flags; its status column says it is still running.
+    expect(within(sheet).getByRole('button', { name: 'Heute · Di, 20.10., läuft' })).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Di, 20.10. als Gönnertag' })).toBeInTheDocument();
     expect(within(sheet).getByRole('button', { name: /Heute · Di, 20\.10\./ })).toHaveAttribute(
       'aria-current',
       'date',

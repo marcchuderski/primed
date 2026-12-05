@@ -19,6 +19,7 @@ export const RELEASES: readonly Release[] = [
       'Körperdaten: Gewicht auf 0,1 kg mit Start, Aktuell und Ziel, dazu dein Alltag',
       'Einordnung erweitert: Vortag vor intensiven Tagen, Wendepunkte, Jahreszeiten und Trainings- und Ruhetage übers Jahr',
       'Begrüßung und Vorschläge mit konkreten Mengen vor und nach dem Training',
+      'Tag wählen aufgeräumt: Status und Markieren je Tag auf einen Blick',
     ],
   },
   {

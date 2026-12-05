@@ -1,10 +1,9 @@
-import { CircleSlash2, Hamburger } from 'lucide-react';
+import { CircleDashed, CircleSlash2, Hamburger } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { setFlexDay, setStatsExcluded, type Day } from '../../api/days.ts';
 import { fetchHistory } from '../../api/history.ts';
 import { Sheet } from '../../components/Sheet/Sheet.tsx';
 import { Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
-import { formatInt } from '../../domain/format.ts';
 import { dayStatus, STATUS_LABEL, type HistoryDay } from '../../domain/history.ts';
 import {
   EDIT_WINDOW_DAYS,
@@ -17,9 +16,10 @@ import { StatusMark } from '../history/StatusMark.tsx';
 import styles from './DayPickerSheet.module.css';
 
 /**
- * Mockup a2b: today and the days of the edit window with kcal and rating; tap opens the day (D-178).
- * ⊘ next to each day leaves it out of the statistics or counts it again (D-180); the burger marks a
- * Gönnertag (D-216). Both flags exclude each other; the server clears the other one.
+ * Today and the days of the edit window with their status; tap opens the day (D-178). Layout: proposal
+ * tag-waehlen, variant C (D-223): one grouped list, the status mark in its own column (dashed circle while
+ * today runs), then two quiet toggles. ⊘ leaves the day out of the statistics or counts it again (D-180);
+ * the burger marks a Gönnertag (D-216). Both flags exclude each other; the server clears the other one.
  */
 export function DayPickerSheet({
   today,
@@ -52,7 +52,7 @@ export function DayPickerSheet({
         }
       })
       .catch(() => {
-        // The list still works without kcal and rating.
+        // The list still works without the status.
         if (!cancelled) {
           setDays(new Map());
         }
@@ -92,26 +92,15 @@ export function DayPickerSheet({
 
   return (
     <Sheet open title="Tag wählen" onClose={onClose} tone="bg">
-      <p className={styles['hint']}>
-        Bis zu {EDIT_WINDOW_DAYS} Tage zurück nachtragen oder ganze Tage markieren. Zum Nachtragen den Tag
-        antippen.
+      <p className={styles['hint']}>Tag antippen zum Nachtragen, bis {EDIT_WINDOW_DAYS} Tage zurück.</p>
+      {/* One-line legend for the two buttons in each row (same order as the buttons). */}
+      <p className={styles['legend']}>
+        <Hamburger size={15} strokeWidth={2.2} aria-hidden="true" /> Gönnertag
+        <span className={styles['dot']} aria-hidden="true">
+          ·
+        </span>
+        <CircleSlash2 size={15} strokeWidth={2.2} aria-hidden="true" /> Nicht mitzählen
       </p>
-      {/* Legend for the two buttons next to each day, one line per symbol (same order as the buttons). */}
-      <ul className={styles['legend']}>
-        <li>
-          <Hamburger size={16} strokeWidth={2.2} aria-hidden="true" />
-          <span>
-            <strong>Gönnertag:</strong> für Ausnahmen wie Feiern oder Essen gehen. Zählt in die Energiebilanz,
-            nicht in die Bewertung.
-          </span>
-        </li>
-        <li>
-          <CircleSlash2 size={16} strokeWidth={2.4} aria-hidden="true" />
-          <span>
-            <strong>Nicht mitzählen:</strong> z. B. bei Krankheit oder Urlaub.
-          </span>
-        </li>
-      </ul>
       {error !== null && (
         <p className={styles['error']} role="alert">
           {error}
@@ -122,16 +111,14 @@ export function DayPickerSheet({
           <SkeletonRows count={6} />
         </Loading>
       ) : (
-        <ul className={styles['list']}>
+        <ul className={styles['group']}>
           {dates.map((date, i) => {
             const day = days.get(date);
             const label = i === 0 ? 'Heute' : i === 1 ? 'Gestern' : formatWeekday(date);
-            const status = day === undefined || day.isToday ? null : dayStatus(day, tolerancePct);
-            // One spoken name instead of the four texts read without separators.
+            const status = day === undefined ? null : day.isToday ? 'running' : dayStatus(day, tolerancePct);
+            // One spoken name instead of the texts read without separators.
             const name = [
               `${i < 2 ? `${label} · ` : ''}${formatShortDay(date)}`,
-              day !== undefined && day.entryCount > 0 ? `${formatInt(day.eaten.kcal)} kcal` : null,
-              day?.dayTypeName ?? null,
               status !== null && status !== 'empty' ? STATUS_LABEL[status] : null,
             ]
               .filter((x) => x !== null)
@@ -147,48 +134,59 @@ export function DayPickerSheet({
                     onPick(date);
                   }}
                 >
-                  {/* Left: label and date; right: kcal and day type. Flags show as status mark and button. */}
-                  <span className={styles['texts']}>
+                  {/* Variant C (D-223): label and date on one line, the status mark in its own column. */}
+                  <span className={styles['label']}>
                     <span className={styles['name']}>{label}</span>
-                    <span className={styles['meta']}>{formatDayMonth(date)}</span>
-                  </span>
-                  <span className={`${styles['texts'] ?? ''} ${styles['end'] ?? ''}`}>
-                    <span className={`${styles['kcal'] ?? ''} num`}>
-                      {day === undefined || day.entryCount === 0 ? '–' : `${formatInt(day.eaten.kcal)} kcal`}
+                    <span className={`${styles['meta'] ?? ''} num`}>
+                      {i < 2 ? formatShortDay(date) : formatDayMonth(date)}
                     </span>
-                    {day !== undefined && <span className={styles['meta']}>{day.dayTypeName}</span>}
                   </span>
                   <span className={styles['status']}>
-                    {status !== null && status !== 'empty' && <StatusMark status={status} />}
+                    {status === 'running' ? (
+                      <CircleDashed
+                        size={20}
+                        strokeWidth={2.2}
+                        className={styles['running']}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      status !== null && <StatusMark status={status} />
+                    )}
                   </span>
                 </button>
-                {day !== undefined && (
-                  <button
-                    type="button"
-                    className={styles['exclude']}
-                    aria-label={`${formatShortDay(date)} als Gönnertag`}
-                    aria-pressed={day.flexDay === true}
-                    disabled={busy !== null}
-                    onClick={() => {
-                      toggle(day, 'flex');
-                    }}
-                  >
-                    <Hamburger size={20} strokeWidth={2.2} aria-hidden="true" />
-                  </button>
-                )}
-                {day !== undefined && (
-                  <button
-                    type="button"
-                    className={styles['exclude']}
-                    aria-label={`${formatShortDay(date)} nicht mitzählen`}
-                    aria-pressed={day.statsExcluded}
-                    disabled={busy !== null}
-                    onClick={() => {
-                      toggle(day, 'excluded');
-                    }}
-                  >
-                    <CircleSlash2 size={20} strokeWidth={2.2} aria-hidden="true" />
-                  </button>
+                <span className={styles['sep']} aria-hidden="true" />
+                {day === undefined ? (
+                  <>
+                    <span className={styles['toggle']} aria-hidden="true" />
+                    <span className={styles['toggle']} aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className={styles['toggle']}
+                      aria-label={`${formatShortDay(date)} als Gönnertag`}
+                      aria-pressed={day.flexDay === true}
+                      disabled={busy !== null}
+                      onClick={() => {
+                        toggle(day, 'flex');
+                      }}
+                    >
+                      <Hamburger size={18} strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles['toggle']}
+                      aria-label={`${formatShortDay(date)} nicht mitzählen`}
+                      aria-pressed={day.statsExcluded}
+                      disabled={busy !== null}
+                      onClick={() => {
+                        toggle(day, 'excluded');
+                      }}
+                    >
+                      <CircleSlash2 size={18} strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                  </>
                 )}
               </li>
             );

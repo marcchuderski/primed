@@ -185,9 +185,10 @@
   color: var(--text-muted);
 }
 
+/* Gönnertag: neutral like a left-out day; the accent stays reserved for success (D-223). */
 .flex {
   background: var(--tonal);
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 
 .emptyNote {

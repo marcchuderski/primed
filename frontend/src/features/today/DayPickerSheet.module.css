@@ -5,72 +5,78 @@
   color: var(--text-muted);
 }
 
-.list {
+/* Variant C (D-223): all days in one card, rows split by dividers. */
+.group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
+  border-radius: 22px;
+  background: var(--surface);
 }
 
 .row {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+  border-bottom: 1px solid var(--divider);
 }
 
-/* ⊘: leaves the day out of the statistics (D-180); filled while the day is left out. */
-.exclude {
+.row:last-child {
+  border-bottom: none;
+}
+
+/* The two flags, quiet until pressed: ⊘ leaves the day out (D-180), the burger marks a Gönnertag (D-216). */
+.toggle {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: var(--touch);
+  height: var(--touch);
   border: none;
-  border-radius: var(--r-item);
-  background: var(--surface);
+  border-radius: var(--r-pill);
+  background: none;
   color: var(--text-muted);
   cursor: pointer;
 }
 
-.exclude[aria-pressed='true'] {
-  background: var(--text);
-  color: var(--bg);
+.toggle[aria-pressed='true'] {
+  background: var(--tonal);
+  color: var(--text);
 }
 
-.exclude:disabled {
+.toggle:disabled {
   cursor: default;
   opacity: 0.6;
 }
 
-/* Legend of the two day buttons (D-216): below the description, one line per symbol. */
+.sep {
+  flex-shrink: 0;
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--divider);
+}
+
 .legend {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 8px 0 4px;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-  line-height: 1.45;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 0;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
-.legend li {
-  display: grid;
-  grid-template-columns: 16px 1fr;
-  gap: 10px;
-  align-items: start;
-}
-
 .legend svg {
-  margin-top: 2px;
   color: var(--text);
 }
 
-.legend strong {
-  font-weight: 600;
-  color: var(--text);
+.dot {
+  margin: 0 4px;
 }
 
 .error {
@@ -82,32 +88,42 @@
 .day {
   /* Wide row: gives way less when pressed (D-187). */
   --press-scale: var(--press-scale-wide);
-  display: grid;
+  display: flex;
   flex: 1 1 auto;
-  min-width: 0;
-  grid-template-columns: auto minmax(0, 1fr) 30px;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  min-height: 60px;
-  padding: 10px 14px 10px 16px;
-  border: 2px solid transparent;
-  border-radius: var(--r-item);
-  background: var(--surface);
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 4px 8px 16px;
+  border: none;
+  background: none;
   color: var(--text);
   text-align: left;
   font: inherit;
   cursor: pointer;
 }
 
+/* The day on screen: a short rounded accent bar on the left, inset so it clears the card's round corners. */
 .day[aria-current='date'] {
-  border-color: var(--accent);
+  position: relative;
 }
 
-.texts {
+.day[aria-current='date']::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 6px;
+  width: 4px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+}
+
+.label {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -118,28 +134,25 @@
 
 .meta {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-/* Right column: kcal on top, day type below, right-aligned; the day type is shortened if needed. */
-.end {
-  align-items: flex-end;
-  text-align: right;
+.status {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  width: 30px;
 }
 
-.end .meta {
-  max-width: 100%;
-}
-
-.kcal {
-  font-size: 15px;
+.running {
   color: var(--text-muted);
 }
 
-.status {
-  display: flex;
-  justify-content: center;
+/* The card clips overflow: draw the focus ring inside the row. */
+.day:focus-visible,
+.toggle:focus-visible {
+  outline-offset: -3px;
 }

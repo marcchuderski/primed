@@ -7,7 +7,7 @@
 - Einordnung: Vortag intensiver Tage, Wendepunkt, Jahreszeit Zucker/Fett Sommer/Winter, Trainings- und Ruhetage übers Jahr, Bedingung für den Überschuss-Satz korrigiert (11.13, D-220).
 - Texte nach Katalog Abschnitt 5: Begrüßung (Regeln 2, 4, 7, 8b), Verarbeitungshinweise, Vorschlag nach dem Training (11.14, D-221).
 - Verlauf: alle Zeilen in „Werte im Überblick“ starten eingeklappt, Tagesart in der Wochenliste oben bündig (D-222).
-- Tag wählen: Tageszeile zweispaltig (links Label und Datum, rechts kcal und Tagesart), Beschreibung ohne Umbruch, ein gesprochener Name je Tag.
+- Tag wählen nach Entwurf Variante C: eine Karte, je Tag Label und Datum, Status-Spalte (auch Gönnertag, nicht mitgezählt, „läuft“ bei Heute), leise Schalter, Legende in einer Zeile; Gönnertag-Marke neutral statt Akzent (D-223). Entwurf für ruhigere Tageszeilen im Verlauf (`design/proposals/verlauf-tageszeile`).
 - Tests: Verlauf mit Gönnertagen, Mahlzeiten und Energiebilanz, Parser für `GET /history`, Kontolöschung inkl. `body_weights`. Security Audit; cross-spawn und minimatch (nur Lint-Werkzeug) aktualisiert.
 
 ## 2026-12-05 – Planung Gönnertage, Gewicht, Energiebilanz (nur Doku)
