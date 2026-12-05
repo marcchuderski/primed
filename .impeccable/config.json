@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-05T11:06:20.121Z",
+        "reason": "Claude: Inter is the project's text font per design/DESIGN.md typography table; mockups must match the app"
+      }
+    ]
+  }
+}
