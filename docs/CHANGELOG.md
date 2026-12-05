@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-05 – Prüfung 2.3.0: Abweichungen dokumentiert
+- Neu geplant: 12.25 „Das Wichtigste“ der Woche erst ab 4 erfassten Tagen, vorher Platzhalter (D-230).
 - Prüfung von 12.6–12.13 gegen D-223–D-228 und die freigegebenen Entwürfe: Status korrigiert (12.6–12.10, 12.12, 12.13 wieder in Arbeit), Nacharbeit als 12.14–12.24.
 - Primed-Kacheln und Aktivitätszeile in „Das Wichtigste“ waren im Entwurf `gesamt.html` bereits freigegeben und nicht offen; offene Punkte in BRIEFING §16 berichtigt.
 - Woche: Tageszeile nach K2 mit Strich links (Commit `17c4037`); D-229 (zwei Zeilen, ruhiges Gönnertag-Feld).
