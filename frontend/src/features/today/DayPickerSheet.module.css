@@ -103,20 +103,14 @@
   cursor: pointer;
 }
 
-/* The day on screen: a short rounded accent bar on the left, inset so it clears the card's round corners. */
-.day[aria-current='date'] {
-  position: relative;
+/* The day on screen: the whole row tinted (proposal tag-waehlen/markierung, M1); pressed toggles in it
+   switch to the card surface so they stay visible. */
+.row:has(.day[aria-current='date']) {
+  background: var(--tonal);
 }
 
-.day[aria-current='date']::before {
-  content: '';
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  left: 6px;
-  width: 4px;
-  border-radius: var(--r-pill);
-  background: var(--accent);
+.row:has(.day[aria-current='date']) .toggle[aria-pressed='true'] {
+  background: var(--surface);
 }
 
 .label {
