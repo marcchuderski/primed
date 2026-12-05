@@ -73,4 +73,19 @@ final class DayController
 
         return Response::json(['day' => $day->toPublic($date === $days->today($user->id))]);
     }
+
+    /**
+     * Marks or unmarks the day as a Gönnertag (D-216), edit window only.
+     *
+     * @param array<string, string> $params
+     */
+    public function flex(Request $request, array $params): Response
+    {
+        $user = $this->c->authenticator()->require($request)->user;
+        $date = $params['date'] ?? '';
+        $days = $this->c->days();
+        $day = $days->setFlexDay($user->id, $date, Input::fromRequest($request)->bool('flex', 'Gönnertag'));
+
+        return Response::json(['day' => $day->toPublic($date === $days->today($user->id))]);
+    }
 }

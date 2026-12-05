@@ -15,6 +15,8 @@ export interface Day {
   targets: Targets;
   /** Left out of the history statistics (D-180). */
   statsExcluded: boolean;
+  /** Gönnertag (D-216). */
+  flexDay?: boolean;
 }
 
 export interface Settings {
@@ -204,6 +206,7 @@ export function parseDay(value: unknown): Day {
       sugar: num(t['sugar']),
     },
     statsExcluded: d['statsExcluded'] === undefined ? false : bool(d['statsExcluded']),
+    flexDay: d['flexDay'] === true,
   };
 }
 
@@ -317,6 +320,12 @@ export async function updateDay(
 /** Leaves the day out of the history statistics or counts it again (D-180); edit window only. */
 export async function setStatsExcluded(date: string, excluded: boolean): Promise<Day> {
   const data = await apiRequest('PUT', `/days/${encodeURIComponent(date)}/stats`, { excluded });
+  return parseDay(record(data)['day']);
+}
+
+/** Marks or unmarks a Gönnertag (D-216); edit window only, clears "left out" when marked. */
+export async function setFlexDay(date: string, flex: boolean): Promise<Day> {
+  const data = await apiRequest('PUT', `/days/${encodeURIComponent(date)}/flex`, { flex });
   return parseDay(record(data)['day']);
 }
 

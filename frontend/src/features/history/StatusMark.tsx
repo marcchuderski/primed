@@ -1,4 +1,4 @@
-import { Check, CircleSlash2 } from 'lucide-react';
+import { Check, CircleSlash2, Hamburger } from 'lucide-react';
 import { STATUS_LABEL, type DayStatus } from '../../domain/history.ts';
 import styles from './History.module.css';
 
@@ -24,6 +24,8 @@ export function StatusMark({ status, size = 28 }: { status: DayStatus; size?: 20
         <Check size={size === 20 ? 12 : 16} strokeWidth={3} aria-hidden="true" />
       ) : status === 'excluded' ? (
         <CircleSlash2 size={size === 20 ? 14 : 18} strokeWidth={2.4} aria-hidden="true" />
+      ) : status === 'flex' ? (
+        <Hamburger size={size === 20 ? 14 : 18} strokeWidth={2.2} aria-hidden="true" />
       ) : (
         <span aria-hidden="true">{status === 'low' ? '↓' : '↑'}</span>
       )}
@@ -35,11 +37,14 @@ export function Legend({
   tolerancePct,
   training = false,
   excluded = false,
+  flex = false,
 }: {
   tolerancePct: number;
   training?: boolean;
   /** Shown only when a day in view is left out (D-180). */
   excluded?: boolean;
+  /** Shown only when a day in view is a Gönnertag (D-216). */
+  flex?: boolean;
 }) {
   return (
     <div className={styles['legend']}>
@@ -55,6 +60,11 @@ export function Legend({
       {excluded && (
         <span>
           <StatusMark status="excluded" size={20} /> nicht mitgezählt
+        </span>
+      )}
+      {flex && (
+        <span>
+          <StatusMark status="flex" size={20} /> Gönnertag
         </span>
       )}
       {training && (

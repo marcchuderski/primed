@@ -1,6 +1,6 @@
-import { CircleSlash2 } from 'lucide-react';
+import { CircleSlash2, Hamburger } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { setStatsExcluded, type Day } from '../../api/days.ts';
+import { setFlexDay, setStatsExcluded, type Day } from '../../api/days.ts';
 import { fetchHistory } from '../../api/history.ts';
 import { Sheet } from '../../components/Sheet/Sheet.tsx';
 import { Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
@@ -12,22 +12,23 @@ import styles from './DayPickerSheet.module.css';
 
 /**
  * Mockup a2b: today and the days of the edit window with kcal and rating; tap opens the day (D-178).
- * ⊘ next to each day leaves it out of the statistics or counts it again (D-180).
+ * ⊘ next to each day leaves it out of the statistics or counts it again (D-180); the burger marks a
+ * Gönnertag (D-216). Both flags exclude each other; the server clears the other one.
  */
 export function DayPickerSheet({
   today,
   selected,
   tolerancePct,
   onPick,
-  onExcludedChange,
+  onFlagsChange,
   onClose,
 }: {
   today: string;
   selected: string;
   tolerancePct: number;
   onPick: (date: string) => void;
-  /** The saved day after ⊘ was toggled. */
-  onExcludedChange: (day: Day) => void;
+  /** The saved day after ⊘ or the Gönnertag was toggled. */
+  onFlagsChange: (day: Day) => void;
   onClose: () => void;
 }) {
   const [days, setDays] = useState<Map<string, HistoryDay> | null>(null);
@@ -55,17 +56,25 @@ export function DayPickerSheet({
     };
   }, [today]);
 
-  function toggleExcluded(day: HistoryDay) {
+  function toggle(day: HistoryDay, flag: 'excluded' | 'flex') {
     setBusy(day.date);
     setError(null);
-    setStatsExcluded(day.date, !day.statsExcluded)
+    const request =
+      flag === 'excluded'
+        ? setStatsExcluded(day.date, !day.statsExcluded)
+        : setFlexDay(day.date, day.flexDay !== true);
+    request
       .then((saved) => {
         setDays((current) =>
           current === null
             ? current
-            : new Map(current).set(day.date, { ...day, statsExcluded: saved.statsExcluded }),
+            : new Map(current).set(day.date, {
+                ...day,
+                statsExcluded: saved.statsExcluded,
+                flexDay: saved.flexDay === true,
+              }),
         );
-        onExcludedChange(saved);
+        onFlagsChange(saved);
       })
       .catch((e: unknown) => {
         setError(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
@@ -84,6 +93,12 @@ export function DayPickerSheet({
         <CircleSlash2 className={styles['inlineIcon']} size={15} strokeWidth={2.4} aria-hidden="true" />
         <span className="visually-hidden">„nicht mitzählen“</span> zählt er nicht mit, z. B. bei Krankheit
         oder Urlaub.
+      </p>
+      <p className={styles['hint']}>
+        <Hamburger className={styles['inlineIcon']} size={15} strokeWidth={2.2} aria-hidden="true" />{' '}
+        Gönnertag: Für Ausnahmen wie Feiern oder Essen gehen.
+        <br />
+        Zählt in die Energiebilanz, nicht in die Bewertung.
       </p>
       {error !== null && (
         <p className={styles['error']} role="alert">
@@ -118,6 +133,7 @@ export function DayPickerSheet({
                       <span className={styles['meta']}>
                         {day.dayTypeName}
                         {day.statsExcluded && ' · nicht mitgezählt'}
+                        {day.flexDay === true && ' · Gönnertag'}
                       </span>
                     )}
                   </span>
@@ -134,11 +150,25 @@ export function DayPickerSheet({
                   <button
                     type="button"
                     className={styles['exclude']}
+                    aria-label={`${formatShortDay(date)} als Gönnertag`}
+                    aria-pressed={day.flexDay === true}
+                    disabled={busy !== null}
+                    onClick={() => {
+                      toggle(day, 'flex');
+                    }}
+                  >
+                    <Hamburger size={20} strokeWidth={2.2} aria-hidden="true" />
+                  </button>
+                )}
+                {day !== undefined && (
+                  <button
+                    type="button"
+                    className={styles['exclude']}
                     aria-label={`${formatShortDay(date)} nicht mitzählen`}
                     aria-pressed={day.statsExcluded}
                     disabled={busy !== null}
                     onClick={() => {
-                      toggleExcluded(day);
+                      toggle(day, 'excluded');
                     }}
                   >
                     <CircleSlash2 size={20} strokeWidth={2.2} aria-hidden="true" />

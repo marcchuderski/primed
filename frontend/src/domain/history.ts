@@ -14,6 +14,8 @@ export interface HistoryDay {
   entryCount: number;
   /** Left out of ratings, sums and averages (D-180). */
   statsExcluded: boolean;
+  /** Gönnertag (D-216): in the kcal sum and energy balance, not in ratings, averages or tiles. Missing = false. */
+  flexDay?: boolean;
   /** kcal by degree of processing (D-190). */
   processing: Processing;
   /** Training start and duration (wall-clock minutes); null on rest days. */
@@ -32,7 +34,7 @@ export interface Meal {
 }
 
 /** "/" for days without entries, "läuft" for today (BRIEFING §11), ⊘ for days left out (D-180). */
-export type DayStatus = KcalRating | 'empty' | 'running' | 'excluded';
+export type DayStatus = KcalRating | 'empty' | 'running' | 'excluded' | 'flex';
 
 /** Screen-reader and legend texts per status. */
 export const STATUS_LABEL: Record<DayStatus, string> = {
@@ -42,6 +44,7 @@ export const STATUS_LABEL: Record<DayStatus, string> = {
   empty: 'keine Einträge',
   running: 'läuft',
   excluded: 'nicht mitgezählt',
+  flex: 'Gönnertag',
 };
 
 export function dayStatus(day: HistoryDay, tolerancePct: number): DayStatus {
@@ -51,15 +54,26 @@ export function dayStatus(day: HistoryDay, tolerancePct: number): DayStatus {
   if (day.statsExcluded) {
     return 'excluded';
   }
+  if (day.flexDay === true && day.entryCount > 0) {
+    return 'flex';
+  }
   if (day.entryCount === 0) {
     return 'empty';
   }
   return rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct);
 }
 
-/** Only finished days with entries that are not left out count towards ratings, sums and averages. */
+/** Only finished days with entries that are not left out count towards sums and the energy balance. */
 export function counts(day: HistoryDay): boolean {
   return !day.isToday && day.entryCount > 0 && !day.statsExcluded;
+}
+
+/**
+ * Counted days that are rated: ratings, tiles, averages of protein, carbs, sugar and fat (D-216).
+ * Gönnertage count in the kcal sum and the balance, but not here.
+ */
+export function rates(day: HistoryDay): boolean {
+  return counts(day) && day.flexDay !== true;
 }
 
 export type BalanceLabel =
@@ -84,7 +98,7 @@ export interface PeriodSummary {
   days: number;
   eaten: Macros;
   targets: Targets;
-  /** kcal eaten − kcal target over the counted days. */
+  /** kcal eaten − kcal target over all counted days, Gönnertage included. */
   balanceKcal: number;
   /** Deviation of the kcal sum from the target sum in percent; null without counted days. */
   deviationPct: number | null;
@@ -93,6 +107,17 @@ export interface PeriodSummary {
   ok: number;
   low: number;
   high: number;
+  /** Rated days only (without Gönnertage): base of the averages and tiles (D-216). */
+  rated: {
+    days: number;
+    eaten: Macros;
+    targets: Targets;
+  };
+  /** Gönnertage among the counted days, and their kcal over target in sum (D-216). */
+  flex: {
+    days: number;
+    overKcal: number;
+  };
 }
 
 const zeroMacros = (): Macros => ({ kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0 });
@@ -100,22 +125,35 @@ const zeroMacros = (): Macros => ({ kcal: 0, protein: 0, carbs: 0, fat: 0, sugar
 export function summarize(days: HistoryDay[], tolerancePct: number): PeriodSummary {
   const eaten = zeroMacros();
   const targets: Targets = { kcal: 0, protein: 0, carbs: 0, sugar: 0 };
+  const ratedEaten = zeroMacros();
+  const ratedTargets: Targets = { kcal: 0, protein: 0, carbs: 0, sugar: 0 };
   const tally = { ok: 0, low: 0, high: 0 };
   let n = 0;
+  let ratedDays = 0;
+  let flexDays = 0;
+  let flexOverKcal = 0;
   for (const day of days) {
     if (!counts(day)) {
       continue;
     }
     n++;
     eaten.kcal += day.eaten.kcal;
-    eaten.protein += day.eaten.protein;
-    eaten.carbs += day.eaten.carbs;
-    eaten.fat += day.eaten.fat;
-    eaten.sugar += day.eaten.sugar;
     targets.kcal += day.targets.kcal;
-    targets.protein += day.targets.protein;
-    targets.carbs += day.targets.carbs;
-    targets.sugar += day.targets.sugar;
+    if (day.flexDay === true) {
+      flexDays++;
+      flexOverKcal += day.eaten.kcal - day.targets.kcal;
+      continue;
+    }
+    ratedDays++;
+    ratedEaten.kcal += day.eaten.kcal;
+    ratedEaten.protein += day.eaten.protein;
+    ratedEaten.carbs += day.eaten.carbs;
+    ratedEaten.fat += day.eaten.fat;
+    ratedEaten.sugar += day.eaten.sugar;
+    ratedTargets.kcal += day.targets.kcal;
+    ratedTargets.protein += day.targets.protein;
+    ratedTargets.carbs += day.targets.carbs;
+    ratedTargets.sugar += day.targets.sugar;
     tally[rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct)]++;
   }
   const deviationPct =
@@ -127,8 +165,10 @@ export function summarize(days: HistoryDay[], tolerancePct: number): PeriodSumma
     balanceKcal: eaten.kcal - targets.kcal,
     deviationPct,
     label: deviationPct === null ? null : classifyBalance(deviationPct, tolerancePct),
-    avgProtein: n === 0 ? null : eaten.protein / n,
+    avgProtein: ratedDays === 0 ? null : ratedEaten.protein / ratedDays,
     ...tally,
+    rated: { days: ratedDays, eaten: ratedEaten, targets: ratedTargets },
+    flex: { days: flexDays, overKcal: flexOverKcal },
   };
 }
 
@@ -281,23 +321,23 @@ export function monthSummaries(days: HistoryDay[], tolerancePct: number): MonthS
 
 /** Daily averages over the counted days of a period (week balance card, D-209); null without counted days. */
 export function periodAverages(summary: PeriodSummary): { eaten: Macros; targets: Targets } | null {
-  if (summary.days === 0) {
+  if (summary.rated.days === 0) {
     return null;
   }
-  const n = summary.days;
+  const n = summary.rated.days;
   return {
     eaten: {
-      kcal: summary.eaten.kcal / n,
-      protein: summary.eaten.protein / n,
-      carbs: summary.eaten.carbs / n,
-      fat: summary.eaten.fat / n,
-      sugar: summary.eaten.sugar / n,
+      kcal: summary.rated.eaten.kcal / n,
+      protein: summary.rated.eaten.protein / n,
+      carbs: summary.rated.eaten.carbs / n,
+      fat: summary.rated.eaten.fat / n,
+      sugar: summary.rated.eaten.sugar / n,
     },
     targets: {
-      kcal: summary.targets.kcal / n,
-      protein: summary.targets.protein / n,
-      carbs: summary.targets.carbs / n,
-      sugar: summary.targets.sugar / n,
+      kcal: summary.rated.targets.kcal / n,
+      protein: summary.rated.targets.protein / n,
+      carbs: summary.rated.targets.carbs / n,
+      sugar: summary.rated.targets.sugar / n,
     },
   };
 }

@@ -296,6 +296,7 @@ export function HistoryScreen({
             tolerancePct={tolerance}
             training={view === 'month'}
             excluded={history.days.some((d) => d.statsExcluded)}
+            flex={history.days.some((d) => d.flexDay === true && d.entryCount > 0)}
           />
         </>
       )}

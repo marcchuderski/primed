@@ -104,7 +104,8 @@ final class DayService
         [$trainingStart, $durationMin] = $this->validateTraining($type, $trainingStart, $durationMin, $settings);
 
         $day = Day::fromType($date, $type, $settings->proteinDefault, $trainingStart, $durationMin, 'manual')
-            ->withStatsExcluded($this->days->find($userId, $date)->statsExcluded ?? false);
+            ->withStatsExcluded($this->days->find($userId, $date)->statsExcluded ?? false)
+            ->withFlexDay($this->days->find($userId, $date)->flexDay ?? false);
         $this->days->save($userId, $day, $this->clock->now());
 
         return $day;
@@ -119,6 +120,18 @@ final class DayService
         $this->days->setStatsExcluded($userId, $date, $excluded, $this->clock->now());
 
         return $day->withStatsExcluded($excluded);
+    }
+
+    /**
+     * Marks or unmarks a Gönnertag (D-216); same edit window. Mutually exclusive with "left out" (D-180):
+     * setting one clears the other, both in this call and in the database.
+     */
+    public function setFlexDay(int $userId, string $date, bool $flex): Day
+    {
+        $day = $this->editableDay($userId, $date);
+        $this->days->setFlexDay($userId, $date, $flex, $this->clock->now());
+
+        return $day->withFlexDay($flex);
     }
 
     public function createDayType(int $userId, DayTypeInput $input): DayType
@@ -308,7 +321,7 @@ final class DayService
         } else {
             $day = $this->fromTemplate($userId, $today, $settings);
         }
-        $day = $day->withStatsExcluded($existing->statsExcluded ?? false);
+        $day = $day->withStatsExcluded($existing->statsExcluded ?? false)->withFlexDay($existing->flexDay ?? false);
 
         if ($existing === null || !$existing->equals($day)) {
             $this->days->save($userId, $day, $this->clock->now());

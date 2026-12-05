@@ -80,6 +80,26 @@ const goodWeek = (): HistoryDay[] => [
 const row = (r: ReturnType<typeof buildInsights>, key: string) => r?.rows.find((x) => x.key === key);
 
 describe('buildInsights', () => {
+  it('leaves Gönnertage out of the rated rows (D-216)', () => {
+    const base = buildInsights(goodWeek(), settings, 'week', 2026);
+    const withFlex = buildInsights(
+      [...goodWeek(), { ...rest('2026-10-17', { kcal: 4200, sugar: 220, fat: 190 }), flexDay: true }],
+      settings,
+      'week',
+      2026,
+    );
+    expect(row(withFlex, 'sugar')?.value).toBe(row(base, 'sugar')?.value);
+    expect(row(withFlex, 'fat')?.value).toBe(row(base, 'fat')?.value);
+    expect(row(withFlex, 'kcal')?.value).toBe(row(base, 'kcal')?.value);
+  });
+
+  it('needs three rated days; Gönnertage do not fill them up (D-216)', () => {
+    const flex = (date: string) => ({ ...rest(date), flexDay: true });
+    expect(
+      buildInsights([rest('2026-10-12'), rest('2026-10-13'), flex('2026-10-14')], settings, 'week', 2026),
+    ).toBeNull();
+  });
+
   it('needs at least three counted days', () => {
     expect(buildInsights([training('2026-10-12'), rest('2026-10-13')], withWeight, 'week', 2026)).toBeNull();
     expect(

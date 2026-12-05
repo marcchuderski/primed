@@ -159,4 +159,12 @@ describe('shortDayTypeName', () => {
     expect(shortDayTypeName('Intensiv / Spiel')).toBe('Spieltag');
     expect(shortDayTypeName('Krafttraining')).toBe('Krafttraining');
   });
+
+  it('does not mention the surplus on a Gönnertag (D-216)', () => {
+    const over = rest({ entryCount: 3, eaten: { ...zero, kcal: 3000, protein: 150 } });
+    expect(greetingLine({ ...over, flexDay: true })).toBe(
+      "Gönnertag. Genieß es, morgen geht's normal weiter.",
+    );
+    expect(greetingLine(over)).not.toContain('Gönnertag');
+  });
 });

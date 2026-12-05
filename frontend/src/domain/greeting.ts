@@ -35,6 +35,8 @@ export interface GreetingInput {
   eaten: Macros;
   entryCount: number;
   tolerancePct?: number;
+  /** Gönnertag (D-216): no hint about being over the target. */
+  flexDay?: boolean;
 }
 
 export function shortDayTypeName(name: string): string {
@@ -86,9 +88,11 @@ export function greetingLine(input: GreetingInput): string {
   if (rating === 'ok' && proteinOpen <= 0) {
     return 'Alles im Rahmen. Stark gemacht.';
   }
-  // 7. Over the calorie target.
+  // 7. Over the calorie target; on a Gönnertag without any hint about it (D-216).
   if (rating === 'high') {
-    return "Kalorien sind durch. Morgen geht's weiter.";
+    return input.flexDay === true
+      ? "Gönnertag. Genieß es, morgen geht's normal weiter."
+      : "Kalorien sind durch. Morgen geht's weiter.";
   }
 
   // 8. Default.

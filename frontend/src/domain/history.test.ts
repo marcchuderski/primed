@@ -138,9 +138,15 @@ describe('periodAverages', () => {
     ok: 2,
     low: 0,
     high: 0,
+    rated: {
+      days: 2,
+      eaten: { kcal: 4000, protein: 300, carbs: 500, fat: 140, sugar: 80 },
+      targets: { kcal: 4200, protein: 300, carbs: 520, sugar: 100 },
+    },
+    flex: { days: 0, overKcal: 0 },
   };
 
-  it('divides sums by the counted days', () => {
+  it('divides sums by the rated days', () => {
     expect(periodAverages(base)).toEqual({
       eaten: { kcal: 2000, protein: 150, carbs: 250, fat: 70, sugar: 40 },
       targets: { kcal: 2100, protein: 150, carbs: 260, sugar: 50 },
@@ -148,6 +154,39 @@ describe('periodAverages', () => {
   });
 
   it('is null without counted days', () => {
-    expect(periodAverages({ ...base, days: 0 })).toBeNull();
+    expect(periodAverages({ ...base, rated: { ...base.rated, days: 0 } })).toBeNull();
+  });
+
+  it('leaves Gönnertage out of the averages (D-216)', () => {
+    const withFlex = summarize(
+      [
+        day('2026-10-17', 2000, 150, { targets: { kcal: 2000, protein: 150, carbs: 200, sugar: 50 } }),
+        day('2026-10-18', 3000, 90, {
+          flexDay: true,
+          targets: { kcal: 2000, protein: 150, carbs: 200, sugar: 50 },
+        }),
+      ],
+      5,
+    );
+    expect(withFlex.balanceKcal).toBe(1000);
+    expect(withFlex.rated.days).toBe(1);
+    expect(periodAverages(withFlex)?.eaten.protein).toBe(150);
+    expect(withFlex.flex).toEqual({ days: 1, overKcal: 1000 });
+  });
+});
+
+describe('Gönnertage in ratings (D-216)', () => {
+  it('shows a Gönnertag with its own status and never as ok/low/high', () => {
+    const flex = day('2026-10-18', 3000, 90, { flexDay: true });
+    expect(dayStatus(flex, 5)).toBe('flex');
+    const s = summarize([flex], 5);
+    expect(s.ok + s.low + s.high).toBe(0);
+    expect(s.rated.days).toBe(0);
+    expect(s.days).toBe(1);
+  });
+
+  it('keeps a Gönnertag in the balance', () => {
+    const s = summarize([day('2026-10-17', 1500, 150), day('2026-10-18', 3000, 90, { flexDay: true })], 5);
+    expect(s.balanceKcal).toBe(4500 - 4000);
   });
 });

@@ -11,7 +11,7 @@
  */
 import { checkpointFor, intensityOf, type Intensity } from './checkpoint.ts';
 import { formatInt } from './format.ts';
-import { classifyBalance, counts, isoWeek, monthName, type HistoryDay } from './history.ts';
+import { classifyBalance, isoWeek, monthName, rates, type HistoryDay } from './history.ts';
 import { toLogicalMinute } from './time.ts';
 import type { CheckpointRule } from './types.ts';
 
@@ -137,7 +137,7 @@ export function buildInsights(
   period: Period,
   year: number,
 ): Insights | null {
-  const days = allDays.filter(counts);
+  const days = allDays.filter(rates);
   if (days.length < MIN_DAYS) {
     return null;
   }
@@ -652,7 +652,7 @@ function weekday(date: string): string {
 function yearPatterns(input: FocusInput): string[] {
   const { s, allDays } = input;
   const byMonth = new Map<string, HistoryDay[]>();
-  for (const d of allDays.filter(counts)) {
+  for (const d of allDays.filter(rates)) {
     const key = d.date.slice(0, 7);
     byMonth.set(key, [...(byMonth.get(key) ?? []), d]);
   }
@@ -704,7 +704,7 @@ function yearPatterns(input: FocusInput): string[] {
     }
   }
   if (s.bodyWeightKg !== null) {
-    const balance = input.kcalPerDay * allDays.filter(counts).length;
+    const balance = input.kcalPerDay * allDays.filter(rates).length;
     const kgDelta = Math.abs(balance) / KCAL_PER_KG;
     out.push(
       `Rechnerisch entspricht deine Jahresbilanz etwa ${dec1(kgDelta)} kg ${balance < 0 ? 'weniger' : 'mehr'}${kgDelta < 1 ? ', also praktisch gehalten' : ''}.`,
@@ -716,7 +716,7 @@ function yearPatterns(input: FocusInput): string[] {
 function monthPatterns(input: FocusInput): string[] {
   const { s, allDays } = input;
   const byWeek = new Map<number, DayFacts[]>();
-  for (const d of allDays.filter(counts)) {
+  for (const d of allDays.filter(rates)) {
     const w = isoWeek(d.date).week;
     byWeek.set(w, [...(byWeek.get(w) ?? []), factsOf(d, s)]);
   }

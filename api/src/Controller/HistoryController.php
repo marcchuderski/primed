@@ -76,6 +76,7 @@ final class HistoryController
                     // sport = supplements; the rest of the kcal has no known NOVA group.
                     'processing' => $t['processing'],
                     'statsExcluded' => $public['statsExcluded'],
+                    'flexDay' => $public['flexDay'],
                     // Training days only: entries with time, so the client can check the pre-workout target (D-215).
                     'meals' => $day->isTraining && $day->trainingStart !== null ? ($meals[$day->date] ?? []) : [],
                 ];

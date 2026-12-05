@@ -16,7 +16,7 @@ final class DayRepository
     }
 
     private const COLUMNS = 'date, day_type_id, day_type_name, is_training, training_start, duration_min,
-                    target_kcal, target_protein, target_carbs, target_sugar, source, stats_excluded';
+                    target_kcal, target_protein, target_carbs, target_sugar, source, stats_excluded, flex_day';
 
     public function find(int $userId, string $date): ?Day
     {
@@ -64,6 +64,7 @@ final class DayRepository
             Row::int($row, 'target_sugar'),
             Row::string($row, 'source'),
             Row::int($row, 'stats_excluded') === 1,
+            Row::int($row, 'flex_day') === 1,
         );
     }
 
@@ -97,11 +98,22 @@ final class DayRepository
         ]);
     }
 
-    /** Sets the statistics flag of an existing day (D-180). */
+    /** Sets the statistics flag of an existing day (D-180); leaving out clears a Gönnertag (D-216). */
     public function setStatsExcluded(int $userId, string $date, bool $excluded, DateTimeImmutable $now): void
     {
-        $this->pdo->prepare('UPDATE days SET stats_excluded = ?, updated_at = ? WHERE user_id = ? AND date = ?')
-            ->execute([$excluded ? 1 : 0, Db::dateTime($now), $userId, $date]);
+        $this->pdo->prepare(
+            'UPDATE days SET stats_excluded = ?, flex_day = IF(?, 0, flex_day), updated_at = ?
+             WHERE user_id = ? AND date = ?',
+        )->execute([$excluded ? 1 : 0, $excluded ? 1 : 0, Db::dateTime($now), $userId, $date]);
+    }
+
+    /** Sets the Gönnertag flag of an existing day (D-216); marking it clears "left out" (D-180). */
+    public function setFlexDay(int $userId, string $date, bool $flex, DateTimeImmutable $now): void
+    {
+        $this->pdo->prepare(
+            'UPDATE days SET flex_day = ?, stats_excluded = IF(?, 0, stats_excluded), updated_at = ?
+             WHERE user_id = ? AND date = ?',
+        )->execute([$flex ? 1 : 0, $flex ? 1 : 0, Db::dateTime($now), $userId, $date]);
     }
 
     /**

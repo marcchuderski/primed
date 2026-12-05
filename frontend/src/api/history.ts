@@ -45,6 +45,7 @@ function parseDay(v: unknown): HistoryDay {
     },
     entryCount: num(d['entryCount']),
     statsExcluded: d['statsExcluded'] === true,
+    flexDay: d['flexDay'] === true,
     processing: parseProcessing(d['processing']),
     trainingStart: optionalNum(d['trainingStart']),
     durationMin: optionalNum(d['durationMin']),

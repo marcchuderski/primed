@@ -21,6 +21,8 @@ final class Day
         public readonly string $source,
         /** Left out of the history statistics (D-180); stored separately, never by save(). */
         public readonly bool $statsExcluded = false,
+        /** Gönnertag (D-216): counts in kcal and energy balance, not in ratings, averages or tiles. */
+        public readonly bool $flexDay = false,
     ) {
     }
 
@@ -39,6 +41,26 @@ final class Day
             $this->targetSugar,
             $this->source,
             $excluded,
+            $excluded ? false : $this->flexDay,
+        );
+    }
+
+    public function withFlexDay(bool $flex): self
+    {
+        return new self(
+            $this->date,
+            $this->dayTypeId,
+            $this->dayTypeName,
+            $this->isTraining,
+            $this->trainingStart,
+            $this->durationMin,
+            $this->targetKcal,
+            $this->targetProtein,
+            $this->targetCarbs,
+            $this->targetSugar,
+            $this->source,
+            $flex ? false : $this->statsExcluded,
+            $flex,
         );
     }
 
@@ -86,6 +108,7 @@ final class Day
             'durationMin' => $this->durationMin,
             'source' => $this->source,
             'statsExcluded' => $this->statsExcluded,
+            'flexDay' => $this->flexDay,
             'targets' => [
                 'kcal' => $this->targetKcal,
                 'protein' => $this->targetProtein,

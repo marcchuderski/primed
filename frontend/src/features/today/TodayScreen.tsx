@@ -4,6 +4,7 @@ import {
   ChevronDown,
   CircleSlash2,
   Dumbbell,
+  Hamburger,
   History,
   Lock,
   Moon,
@@ -205,6 +206,7 @@ export function TodayScreen({
     eaten,
     entryCount: entries.length,
     tolerancePct: settings.tolerancePct,
+    flexDay: day.flexDay === true,
   });
   const ChipIcon = day.isTraining ? Dumbbell : Moon;
   const chipText =
@@ -501,7 +503,7 @@ export function TodayScreen({
             setDayPickerOpen(false);
             onDateChange(picked === dayKey ? null : picked);
           }}
-          onExcludedChange={(saved) => {
+          onFlagsChange={(saved) => {
             setData((current) => (current?.day.date === saved.date ? { ...current, day: saved } : current));
           }}
         />
@@ -616,6 +618,15 @@ function MacroCard({
           <span className={`${styles['rating'] ?? ''} ${styles['excluded'] ?? ''}`}>
             <CircleSlash2 size={14} strokeWidth={2.6} aria-hidden="true" />
             nicht mitgezählt
+          </span>
+        </div>
+      ) : day.flexDay === true ? (
+        // Gönnertag (D-216): targets and bars stay, the pill replaces the rating.
+        <div className={styles['ratingHead']}>
+          <span className={styles['ratingLabel']}>Tagesbilanz</span>
+          <span className={`${styles['rating'] ?? ''} ${styles['flex'] ?? ''}`}>
+            <Hamburger size={14} strokeWidth={2.4} aria-hidden="true" />
+            Gönnertag
           </span>
         </div>
       ) : (
