@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05 – Planung Farbregeln und Aktivität (nur Doku)
+- Entscheidungen D-224 (Farbregeln R1, Primed-Tag), D-225 (Verlauf: Aktivität, Tageszeile mit einem Strich für den kcal-Status), D-226 (lucide-react 1.85.0 für `PersonRunning`).
+- Roadmap 12.6–12.12 (alles noch in 2.3.0, Paket wird neu gebaut); 12.8 Heute wartet auf die Wahl aus H1–H3.
+- Entwürfe `design/proposals/farbregeln/` (Kitchen Sink, Heute) und `design/proposals/verlauf-tageszeile/gesamt.html`; DESIGN §3 Farbrollen als geplant.
+
 ## 2026-12-05 – Version 2.3.0: Gönnertage, Gewicht, Energiebilanz, Einordnung komplett
 - Gönnertage: `days.flex_day` (Migration `026_flex_day`), `PUT /v1/days/{date}/flex`, schließt „nicht mitzählen“ aus; Tagesauswahl mit zwei Symbol-Buttons und Legende, Pill auf Heute, Zeile in der Bilanzkarte, Hinweis ab 15 % Gönnertagen; Bewertung über `rates()`, Summen und Energiebilanz über `counts()` (D-216).
 - Gewicht: Tabelle `body_weights`, Start mit Datum, Ziel, Alltag, Gewicht auf 0,1 kg (Migration `027_body_weights`); `weights` in `GET /v1/history`; Körperdaten-Seite neu (D-217).

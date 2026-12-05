@@ -165,7 +165,7 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
 | 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |
 
-## Phase 12 – Gönnertage, Gewicht und Energiebilanz (Version 2.3.0)
+## Phase 12 – Gönnertage, Gewicht, Energiebilanz, Farbregeln und Aktivität (Version 2.3.0)
 
 Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne Ausreißer die Zielerfüllung verfälschen; Gewichtswirkung gegen den geschätzten Verbrauch statt gegen das Soll. Ein Release-Paket 2.3.0 zusammen mit 11.13–11.15, Auslieferung 05.12.2026 (D-219).
 
@@ -176,6 +176,13 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.3 | Körperdaten: Gewicht als Start, Aktuell, Ziel (alle optional); Änderungen von „Aktuell“ mit Datum im Hintergrund gespeichert, Zeiträume rechnen mit dem damals gültigen Gewicht; Alltag wie im Fragebogen (vorbelegt sitzend); Zahlenfeld 0,1 kg, Startdatum wählbar, Bestand als Start und Aktuell. Migration (D-217, D-218) | fertig (Migration 027) |
 | 12.4 | Verlauf: Zeile „Energiebilanz“ (geschätzter Verbrauch, rechnerisch ± kg, % pro Woche gegen Ziel-Richtung, Waage-Abgleich, Tipp), Zusatzzeile „x Gönnertage · y nicht mitgezählt“, Satz in „Das Wichtigste“ ab Häufung; Bilanzkarte Variante A aus `design/proposals/verlauf-zusammenfassung/bilanzkarte.html` (D-216, D-218) | fertig |
 | 12.5 | Tests, Security Audit, Doku, Referenz-Screens, Version 2.3.0 | fertig (Referenz-Screens wie 11.15) |
+| 12.6 | Tag wählen nach Entwurf Variante C, angezeigter Tag getönt (M1), Markierung von heute ersetzt „läuft“ sofort; Gönnertag-Marke neutral (D-223) | fertig |
+| 12.7 | Farbregeln R1 für die ganze App: Rollen-Tokens, Primed-Tag (`domain/`, nach Toleranz), kcal-Status je Tag nach Ziel-Richtung, Verlauf (bewertete Zeilen, Kacheln, Kalender, Monate im Jahr), Banner grau; DESIGN §3 umstellen (D-224) | geplant (wartet auf Go) |
+| 12.8 | Heute in R1: ruhig, Balken grau, Hinweise in Textfarbe, Farbe nur bei erreicht oder zu viel, Protein nie rot (D-224) | blockiert (Entscheidung offen: Entwurf `design/proposals/farbregeln/heute.html`, H1–H3) |
+| 12.9 | Verlauf Woche: Tageszeile mit Aktivität/Ruhetag statt Tagesart, ein Strich für den kcal-Status, Gönnertag und nicht gezählt grauer Rahmen, heute Füllstand, nur kcal rechts (D-225) | geplant (wartet auf Go) |
+| 12.10 | Verlauf: Karte „Aktivität“ in Woche, Monat und Jahr nach der Bilanzkarte, Zeile in „Das Wichtigste“, Zählung, Anteile, Schnitt, Phasen und Sätze als reine Funktionen mit Tests (D-225) | geplant (wartet auf Go) |
+| 12.11 | lucide-react auf 1.85.0 für `PersonRunning` (D-226) | geplant (wartet auf Go) |
+| 12.12 | Tests, Security Audit, Doku, Changelog, Release-Paket 2.3.0 neu (überschreibt das ausgelieferte Paket) | geplant |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.4.0)
 

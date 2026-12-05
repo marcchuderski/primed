@@ -66,6 +66,23 @@ Bewertet wird nur die **kcal-Bilanz gegen das Tagessoll, Toleranz ±5 %**. Drei 
 - Unter Soll ist kein Fehler (Defizit ist gewollt), über Soll soll erkennbar sein.
 - Kein Grün-Gelb-Rot-Ampelsystem. Orange nie für Status.
 
+### Farbrollen (R1, D-224 · geplant in 2.3.0, ersetzt bei Umsetzung die Regeln oben)
+
+Eine Farbe sagt, ob ein Wert **gut oder schlecht** ist, nicht in welche Richtung. Fünf Rollen, die Farbwerte bleiben die bestehenden Tokens (Oliv, Ocker, Altrosa in gedämpfter Deckkraft, keine Ampel in Vollfarbe). Entwurf: `design/proposals/farbregeln/index.html`.
+
+| Rolle | Farbe | wofür |
+|---|---|---|
+| Primed | `--accent` | Protein, Hauptaktion, Auswahl, Fokus, **Primed-Tag**. Nie für Fehler oder Hinweise |
+| passt | Oliv (`--status-ok-*`) | im Rahmen; bei kcal auch darunter (Ziel abnehmen, halten, ohne Ziel) |
+| zu wenig | Ocker (`--status-low-*`) | wo mehr gut ist: Protein, KH, vor dem Training; bei Ziel „aufbauen“ auch kcal unter Soll |
+| zu viel | Altrosa (`--status-high-*`) | wo weniger gut ist: kcal, Zucker, Fett. Nie Protein |
+| nicht bewertet | `--text-muted` | Gönnertag, nicht gezählt, läuft, Zukunft |
+
+- **Primed-Tag:** kcal höchstens Soll + Toleranz und Protein mindestens Soll − Toleranz (Toleranz aus den Einstellungen, Vorgabe 5 %). Gönnertage und nicht gezählte Tage sind nie Primed-Tage.
+- **kcal-Status eines Tages** (Strich der Tageszeile, Kalender, Kacheln, D-225): Primed-Tag orange, sonst passt (Oliv), zu viel (Altrosa), bei „aufbauen“ unter Soll zu wenig (Ocker).
+- Symbole bleiben neben der Farbe (✓ ↓ ↑), Farbe allein trägt keine Information.
+- **Heute** bleibt ruhig: Balken grau, Hinweise und Ergebniszeile in Textfarbe, Farbe erst bei feststehendem Zustand (erreicht oder zu viel), kein „zu wenig“ während der Tag läuft. Genaue Form offen (Entwurf `design/proposals/farbregeln/heute.html`, H1–H3). Banner „Du bearbeitest …“ grau statt Akzent.
+
 ## 4. Typografie
 
 | Rolle | Schrift | Größe / Gewicht |
