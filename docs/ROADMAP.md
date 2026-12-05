@@ -159,11 +159,36 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | 11.11 | Körpergewicht als eigene Einstellung „Körperdaten“ (D-214) | fertig |
 | 11.10 | Einordnung im Verlauf: „Das Wichtigste“, bewertete Werte, Körperdaten (D-215) | in Arbeit (Kern in 2.2.0; Abschluss-Liste in `design/proposals/verlauf-zusammenfassung/README.md`) |
 | 11.12 | Ausliefern 2.2.0 mit Migration 025 | fertig (2026-11-29) |
-| 11.13 | Fehlende Bausteine der Einordnung: Wendepunkt, Jahreszeit Fett/Winter, Jahres-Trainingstage, Spiel-Vortag, Hinweis zu Gewichtsab- und -zunahme bei Kalorien | geplant |
+| 11.13 | Fehlende Bausteine der Einordnung: Wendepunkt, Jahreszeit Fett/Winter, Jahres-Trainingstage, Spiel-Vortag (der Hinweis zu Gewichtsab- und -zunahme geht in 12.4 auf, D-218) | geplant |
 | 11.14 | Bestehende Texte nach Katalog Abschnitt 5 (Begrüßung, Verarbeitung, Vorschläge) | geplant (vom Nutzer freigegeben) |
-| 11.15 | Tests, Security Audit, Doku (DESIGN, BRIEFING, ARCHITECTURE, Textkatalog), Referenz-Screens, Version 2.2.1 | geplant |
+| 11.15 | Tests, Security Audit, Doku (DESIGN, BRIEFING, ARCHITECTURE, Textkatalog), Referenz-Screens, Version 2.2.1 (Auslieferung 05.12.2026, D-219) | geplant |
 | 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
 | 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |
+
+## Phase 12 – Gönnertage, Gewicht und Energiebilanz (Version 2.3.0)
+
+Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne Ausreißer die Zielerfüllung verfälschen; Gewichtswirkung gegen den geschätzten Verbrauch statt gegen das Soll. Auslieferung 05.12.2026 nach 2.2.1 (D-219).
+
+| ID | Item | Status |
+|---|---|---|
+| 12.1 | Gönnertag: Schalter je Tag (Symbol `Hamburger`), schließt „nicht mitzählen“ aus, Fenster 7 Tage; zählt in kcal-Summe, Bilanz gegen Soll, Energiebilanz und Verarbeitung, nicht in Bewertung ✓/↓/↑, Kacheln, Durchschnittswerte, bewertete Zeilen und „Das Wichtigste“ (D-216) | geplant |
+| 12.2 | Heute an Gönnertagen: Soll, Balken, Checkpoint wie immer, Pill „Gönnertag“ statt Tagesbewertung, Begrüßung ohne Hinweis auf Überschuss (D-216) | geplant |
+| 12.3 | Körperdaten: Gewicht als Start, Aktuell, Ziel (alle optional); Änderungen von „Aktuell“ mit Datum im Hintergrund gespeichert, Zeiträume rechnen mit dem damals gültigen Gewicht; Alltag (sitzend / gemischt / viel auf den Beinen). Migration (D-217, D-218) | geplant |
+| 12.4 | Verlauf: Zeile „Energiebilanz“ (geschätzter Verbrauch, rechnerisch ± kg, % pro Woche gegen Ziel-Richtung, Waage-Abgleich, Tipp), Zusatzzeile „x Gönnertage · y nicht mitgezählt“, Satz in „Das Wichtigste“ ab Häufung; Bilanzkarte Variante A aus `design/proposals/verlauf-zusammenfassung/bilanzkarte.html` (D-216, D-218) | geplant |
+| 12.5 | Tests, Security Audit, Doku, Referenz-Screens, Version 2.3.0 | geplant |
+
+## Phase 13 – Ideen für Vorschläge (Version 2.4.0)
+
+| ID | Item | Status |
+|---|---|---|
+| 13.1 | Ideen-Sammlung statt Live-KI: Kombinationen aus Richtwerten (z. B. „2 Brötchen mit 150 g Magerquark und 1 TL Honig ≈ … kcal · … g P · … g KH“), nach Situation gewählt und skaliert, Tipp öffnet das Mengen-Sheet; Ideen gemeinsam mit dem Nutzer (mag / mag nicht). Offen: E7 (Sammlung statt Live-KI bestätigen), E8 (gemeinsame Grundsammlung oder je Konto) | geplant (Entscheidungen offen) |
+
+## Phase 14 – Verarbeitung (NOVA) prüfen und verbessern (Version 2.5.0)
+
+| ID | Item | Status |
+|---|---|---|
+| 14.1 | Diagnose: Leseabfrage auf dem Server (größte NOVA-4-Quellen, kcal ohne NOVA-Gruppe, Abdeckung); Nutzer empfindet den Anteil als zu hoch | geplant |
+| 14.2 | Je nach Diagnose: E1 NOVA-Gruppe bei eigenen Produkten von Hand setzen (hebt Teil von D-190 auf), E2 „Woher kommt der Anteil?“ (größte NOVA-4-Quellen in der Karte); Grundlage bleibt der kcal-Anteil | geplant (Entscheidungen offen) |
 
 ## Später / vielleicht
 
@@ -173,6 +198,7 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | L.2 | Passkey / 2FA | geplant |
 | L.3 | Schlafenszeit in Vorschlägen | geplant |
 | L.4 | Offline-Modus | geplant |
+| L.5 | Verbrauch aus dem Gewichtstrend kalibrieren (braucht regelmäßiges Wiegen; Grundlage ab 12.3) | geplant |
 
 ## Verworfen
 

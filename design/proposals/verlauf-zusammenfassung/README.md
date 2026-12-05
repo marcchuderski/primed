@@ -10,6 +10,7 @@ Stand: 29.11.2026 · Version 2.2.0 ausgeliefert inkl. Migration 025 · Entscheid
 | [`texte.html`](texte.html) | Textkatalog: Bedingungen, Texte, Quellen, Körperdaten, Vorschläge für bestehende Texte | Abschnitte 1–4 weitgehend umgesetzt, Abschnitt 5 offen (siehe unten) |
 | [`alternativen.html`](alternativen.html) | Darstellungen B–E zur Auswahl | verworfen, A gewählt |
 | [`index.html`](index.html) | früher Entwurf (Zeilen plus Fließtext in eigener Karte) | überholt |
+| [`bilanzkarte.html`](bilanzkarte.html) | Bilanzkarte mit Energiebilanz, Gönnertagen und nicht mitgezählten Tagen (A/B/C, nur Dark) | **Variante A freigegeben** (05.12.2026), Umsetzung in 2.3.0 (Roadmap Phase 12) |
 
 ## Umgesetzt (2.2.0)
 
@@ -25,7 +26,7 @@ Reihenfolge nach CLAUDE.md: erst Funktionen, dann Tests, Security Audit, Doku, S
 
 ### 1. Ausliefern
 - [x] 2.2.0 mit Migration 025 ausgeliefert (2026-11-29), in DEPLOYMENT und CHANGELOG vermerkt.
-- [ ] Restliche Punkte (2–8) später gemeinsam als 2.2.1 ausliefern.
+- [ ] Restliche Punkte (2–8) als 2.2.1 ausliefern (geplant 05.12.2026, D-219); danach 2.3.0 mit Phase 12.
 
 ### 2. Noch nicht umgesetzte Bausteine (Textkatalog)
 - [ ] 4.10 **Wendepunkt** im Jahr (KH an Trainingstagen ab einem Monat dauerhaft im/außerhalb des Bereichs).
@@ -33,11 +34,7 @@ Reihenfolge nach CLAUDE.md: erst Funktionen, dann Tests, Security Audit, Doku, S
 - [ ] 4.10 **Trainings- und Ruhetage übers Jahr** als eigener Satz (bisher greifen die allgemeinen Regeln aus 4.3).
 - [ ] 4.0 **Vortag eines Spiel-/Intensivtags** (KH am Vortag unter Bereich).
 - [ ] 4.7 Überschuss: Bedingung „Training nicht unter Soll“ prüfen (heute: nur, wenn kein Trainingstag-Satz greift).
-- [ ] **Kalorien: Hinweis zu Gewichtsab- und -zunahme** (Wunsch des Nutzers) in der Zeile „Kalorien“ (Bedeutung) und, wenn auffällig, in „Das Wichtigste“, für Defizit **und** Überschuss:
-  - Ohne Gewicht: „Rechnerisch entspricht das etwa {g} g {weniger|mehr} Körpergewicht pro Woche.“ (Ø kcal pro Tag × 7 / 7.700 kcal je kg; Jahr: in kg über den Zeitraum).
-  - Mit Gewicht zusätzlich in % pro Woche mit Einordnung: Abnahme 0,5–1 % pro Woche schont Muskeln (Helms et al. 2014), darüber Hinweis auf Muskel- und Leistungsverlust; Zunahme: Bereich für mageren Aufbau (z. B. 0,25–0,5 % pro Woche, Quelle vor Umsetzung prüfen, etwa Iraki et al. 2019), darüber Hinweis, dass ein größerer Teil als Fett ansetzt.
-  - Innerhalb der Toleranz: „Rechnerisch hältst du dein Gewicht.“
-  - Immer als „rechnerisch“ formulieren (7.700-kcal-Regel ist eine Näherung). Bestehender Satz zum Defizit-Tempo (4.2) wird darin aufgenommen.
+- [x] ~~Kalorien: Hinweis zu Gewichtsab- und -zunahme~~ → geht in der Zeile „Energiebilanz“ auf (gegen geschätzten Verbrauch statt Soll, mit Start/Aktuell/Ziel-Gewicht), Roadmap 12.4, D-218, Entwurf [`bilanzkarte.html`](bilanzkarte.html) Variante A.
 
 ### 3. Bestehende Texte (Katalog Abschnitt 5) – vom Nutzer freigegeben, ohne weitere Rückfrage umsetzen
 - [ ] Begrüßung Regel 4 mit Gewicht: „Starke Einheit. Jetzt {p} g Protein für die Regeneration.“ (0,3 g/kg, gerundet auf 5 g, mindestens 20 g).

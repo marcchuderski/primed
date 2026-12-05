@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verlauf · Bilanzkarte mit Energiebilanz und Gönnertagen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="proposal.css">
+<style>
+  .vt { font: 800 34px/1.05 var(--font-display); letter-spacing: -0.035em; margin: 0; }
+  .nav3 { display: flex; justify-content: space-between; align-items: center; }
+  .nav3 .mid { text-align: center; font-weight: 700; font-size: 16px; }
+  .nav3 .mid small { display: block; font-weight: 500; font-size: 13px; color: var(--text-muted); }
+  .bc { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; background: var(--surface); }
+  .ct { font: 600 12px var(--font-text); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+  .figs { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .big2 { font: 800 36px/1 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .big2 small { font-size: 16px; color: var(--text-muted); }
+  .big2.p { color: var(--accent-text); }
+  .big2.m { font-size: 30px; }
+  .cap2 { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
+  .tiles3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 14px; border-top: 1px solid var(--input-border); }
+  .tl { padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .tl strong { font-size: 20px; font-weight: 800; } .tl span { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .tl.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .tl.low { background: var(--status-low-bg); color: var(--status-low-fg); } .tl.high { background: var(--status-high-bg); color: var(--status-high-fg); }
+  .extra { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--text-muted); }
+  .extra span { display: inline-flex; align-items: center; gap: 6px; }
+  .extra b { color: var(--text); font-weight: 600; }
+  .vlist { display: flex; flex-direction: column; border-top: 1px solid var(--input-border); }
+  .vr { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
+  .vr:last-child { border-bottom: none; padding-bottom: 0; }
+  .vr-head { display: grid; grid-template-columns: 1fr auto 16px; grid-template-areas: "name val chev" "verdict val chev"; column-gap: 10px; align-items: start; }
+  .vr-name { grid-area: name; font-size: 15px; font-weight: 600; line-height: 22px; }
+  .vr-verdict { grid-area: verdict; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
+  .vr-verdict.ok { color: var(--status-ok-fg); } .vr-verdict.low { color: var(--status-low-fg); } .vr-verdict.high { color: var(--status-high-fg); }
+  .vr-val { grid-area: val; font-size: 14px; font-weight: 600; line-height: 22px; text-align: right; }
+  .vr-chev { grid-area: chev; margin-top: 3px; color: var(--text-muted); }
+  .vr.open .vr-chev { rotate: 180deg; }
+  .vr.new .vr-name::after { content: 'neu'; margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: var(--tonal); color: var(--accent-text); font-size: 11px; font-weight: 700; vertical-align: 2px; }
+  .sm { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; font: 800 11px/1 var(--font-text); }
+  .sm.ok { background: var(--status-ok-bg); color: var(--status-ok-fg); } .sm.low { background: var(--status-low-bg); color: var(--status-low-fg); } .sm.high { background: var(--status-high-bg); color: var(--status-high-fg); }
+  .sc { padding-top: 16px; }
+  .sc-track { position: relative; height: 6px; border-radius: 999px; background: var(--bar-track); }
+  .sc-band { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--status-ok-solid, var(--status-ok-fg)); opacity: .55; }
+  .sc-mark { position: absolute; top: -5px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--text); }
+  .sc-mark span { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); font: 700 11px var(--font-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sc-lab { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--text-muted); }
+  .det { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--bg); }
+  .det p { margin: 0; font-size: 14px; line-height: 1.5; }
+  .det .calc { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .det b { font-weight: 700; }
+  .more { font-size: 12px; color: var(--text-muted); text-align: center; padding-top: 4px; }
+</style>
+</head>
+<body class="page">
+<header>
+  <a class="back" href="aufbau.html">← Aufbau (freigegeben)</a>
+  <h1>Bilanzkarte: Zielerfüllung, Energiebilanz und Gönnertage</h1>
+  <span class="badge ok">Variante A freigegeben 05.12.2026 (Symbol: lucide <code>Hamburger</code>)</span>
+  <p class="lead">Beispiel Monat Oktober: 30 Tage, davon 2 nicht mitgezählt und 2 Gönnertage. Soll gegessen bis auf −1.900 kcal, das Soll selbst enthält aber schon ein Defizit: Gegen den geschätzten Verbrauch sind es −6.200 kcal, rechnerisch −0,8 kg. Die Waage sagt −1,0 kg (Start 80,4 kg am 02.10., aktuell 79,4 kg am 28.10., Ziel 76 kg). Die übrigen Zeilen (Vor dem Training, KH, Zucker, Fett) bleiben unverändert und sind hier weggelassen.</p>
+  <label class="toggle"><input type="checkbox" id="notesToggle" checked> Markierungen zeigen</label>
+</header>
+
+<!-- Shared fragments, repeated per variant to keep the mockup static. -->
+
+<template id="a">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:16px">
+    <h1 class="vt">Verlauf</h1>
+    <div class="seg3"><span>Woche</span><span class="on">Monat</span><span>Jahr</span></div>
+    <div class="nav3"><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-left"/></svg></span><span class="mid">Oktober 2026<small>abgeschlossen</small></span><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-right"/></svg></span></div>
+    <section class="bc" style="position:relative"><h2 class="ct">Monatsbilanz</h2>
+      <div class="figs"><div><div class="big2">−1.900 <small>kcal</small></div><div class="cap2">gegen Soll · ausgeglichen</div></div><div style="text-align:right"><div class="big2 p">148 <small>g</small></div><div class="cap2">Ø Protein / 150</div></div></div>
+      <div class="extra"><span><svg class="i" width="14" height="14" stroke-width="2.2"><use href="#hamburger"/></svg><b>2 Gönnertage</b> Ø +1.150 kcal</span><span><svg class="i" width="14" height="14" stroke-width="2.2"><use href="#circle-slash-2"/></svg><b>2</b> nicht mitgezählt</span></div>
+      <div class="tiles3"><div class="tl ok"><strong>17</strong><span>im Rahmen</span></div><div class="tl low"><strong>7</strong><span>unter Soll</span></div><div class="tl high"><strong>2</strong><span>über Soll</span></div></div>
+      <div class="vlist">
+        <div class="vr"><div class="vr-head"><span class="vr-name">Protein</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val">148 g · 1,9 g/kg</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div></div>
+        <div class="vr"><div class="vr-head"><span class="vr-name">Kalorien</span><span class="vr-verdict low"><span class="sm low">↓</span>leichtes Defizit</span><span class="vr-val">−148 kcal/Tag</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:37.5%;width:25%"></div><div class="sc-mark" style="left:35%"><span>−6 %</span></div></div><div class="sc-lab"><span>−20 %</span><span>+20 % · ohne Gönnertage</span></div></div></div>
+        <div class="vr new open"><div class="vr-head"><span class="vr-name">Energiebilanz</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>Abnahme, schonend</span><span class="vr-val">−0,8 kg rechnerisch</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:33.3%;width:33.3%"></div><div class="sc-mark" style="left:16%"><span>0,24 %/Wo</span></div></div><div class="sc-lab"><span>0</span><span>1,5 % pro Woche</span></div></div><div class="det"><p>Gegen deinen geschätzten Verbrauch hast du im Schnitt <b>220 kcal pro Tag weniger</b> gegessen, Gönnertage eingerechnet. Rechnerisch etwa 0,8 kg weniger, die Waage sagt −1,0 kg.</p><p class="calc">Verbrauch Ø 2.860 kcal = Grundumsatz 1.680 × 1,6 (Alltag gemischt) + Training Ø 170 · gegessen Ø 2.640 kcal</p><p><b>Tipp:</b> Bis zum Ziel 76 kg darf es etwas schneller gehen: 0,5–1 % pro Woche schont noch Muskeln, etwa 300–600 kcal am Tag unter Verbrauch.</p></div></div>
+      </div>
+      <span class="n" style="right:-10px;top:-10px">A</span>
+    </section>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<template id="b">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:16px">
+    <h1 class="vt">Verlauf</h1>
+    <div class="seg3"><span>Woche</span><span class="on">Monat</span><span>Jahr</span></div>
+    <div class="nav3"><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-left"/></svg></span><span class="mid">Oktober 2026<small>abgeschlossen</small></span><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-right"/></svg></span></div>
+    <section class="bc" style="position:relative"><h2 class="ct">Monatsbilanz</h2>
+      <div class="figs"><div><div class="big2">−0,8 <small>kg</small></div><div class="cap2">rechnerisch · Waage −1,0 kg</div></div><div style="text-align:right"><div class="big2 p">148 <small>g</small></div><div class="cap2">Ø Protein / 150</div></div></div>
+      <div class="extra"><span><svg class="i" width="14" height="14" stroke-width="2.2"><use href="#hamburger"/></svg><b>2 Gönnertage</b> Ø +1.150 kcal</span><span><svg class="i" width="14" height="14" stroke-width="2.2"><use href="#circle-slash-2"/></svg><b>2</b> nicht mitgezählt</span></div>
+      <div class="tiles3"><div class="tl ok"><strong>17</strong><span>im Rahmen</span></div><div class="tl low"><strong>7</strong><span>unter Soll</span></div><div class="tl high"><strong>2</strong><span>über Soll</span></div></div>
+      <div class="vlist">
+        <div class="vr"><div class="vr-head"><span class="vr-name">Protein</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val">148 g · 1,9 g/kg</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div></div>
+        <div class="vr"><div class="vr-head"><span class="vr-name">Kalorien gegen Soll</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>ausgeglichen</span><span class="vr-val">−1.900 kcal</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:37.5%;width:25%"></div><div class="sc-mark" style="left:35%"><span>−6 %</span></div></div><div class="sc-lab"><span>−20 %</span><span>+20 % · ohne Gönnertage</span></div></div></div>
+        <div class="vr new open"><div class="vr-head"><span class="vr-name">Energiebilanz</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>Abnahme, schonend</span><span class="vr-val">−220 kcal/Tag</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:33.3%;width:33.3%"></div><div class="sc-mark" style="left:16%"><span>0,24 %/Wo</span></div></div><div class="sc-lab"><span>0</span><span>1,5 % pro Woche</span></div></div><div class="det"><p class="calc">Verbrauch Ø 2.860 kcal = Grundumsatz 1.680 × 1,6 (Alltag gemischt) + Training Ø 170 · gegessen Ø 2.640 kcal</p><p><b>Tipp:</b> Bis zum Ziel 76 kg darf es etwas schneller gehen: 0,5–1 % pro Woche schont noch Muskeln.</p></div></div>
+      </div>
+      <span class="n" style="right:-10px;top:-10px">B</span>
+    </section>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<template id="c">
+  <div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+  <div class="shell" style="gap:16px">
+    <h1 class="vt">Verlauf</h1>
+    <div class="seg3"><span>Woche</span><span class="on">Monat</span><span>Jahr</span></div>
+    <div class="nav3"><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-left"/></svg></span><span class="mid">Oktober 2026<small>abgeschlossen</small></span><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#chevron-right"/></svg></span></div>
+    <section class="bc" style="position:relative"><h2 class="ct">Monatsbilanz</h2>
+      <div class="figs"><div><div class="big2 m">−1.900 <small>kcal</small></div><div class="cap2">gegen Soll<br>ausgeglichen</div></div><div style="text-align:right"><div class="big2 m">−0,8 <small>kg</small></div><div class="cap2">gegen Verbrauch<br>rechnerisch · Waage −1,0</div></div></div>
+      <div class="extra"><span><svg class="i" width="14" height="14" stroke-width="2.2"><use href="#hamburger"/></svg><b>2 Gönnertage</b> Ø +1.150 kcal</span><span><svg class="i" width="14" height="14" stroke-width="2.2"><use href="#circle-slash-2"/></svg><b>2</b> nicht mitgezählt</span></div>
+      <div class="tiles3"><div class="tl ok"><strong>17</strong><span>im Rahmen</span></div><div class="tl low"><strong>7</strong><span>unter Soll</span></div><div class="tl high"><strong>2</strong><span>über Soll</span></div></div>
+      <div class="vlist">
+        <div class="vr"><div class="vr-head"><span class="vr-name">Protein</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vr-val">148 g · 1,9 g/kg</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div></div>
+        <div class="vr"><div class="vr-head"><span class="vr-name">Kalorien</span><span class="vr-verdict low"><span class="sm low">↓</span>leichtes Defizit</span><span class="vr-val">−148 kcal/Tag</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div></div>
+        <div class="vr new"><div class="vr-head"><span class="vr-name">Energiebilanz</span><span class="vr-verdict ok"><span class="sm ok"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span>Abnahme, schonend</span><span class="vr-val">0,24 % pro Woche</span><svg class="i vr-chev" width="16" height="16" stroke-width="2.4"><use href="#chevron-down"/></svg></div><div class="sc"><div class="sc-track"><div class="sc-band" style="left:33.3%;width:33.3%"></div><div class="sc-mark" style="left:16%"><span>0,24</span></div></div><div class="sc-lab"><span>0</span><span>1,5 % pro Woche</span></div></div></div>
+      </div>
+      <span class="n" style="right:-10px;top:-10px">C</span>
+    </section>
+  </div>
+  <span class="homeind"></span>
+</template>
+
+<h2 class="variantTitle">A · Soll-Bilanz groß wie bisher, Energiebilanz als neue Zeile (Empfehlung)</h2>
+<div class="frames" data-screen="a" data-tall="true" data-themes="dark"></div>
+<h2 class="variantTitle">B · Gewichtswirkung groß, Soll-Bilanz wandert in die Zeile</h2>
+<div class="frames" data-screen="b" data-tall="true" data-themes="dark"></div>
+<h2 class="variantTitle">C · Beides groß nebeneinander, Ø Protein nur noch als Zeile</h2>
+<div class="frames" data-screen="c" data-tall="true" data-themes="dark"></div>
+
+<section class="notes">
+  <h2>Gemeinsam in allen Varianten</h2>
+  <ol>
+    <li><strong>Zeile unter den großen Zahlen:</strong> Gönnertage (Hamburger) mit Ø kcal über Soll und nicht mitgezählte Tage (⊘). Nur wenn es welche gibt.</li>
+    <li><strong>Kacheln und Ø-Werte ohne Gönnertage:</strong> 17 + 7 + 2 = 26 Tage. Die kcal-Summe gegen Soll enthält die Gönnertage.</li>
+    <li><strong>Energiebilanz</strong> gegen geschätzten Verbrauch (Grundumsatz × Alltag + Training) mit Gönnertagen. Skala in % Körpergewicht pro Woche, Band je nach Ziel: abnehmen 0,5–1 %, aufbauen 0,25–0,5 %, halten ±0,25 %. Ohne vollständige Körperdaten fällt die Zeile weg.</li>
+    <li><strong>Waage:</strong> Liegen zwei Gewichtsangaben ≥ 3 Wochen auseinander, steht „Waage −1,0 kg“ daneben.</li>
+  </ol>
+  <h2>Aufwand</h2>
+  <ol>
+    <li><strong>A:</strong> am geringsten. Die Karte bleibt, eine Zeile (wie die anderen) und die Zusatzzeile kommen dazu.</li>
+    <li><strong>B:</strong> gering. Die großen Zahlen tauschen, und ohne Körperdaten braucht es eine zweite Darstellung (dann wie A).</li>
+    <li><strong>C:</strong> mittel. Neue Aufteilung oben, Ø Protein wird zur Zeile, Referenz-Screens ändern sich stärker.</li>
+  </ol>
+</section>
+<script src="mock.js"></script>
+</body>
+</html>

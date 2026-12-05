@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 – Planung Gönnertage, Gewicht, Energiebilanz (nur Doku)
+- Entscheidungen D-216 (Gönnertage), D-217 (Gewicht Start/Aktuell/Ziel mit Verlauf im Hintergrund), D-218 (Energiebilanz gegen geschätzten Verbrauch), D-219 (Reihenfolge, Releases 2.2.1 und 2.3.0 am 05.12.).
+- Roadmap: Phase 12 (2.3.0), Phase 13 Ideen für Vorschläge (2.4.0), Phase 14 NOVA prüfen (2.5.0), L.5; 11.13 ohne Kalorien-Hinweis.
+- Entwurf `design/proposals/verlauf-zusammenfassung/bilanzkarte.html` (Variante A freigegeben); `mock.js` mit Symbolen `hamburger`, `circle-slash-2` und `data-themes`.
+- BRIEFING §1, §11, §12, §16 ergänzt.
+
 ## 2026-11-29 – Version 2.2.0 ausgeliefert
 - Live inkl. Migration `025_body_data` (Versionen 2.1.0–2.2.0).
 
