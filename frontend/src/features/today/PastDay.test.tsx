@@ -176,8 +176,18 @@ describe('past days (D-176, D-178)', () => {
     const toggle = await within(sheet).findByRole('button', { name: 'Di, 20.10. nicht mitzählen' });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
 
+    expect(within(sheet).getByRole('button', { name: 'Heute · Di, 20.10., läuft' })).toBeInTheDocument();
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    // The flag replaces "läuft" on today right away.
+    expect(
+      within(sheet).getByRole('button', { name: 'Heute · Di, 20.10., nicht mitgezählt' }),
+    ).toBeInTheDocument();
+    // Lifting the flag brings the running state back.
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(within(sheet).getByRole('button', { name: 'Heute · Di, 20.10., läuft' })).toBeInTheDocument();
+    await userEvent.click(toggle);
     const call = fetchMock.mock.calls.find(([input]) => urlOf(input).endsWith('/stats'));
     expect(call?.[1]?.method).toBe('PUT');
 

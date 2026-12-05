@@ -115,7 +115,17 @@ export function DayPickerSheet({
           {dates.map((date, i) => {
             const day = days.get(date);
             const label = i === 0 ? 'Heute' : i === 1 ? 'Gestern' : formatWeekday(date);
-            const status = day === undefined ? null : day.isToday ? 'running' : dayStatus(day, tolerancePct);
+            // Today runs until it is marked: a flag set on today replaces the dashed circle at once.
+            const status =
+              day === undefined
+                ? null
+                : day.isToday
+                  ? day.flexDay === true
+                    ? 'flex'
+                    : day.statsExcluded
+                      ? 'excluded'
+                      : 'running'
+                  : dayStatus(day, tolerancePct);
             // One spoken name instead of the texts read without separators.
             const name = [
               `${i < 2 ? `${label} · ` : ''}${formatShortDay(date)}`,
