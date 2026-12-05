@@ -23,8 +23,8 @@ final class UserSettings
         /** @var array<string, int> */
         public readonly array $thresholds = [],
         public readonly bool $shakesEnabled = true,
-        /** Optional, only used for the pre-workout target (D-188). */
-        public readonly ?int $bodyWeightKg = null,
+        /** Optional current weight, 0.1 kg (D-188, D-217); null = switched off, history is kept. */
+        public readonly ?float $bodyWeightKg = null,
         /** Carbs of the current rest day type; training intensity = difference to it (D-188). */
         public readonly ?int $restDayCarbs = null,
         /** Processing analysis in the history shown (D-195). */
@@ -36,6 +36,12 @@ final class UserSettings
         public readonly ?int $birthYear = null,
         /** 'female' | 'male' | null */
         public readonly ?string $sex = null,
+        /** Start weight with its date, goal weight (D-217). */
+        public readonly ?float $startWeightKg = null,
+        public readonly ?string $startWeightDate = null,
+        public readonly ?float $goalWeightKg = null,
+        /** Everyday activity without training (D-218): 'sitting' | 'standing' | 'heavy'. */
+        public readonly string $activityLevel = 'sitting',
     ) {
     }
 
@@ -65,6 +71,10 @@ final class UserSettings
             'heightCm' => $this->heightCm,
             'birthYear' => $this->birthYear,
             'sex' => $this->sex,
+            'startWeightKg' => $this->startWeightKg,
+            'startWeightDate' => $this->startWeightDate,
+            'goalWeightKg' => $this->goalWeightKg,
+            'activityLevel' => $this->activityLevel,
             'restDayCarbs' => $this->restDayCarbs,
             'processingEnabled' => $this->processingEnabled,
         ];

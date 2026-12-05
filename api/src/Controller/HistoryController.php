@@ -6,6 +6,7 @@ namespace Primed\Controller;
 
 use DateTimeImmutable;
 use Primed\Container;
+use Primed\Day\BodyWeightRepository;
 use Primed\Day\Day;
 use Primed\Day\LogicalCalendar;
 use Primed\Entry\EntryRepository;
@@ -52,6 +53,8 @@ final class HistoryController
 
         return Response::json([
             'today' => $result['today'],
+            // Changes of the current weight (D-217); the client picks the weight valid on each day.
+            'weights' => (new BodyWeightRepository($this->c->pdo()))->all($user->id),
             'days' => array_map(static function (Day $day) use ($totals, $meals, $empty, $result): array {
                 $t = $totals[$day->date] ?? $empty;
                 $public = $day->toPublic($day->date === $result['today']);

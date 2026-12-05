@@ -6,6 +6,8 @@ namespace Primed\Controller;
 
 use Primed\Auth\User;
 use Primed\Container;
+use Primed\Day\BodyWeightRepository;
+use Primed\Day\LogicalCalendar;
 use Primed\Day\SettingsRepository;
 use Primed\Food\FoodRepository;
 use Primed\Http\HttpException;
@@ -74,8 +76,22 @@ final class SettingsController
                 'Frühester Checkpoint',
             );
         }
+        // Weight as start, current and goal, 0.1 kg (D-217); null switches the current weight off.
+        $weightToday = null;
         if ($input->has('bodyWeightKg')) {
-            $values['body_weight_kg'] = $input->nullableInt('bodyWeightKg', 30, 250, 'Körpergewicht');
+            $weightToday = self::weight($input, 'bodyWeightKg', 'Körpergewicht');
+            $values['body_weight_kg'] = $weightToday;
+        }
+        if ($input->has('startWeightKg')) {
+            $start = self::weight($input, 'startWeightKg', 'Startgewicht');
+            $values['start_weight_kg'] = $start;
+            $values['start_weight_date'] = $start === null ? null : $this->startDate($input, $user->id);
+        }
+        if ($input->has('goalWeightKg')) {
+            $values['goal_weight_kg'] = self::weight($input, 'goalWeightKg', 'Zielgewicht');
+        }
+        if ($input->has('activityLevel')) {
+            $values['activity_level'] = $input->enum('activityLevel', ['sitting', 'standing', 'heavy'], 'Alltag');
         }
         // Optional body data (D-215); null clears a value.
         if ($input->has('heightCm')) {
@@ -154,6 +170,15 @@ final class SettingsController
                 }
             }
         }
+        if ($weightToday !== null) {
+            $today = $this->c->days()->today($user->id);
+            (new BodyWeightRepository($this->c->pdo()))->upsert($user->id, $today, $weightToday, $now);
+            // The first weight also becomes the start (D-217), unless a start is given in the same request.
+            if (!$input->has('startWeightKg') && $settings->get($user->id)->startWeightKg === null) {
+                $values['start_weight_kg'] = $weightToday;
+                $values['start_weight_date'] = $today;
+            }
+        }
         $settings->update($user->id, $values, $now);
 
         if ($input->has('proteinDefault')) {
@@ -162,6 +187,35 @@ final class SettingsController
         }
 
         return Response::json(['settings' => $this->publicSettings($user)]);
+    }
+
+    /** Weight in kg, 30–250, at most one decimal; null allowed. */
+    private static function weight(Input $input, string $field, string $label): ?float
+    {
+        if ($input->isNull($field)) {
+            return null;
+        }
+        $kg = $input->number($field, 30, 250, $label);
+        if (abs($kg * 10 - round($kg * 10)) > 1e-6) {
+            throw Input::invalid(sprintf('%s geht auf 0,1 kg genau.', $label));
+        }
+
+        return round($kg, 1);
+    }
+
+    /** Date of the start weight: a valid day, not in the future (D-217). */
+    private function startDate(Input $input, int $userId): string
+    {
+        $date = $input->has('startWeightDate') ? $input->text('startWeightDate', 10, 10, 'Startdatum') : '';
+        $today = $this->c->days()->today($userId);
+        if ($date === '') {
+            return $today;
+        }
+        if (!LogicalCalendar::isValidDate($date) || $date > $today) {
+            throw Input::invalid('Das Startdatum muss ein gültiger Tag sein, nicht in der Zukunft.');
+        }
+
+        return $date;
     }
 
     private static function stepped(int $value, int $step, string $label): int

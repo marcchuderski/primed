@@ -59,7 +59,8 @@ final class SettingsFlowTest extends ApiTestCase
         self::assertIsArray($cleared);
         self::assertNull($cleared['bodyWeightKg']);
 
-        foreach ([29, 251, 77.5, '77', true] as $value) {
+        // 0.1 kg steps since D-217; finer values, strings and booleans are rejected.
+        foreach ([29, 251, 77.55, '77', true] as $value) {
             self::assertSame(
                 422,
                 $this->call('PATCH', '/api/v1/settings', ['bodyWeightKg' => $value])->status,

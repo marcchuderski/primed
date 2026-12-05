@@ -26,6 +26,7 @@ final class SettingsRepository
     /** Columns that may be changed via update(); never derived from user input. */
     private const UPDATABLE = [
         'body_weight_kg', 'height_cm', 'birth_year', 'sex',
+        'start_weight_kg', 'start_weight_date', 'goal_weight_kg', 'activity_level',
         'checkpoint_offset_min', 'checkpoint_pct', 'earliest_checkpoint_min', 'earliest_training_min',
         'tolerance_pct', 'shakes_enabled', 'processing_enabled',
         'ai_enabled', 'protein_powder_food_id', 'shake_powder_g',
@@ -45,7 +46,7 @@ final class SettingsRepository
                     checkpoint_pct, earliest_checkpoint_min, day_boundary_min,
                     protein_powder_food_id, shake_powder_g, shake_liquid_milk_low, shake_liquid_milk_high,
                     shake_liquid_water, tolerance_pct, shakes_enabled, processing_enabled, ai_enabled, body_weight_kg,
-                    height_cm, birth_year, sex,
+                    height_cm, birth_year, sex, start_weight_kg, start_weight_date, goal_weight_kg, activity_level,
                     (SELECT dt.carbs FROM day_types dt
                       WHERE dt.user_id = us.user_id AND dt.system_key = \'rest\' AND dt.deleted_at IS NULL
                       LIMIT 1) AS rest_day_carbs, '
@@ -80,13 +81,17 @@ final class SettingsRepository
                 array_map(static fn (string $column): int => Row::int($row, $column), array_values(self::THRESHOLDS)),
             ),
             Row::int($row, 'shakes_enabled') === 1,
-            ($row['body_weight_kg'] ?? null) === null ? null : Row::int($row, 'body_weight_kg'),
+            Row::nullableFloat($row, 'body_weight_kg'),
             ($row['rest_day_carbs'] ?? null) === null ? null : Row::int($row, 'rest_day_carbs'),
             Row::int($row, 'processing_enabled') === 1,
             Row::int($row, 'ai_enabled') === 1,
             ($row['height_cm'] ?? null) === null ? null : Row::int($row, 'height_cm'),
             ($row['birth_year'] ?? null) === null ? null : Row::int($row, 'birth_year'),
             ($row['sex'] ?? null) === null ? null : Row::string($row, 'sex'),
+            Row::nullableFloat($row, 'start_weight_kg'),
+            Row::nullableString($row, 'start_weight_date'),
+            Row::nullableFloat($row, 'goal_weight_kg'),
+            Row::string($row, 'activity_level'),
         );
     }
 
@@ -97,7 +102,7 @@ final class SettingsRepository
     }
 
     /**
-     * @param array<string, int|string|null> $values column => value; columns must be in the allowlist
+     * @param array<string, int|float|string|null> $values column => value; columns must be in the allowlist
      */
     public function update(int $userId, array $values, DateTimeImmutable $now): void
     {
