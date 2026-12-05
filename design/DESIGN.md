@@ -81,7 +81,8 @@ Eine Farbe sagt, ob ein Wert **gut oder schlecht** ist, nicht in welche Richtung
 - **Primed-Tag:** kcal höchstens Soll + Toleranz und Protein mindestens Soll − Toleranz (Toleranz aus den Einstellungen, Vorgabe 5 %). Gönnertage und nicht gezählte Tage sind nie Primed-Tage.
 - **kcal-Status eines Tages** (Strich der Tageszeile, Kalender, Kacheln, D-225): Primed-Tag orange, sonst passt (Oliv), zu viel (Altrosa), bei „aufbauen“ unter Soll zu wenig (Ocker).
 - Symbole bleiben neben der Farbe (✓ ↓ ↑), Farbe allein trägt keine Information.
-- **Heute** bleibt ruhig: Balken grau, Hinweise und Ergebniszeile in Textfarbe, Farbe erst bei feststehendem Zustand (erreicht oder zu viel), kein „zu wenig“ während der Tag läuft. Genaue Form offen: Entwurf `design/proposals/farbregeln/heute2.html`, A („+150“ am Ende des vollen Balkens) oder B (kleines Symbol neben dem Balken, vor 19 Uhr nur bei vollem Balken, ab 19 Uhr bei allen); H1–H3 in `heute.html` waren zu bunt, ein geteilter Balken für den Überschuss entfällt. Banner „Du bearbeitest …“ grau statt Akzent.
+- **Heute** (D-227): Balken grau wie bisher, keine Statusfarbe an Balken oder Zahlen. Kleine Symbole (✓ ↓ ↑, nur das Symbol farbig) neben **allen** Balken, sobald es 20:00 Uhr ist oder Kalorien, Protein oder KH das Soll erreichen; vorher volle Balkenlänge ohne Symbole. Protein nie ↑, Zucker und Fett nie ↓, KH über Soll an Trainingstagen ✓. Vergangene Tage immer mit Symbolen, Gönnertage und nicht gezählte nie. Banner „Du bearbeitest …“ grau.
+- **Tage ohne Einträge** (D-228): nach Tagesende automatisch „nicht gezählt“ (`CircleSlash2`) statt „/“, abgeleitet, nicht gespeichert.
 
 ## 4. Typografie
 

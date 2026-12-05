@@ -2,7 +2,8 @@
 
 ## 2026-12-05 – Planung Farbregeln und Aktivität (nur Doku)
 - Entscheidungen D-224 (Farbregeln R1, Primed-Tag), D-225 (Verlauf: Aktivität, Tageszeile mit einem Strich für den kcal-Status), D-226 (lucide-react 1.85.0 für `PersonRunning`).
-- Roadmap 12.6–12.12 (alles noch in 2.3.0, Paket wird neu gebaut); 12.8 Heute wartet auf die Wahl aus H1–H3.
+- D-227 (Heute: Symbole neben den Balken ab 20 Uhr oder erstem erreichten Soll), D-228 (Tage ohne Einträge automatisch „nicht gezählt“); D-225 präzisiert (ein Wort je Tageszeile, ohne Symbole, Werte oben bündig).
+- Roadmap 12.6–12.13 (alles noch in 2.3.0, Paket wird neu gebaut).
 - Entwürfe `design/proposals/farbregeln/` (Kitchen Sink, Heute) und `design/proposals/verlauf-tageszeile/gesamt.html`; DESIGN §3 Farbrollen als geplant.
 
 ## 2026-12-05 – Version 2.3.0: Gönnertage, Gewicht, Energiebilanz, Einordnung komplett
