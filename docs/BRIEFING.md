@@ -289,5 +289,6 @@ Alle ursprünglich offenen Punkte wurden am 17.10.2026 mit dem Nutzer geklärt u
 9. **Vorschläge (Phase 13):** E7 Ideen-Sammlung aus Richtwerten statt Live-KI bestätigen; E8 gemeinsame Grundsammlung oder je Konto (D-219).
 10. **Verarbeitung (Phase 14):** nach der Diagnose E1 NOVA-Gruppe von Hand korrigierbar (hebt Teil von D-190 auf), E2 „Woher kommt der Anteil?“ in der Karte (D-219).
 11. ~~Texte für Gönnertage und Urteile der Energiebilanz~~ – freigegeben (D-216, D-218).
-12. **Primed-Kachel (12.7):** Platzierung offen: eigene Kachel in der Bilanzkarte, Zeile darunter oder nur im Kalender (D-224).
-13. **Aktivität (12.10):** Zeile in „Das Wichtigste“ in reduzierter Form und Vergleich zum Vormonat im Monatssatz bestätigen (D-225).
+12. **Primed-Tag bei „aufbauen“:** zählt ein Tag unter Soll − Toleranz mit erreichtem Protein als Primed-Tag? D-224 sagt „kcal höchstens Soll + Toleranz“, bei „aufbauen“ ist das Defizit aber „zu wenig“. Umgesetzt: kein Primed-Tag.
+13. **Tagesart-Chip auf Heute:** `Dumbbell` wie bisher oder `PersonRunning` wie im Entwurf `heute2.html`?
+14. **Heute als Gönnertag oder nicht gezählt in der Woche:** Strich als Füllstand (läuft) oder grauer Rahmen?

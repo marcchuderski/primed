@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05 – Prüfung 2.3.0: Abweichungen dokumentiert
+- Prüfung von 12.6–12.13 gegen D-223–D-228 und die freigegebenen Entwürfe: Status korrigiert (12.6–12.10, 12.12, 12.13 wieder in Arbeit), Nacharbeit als 12.14–12.24.
+- Primed-Kacheln und Aktivitätszeile in „Das Wichtigste“ waren im Entwurf `gesamt.html` bereits freigegeben und nicht offen; offene Punkte in BRIEFING §16 berichtigt.
+- Woche: Tageszeile nach K2 mit Strich links (Commit `17c4037`); D-229 (zwei Zeilen, ruhiges Gönnertag-Feld).
+
 ## 2026-12-05 – Version 2.3.0 neu gebaut: Farbregeln, Heute-Symbole, Verlauf, Aktivität
 - Farbregeln R1 (D-224): passt für Defizite (außer Ziel „aufbauen“, dort zu wenig), Primed-Tag bei kcal im Rahmen und Protein im Ziel, Gönnertage und nicht gezählte nie Primed; Begrüßung folgt derselben Regel; Banner „Du bearbeitest …“ grau.
 - Heute: Symbole ✓ ↓ ↑ neben den Balken ab 20:00 Uhr oder sobald ein Ziel erreicht ist (D-227).
