@@ -178,7 +178,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.5 | Tests, Security Audit, Doku, Referenz-Screens, Version 2.3.0 | fertig (Referenz-Screens wie 11.15) |
 | 12.6 | Tag wählen nach Entwurf Variante C, angezeigter Tag getönt (M1), Markierung von heute ersetzt „läuft“ sofort; Gönnertag-Marke neutral (D-223) | fertig |
 | 12.7 | Farbregeln R1 für die ganze App: Rollen-Tokens, Primed-Tag (`domain/`, nach Toleranz), kcal-Status je Tag nach Ziel-Richtung, Verlauf (bewertete Zeilen, Kacheln, Kalender, Monate im Jahr), Banner grau; DESIGN §3 umstellen (D-224) | geplant (wartet auf Go) |
-| 12.8 | Heute in R1: ruhig, Balken grau, Hinweise in Textfarbe, Farbe nur bei erreicht oder zu viel, Protein nie rot (D-224) | blockiert (Entscheidung offen: Entwurf `design/proposals/farbregeln/heute.html`, H1–H3) |
+| 12.8 | Heute in R1: ruhig, Balken grau, Hinweise in Textfarbe, Farbe nur bei erreicht oder zu viel, Protein nie rot (D-224) | blockiert (Entscheidung offen: Entwurf `design/proposals/farbregeln/heute2.html`, A oder B) |
 | 12.9 | Verlauf Woche: Tageszeile mit Aktivität/Ruhetag statt Tagesart, ein Strich für den kcal-Status, Gönnertag und nicht gezählt grauer Rahmen, heute Füllstand, nur kcal rechts (D-225) | geplant (wartet auf Go) |
 | 12.10 | Verlauf: Karte „Aktivität“ in Woche, Monat und Jahr nach der Bilanzkarte, Zeile in „Das Wichtigste“, Zählung, Anteile, Schnitt, Phasen und Sätze als reine Funktionen mit Tests (D-225) | geplant (wartet auf Go) |
 | 12.11 | lucide-react auf 1.85.0 für `PersonRunning` (D-226) | geplant (wartet auf Go) |

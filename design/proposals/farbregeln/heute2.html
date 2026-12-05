@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heute · Überschuss und Status, ruhig</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../verlauf-zusammenfassung/proposal.css">
+<style>
+  .hb .hh { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; margin-bottom: 8px; } .hb .hh b { font-weight: 600; } .hb .hh small { color: var(--text-muted); }
+  .hb .hh > span { font-variant-numeric: tabular-nums; } .nv { font-weight: 600; }
+  .hrow { display: flex; align-items: center; gap: 8px; }
+  .ht { position: relative; flex: 1; height: 12px; border-radius: 999px; background: var(--bar-track); }
+  .hf { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--bar-fill); }
+  .prot .ht { background: var(--accent-track); } .prot .hf { background: var(--accent-fill); } .prot .hh b, .prot .nv { color: var(--accent-text); }
+  .sm .hh { font-size: 13px; color: var(--text-muted); margin-bottom: 7px; } .sm .ht { height: 6px; } .sm .nv { color: var(--text); }
+  .mk3 { position: absolute; top: -5px; width: 3px; height: 22px; margin-left: -1.5px; border-radius: 2px; background: var(--accent); }
+  .small2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .res { display: flex; flex-direction: column; padding-top: 10px; border-top: 1px solid var(--divider); } .rl { font-size: 13px; color: var(--text-muted); } .rv { font-size: 15px; font-weight: 600; }
+  .actrow { display: flex; gap: 10px; }
+  /* A: "+150" after the full bar, in text colour */
+  .plus { flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .sm .plus { font-size: 12px; }
+  /* B: icon slot after every bar, always reserved so bars never jump */
+  .slot { flex-shrink: 0; width: 18px; display: flex; justify-content: center; } .slot.s { width: 14px; }
+  .si { display: flex; }
+  .si.good { color: var(--status-ok-fg); } .si.primed { color: var(--accent-text); } .si.over { color: var(--status-high-fg); } .si.short { color: var(--status-low-fg); }
+</style>
+</head>
+<body class="page">
+<header>
+  <a class="back" href="heute.html">← Heute H1–H3 (zu bunt)</a>
+  <h1>Heute: Überschuss und Status, ruhig</h1>
+  <span class="badge trade">Zur Freigabe · nur Dark</span>
+  <p class="lead">Heute bleibt wie jetzt: Balken grau, Protein orange, Trainings-Marker orange, Zahlen und Hinweise in Textfarbe. Kein geteilter Balken für den Überschuss, der Marker ist schon im Balken. Zwei Wege, Überschuss und Status zu zeigen.</p>
+</header>
+<template id="Amittag" data-label="A · 13:10 · nichts voll"><div class="statusbar"><span>13:10</span><span class="island"></span><span>●●●</span></div><div class="shell" style="gap:18px"><div class="topnav"><nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+<div><h1 class="hello">Hey Marc</h1><p class="greeting">Noch 3 Stunden bis zum Pre-Workout. Plane etwa 60 g Kohlenhydrate ein.</p></div>
+<div class="chips"><span class="chip date">Sa, 05.12.</span><span class="chip"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#person-running"/></svg> Spieltag</span></div>
+<section class="card"><div class="hb"><div class="hh"><b>Kalorien</b><span><span class="nv">1.420</span> <small>/ 2.900 kcal</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:49%"></i></div></div></div><div class="hb prot"><div class="hh"><b>Protein</b><span><span class="nv">98</span> <small>/ 160 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:61%"></i></div></div></div><div class="hb"><div class="hh"><b>Kohlenhydrate</b><span><span class="nv">180</span> <small>/ 420 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:43%"></i><i class="mk3" style="left:70%"></i></div></div></div><div class="small2"><div class="hb sm"><div class="hh"><b>Zucker</b><span><span class="nv">30</span> <small>/ ~70 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:43%"></i></div></div></div><div class="hb sm"><div class="hh"><b>Fett</b><span><span class="nv">48</span> <small>/ ~85 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:56%"></i></div></div></div></div><div class="res"><span class="rl">Bis 17:00 Uhr noch</span><span class="rv">114 g KH · 62 g Protein</span></div></section>
+<div class="actrow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#search"/></svg> Suchen</span><span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#plus"/></svg> Eintragen</span></div>
+</div><span class="homeind"></span></template>
+<template id="Bmittag" data-label="B · 13:10 · nichts voll"><div class="statusbar"><span>13:10</span><span class="island"></span><span>●●●</span></div><div class="shell" style="gap:18px"><div class="topnav"><nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+<div><h1 class="hello">Hey Marc</h1><p class="greeting">Noch 3 Stunden bis zum Pre-Workout. Plane etwa 60 g Kohlenhydrate ein.</p></div>
+<div class="chips"><span class="chip date">Sa, 05.12.</span><span class="chip"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#person-running"/></svg> Spieltag</span></div>
+<section class="card"><div class="hb"><div class="hh"><b>Kalorien</b><span><span class="nv">1.420</span> <small>/ 2.900 kcal</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:49%"></i></div><span class="slot"></span></div></div><div class="hb prot"><div class="hh"><b>Protein</b><span><span class="nv">98</span> <small>/ 160 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:61%"></i></div><span class="slot"></span></div></div><div class="hb"><div class="hh"><b>Kohlenhydrate</b><span><span class="nv">180</span> <small>/ 420 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:43%"></i><i class="mk3" style="left:70%"></i></div><span class="slot"></span></div></div><div class="small2"><div class="hb sm"><div class="hh"><b>Zucker</b><span><span class="nv">30</span> <small>/ ~70 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:43%"></i></div><span class="slot s"></span></div></div><div class="hb sm"><div class="hh"><b>Fett</b><span><span class="nv">48</span> <small>/ ~85 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:56%"></i></div><span class="slot s"></span></div></div></div><div class="res"><span class="rl">Bis 17:00 Uhr noch</span><span class="rv">114 g KH · 62 g Protein</span></div></section>
+<div class="actrow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#search"/></svg> Suchen</span><span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#plus"/></svg> Eintragen</span></div>
+</div><span class="homeind"></span></template>
+<template id="Bnachm" data-label="B · 15:30 · Protein voll"><div class="statusbar"><span>15:30</span><span class="island"></span><span>●●●</span></div><div class="shell" style="gap:18px"><div class="topnav"><nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+<div><h1 class="hello">Hey Marc</h1><p class="greeting">Noch 1½ Stunden bis zum Pre-Workout. Plane etwa 45 g Kohlenhydrate ein.</p></div>
+<div class="chips"><span class="chip date">Sa, 05.12.</span><span class="chip"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#person-running"/></svg> Spieltag</span></div>
+<section class="card"><div class="hb"><div class="hh"><b>Kalorien</b><span><span class="nv">2.180</span> <small>/ 2.900 kcal</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:75%"></i></div><span class="slot"></span></div></div><div class="hb prot"><div class="hh"><b>Protein</b><span><span class="nv">161</span> <small>/ 160 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:100%"></i></div><span class="slot"><span class="si primed"><svg class="i" width="14" height="14" stroke-width="3.2"><use href="#check"/></svg></span></span></div></div><div class="hb"><div class="hh"><b>Kohlenhydrate</b><span><span class="nv">250</span> <small>/ 420 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:60%"></i><i class="mk3" style="left:70%"></i></div><span class="slot"></span></div></div><div class="small2"><div class="hb sm"><div class="hh"><b>Zucker</b><span><span class="nv">38</span> <small>/ ~70 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:54%"></i></div><span class="slot s"></span></div></div><div class="hb sm"><div class="hh"><b>Fett</b><span><span class="nv">64</span> <small>/ ~85 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:75%"></i></div><span class="slot s"></span></div></div></div><div class="res"><span class="rl">Bis 17:00 Uhr noch</span><span class="rv">44 g KH · Protein erreicht</span></div></section>
+<div class="actrow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#search"/></svg> Suchen</span><span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#plus"/></svg> Eintragen</span></div>
+</div><span class="homeind"></span></template>
+<template id="Aabend" data-label="A · 20:30 · abends"><div class="statusbar"><span>20:30</span><span class="island"></span><span>●●●</span></div><div class="shell" style="gap:18px"><div class="topnav"><nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+<div><h1 class="hello">Hey Marc</h1><p class="greeting">Kalorien über dem Soll. Kein Drama, die Woche zählt.</p></div>
+<div class="chips"><span class="chip date">Sa, 05.12.</span><span class="chip"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#person-running"/></svg> Spieltag</span></div>
+<section class="card"><div class="hb"><div class="hh"><b>Kalorien</b><span><span class="nv">3.050</span> <small>/ 2.900 kcal</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:100%"></i></div><span class="plus">+150</span></div></div><div class="hb prot"><div class="hh"><b>Protein</b><span><span class="nv">172</span> <small>/ 160 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:100%"></i></div><span class="plus">+12</span></div></div><div class="hb"><div class="hh"><b>Kohlenhydrate</b><span><span class="nv">380</span> <small>/ 420 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:90%"></i><i class="mk3" style="left:70%"></i></div></div></div><div class="small2"><div class="hb sm"><div class="hh"><b>Zucker</b><span><span class="nv">52</span> <small>/ ~70 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:74%"></i></div></div></div><div class="hb sm"><div class="hh"><b>Fett</b><span><span class="nv">92</span> <small>/ ~85 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:100%"></i></div><span class="plus">+7</span></div></div></div><div class="res"><span class="rl">Checkpoint 17:00 Uhr</span><span class="rv">Alles erreicht</span></div></section>
+<div class="actrow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#search"/></svg> Suchen</span><span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#plus"/></svg> Eintragen</span></div>
+</div><span class="homeind"></span></template>
+<template id="Babend" data-label="B · 20:30 · ab 19 Uhr"><div class="statusbar"><span>20:30</span><span class="island"></span><span>●●●</span></div><div class="shell" style="gap:18px"><div class="topnav"><nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+<div><h1 class="hello">Hey Marc</h1><p class="greeting">Kalorien über dem Soll. Kein Drama, die Woche zählt.</p></div>
+<div class="chips"><span class="chip date">Sa, 05.12.</span><span class="chip"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#person-running"/></svg> Spieltag</span></div>
+<section class="card"><div class="hb"><div class="hh"><b>Kalorien</b><span><span class="nv">3.050</span> <small>/ 2.900 kcal</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:100%"></i></div><span class="slot"><span class="si over"><svg class="i" width="14" height="14" stroke-width="2.8"><use href="#arrow-up"/></svg></span></span></div></div><div class="hb prot"><div class="hh"><b>Protein</b><span><span class="nv">172</span> <small>/ 160 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:100%"></i></div><span class="slot"><span class="si primed"><svg class="i" width="14" height="14" stroke-width="3.2"><use href="#check"/></svg></span></span></div></div><div class="hb"><div class="hh"><b>Kohlenhydrate</b><span><span class="nv">380</span> <small>/ 420 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:90%"></i><i class="mk3" style="left:70%"></i></div><span class="slot"><span class="si short"><svg class="i" width="14" height="14" stroke-width="2.8"><use href="#arrow-down"/></svg></span></span></div></div><div class="small2"><div class="hb sm"><div class="hh"><b>Zucker</b><span><span class="nv">52</span> <small>/ ~70 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:74%"></i></div><span class="slot s"><span class="si good"><svg class="i" width="12" height="12" stroke-width="3.2"><use href="#check"/></svg></span></span></div></div><div class="hb sm"><div class="hh"><b>Fett</b><span><span class="nv">92</span> <small>/ ~85 g</small></span></div><div class="hrow"><div class="ht"><i class="hf" style="width:100%"></i></div><span class="slot s"><span class="si over"><svg class="i" width="12" height="12" stroke-width="2.8"><use href="#arrow-up"/></svg></span></span></div></div></div><div class="res"><span class="rl">Checkpoint 17:00 Uhr</span><span class="rv">Alles erreicht</span></div></section>
+<div class="actrow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#search"/></svg> Suchen</span><span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#plus"/></svg> Eintragen</span></div>
+</div><span class="homeind"></span></template>
+
+<h2 class="variantTitle">A · „+“ am Ende des vollen Balkens</h2>
+<div class="frames" data-screen="Amittag,Aabend" data-tall="true" data-themes="dark"></div>
+<h2 class="variantTitle">B · kleines Symbol neben dem Balken</h2>
+<div class="frames" data-screen="Bmittag,Bnachm,Babend" data-tall="true" data-themes="dark"></div>
+<section class="notes">
+  <h2>A · „+“ am Ende</h2>
+  <ol>
+    <li>Ist ein Wert über dem Soll, bleibt der Balken voll und rechts daneben steht „+150“ in Textfarbe. Bei Protein genauso („+12“), nie rot.</li>
+    <li>Keine Symbole, keine Statusfarben. Am ruhigsten; ob etwas gut oder zu viel ist, liest man an der Zahl.</li>
+  </ol>
+  <h2>B · Symbol neben dem Balken</h2>
+  <ol>
+    <li>Hinter jedem Balken ist Platz für ein kleines Symbol (immer reserviert, damit nichts springt).</li>
+    <li><b>Vor 19 Uhr</b> erscheint es nur bei einem vollen Balken (Ziel innerhalb der Toleranz erreicht oder darüber): ✓ oder ↑.</li>
+    <li><b>Ab 19 Uhr</b> bei allen Balken, dann auch ↓ für zu wenig.</li>
+    <li>Nur das Symbol ist farbig, nach R1 (✓ Oliv, bei Protein orange · ↓ Ocker · ↑ Altrosa), ohne Fläche.</li>
+    <li>Überschuss nur über ↑, ohne „+“. Wenn du die Zahl auch willst, kombinieren wir A und B: „+150“ vor dem Symbol.</li>
+  </ol>
+  <p>Offen: Soll „ab 19 Uhr“ fest sein oder sich am Ende des Tages orientieren (zum Beispiel 3 Stunden vor Tagesende aus den Einstellungen)?</p>
+</section>
+<script src="../verlauf-zusammenfassung/mock.js"></script>
+</body>
+</html>
