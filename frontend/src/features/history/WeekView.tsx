@@ -101,6 +101,8 @@ export function WeekView({
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const rows = dates.map((date) => ({ date, day: days.get(date) }));
+  // Averages and count over the rated days only (without Gönnertage, D-216).
+  const rated = summary.rated;
 
   return (
     <>
@@ -123,23 +125,18 @@ export function WeekView({
           />
         ))}
         <li className={styles['sumRow']}>
-          <span className={styles['dayName']}>
-            <strong>Woche</strong>
-            <span>
-              {summary.days} {summary.days === 1 ? 'Tag' : 'Tage'} bewertet
+          <strong className={styles['dayLabel']}>Woche</strong>
+          <span className={`${styles['dayKcal'] ?? ''} num`}>
+            {rated.days > 0 ? `Ø ${formatInt(rated.eaten.kcal / rated.days)} kcal` : '–'}
+          </span>
+          <span className={styles['dayMeta']}>
+            {rated.days} {rated.days === 1 ? 'Tag' : 'Tage'} bewertet
+          </span>
+          {rated.days > 0 && (
+            <span className={`${styles['dayDev'] ?? ''} ${styles['protein'] ?? ''} num`}>
+              Ø {formatInt(summary.avgProtein ?? 0)} g Protein
             </span>
-          </span>
-          <span className={`${styles['sumValues'] ?? ''} num`}>
-            {summary.days > 0 ? (
-              <>
-                <strong>Ø {formatInt(summary.eaten.kcal)} kcal</strong>
-                <span className={styles['protein']}>Ø {formatInt(summary.avgProtein ?? 0)} g Protein</span>
-              </>
-            ) : (
-              <span className={styles['muted']}>–</span>
-            )}
-          </span>
-          <span />
+          )}
         </li>
       </ul>
       <StripeLegend gaining={gaining} />
@@ -179,12 +176,8 @@ function DayRow({
       <li className={`${styles['dayRow'] ?? ''} ${styles['dayIdle'] ?? ''}`}>
         <div className={styles['dayHead']}>
           <Stripe status="idle" />
-          <span className={styles['dayName']}>
-            <strong>{label}</strong>
-            <span>{planned === '' ? dayMonth : `${dayMonth} · ${planned}`}</span>
-          </span>
-          <span className={styles['dayValues']} />
-          <span />
+          <strong className={styles['dayLabel']}>{label}</strong>
+          <span className={styles['dayMeta']}>{planned === '' ? dayMonth : `${dayMonth} · ${planned}`}</span>
         </div>
       </li>
     );
@@ -194,13 +187,13 @@ function DayRow({
   const deviation = kcalDeviationPct(day.eaten.kcal, day.targets.kcal);
   const status = dayStatus(day, tolerancePct, gaining);
   const kind = kindWord(day);
+  // Unrated days (today, Gönnertag, nicht gezählt) show their kcal muted and no deviation (K2).
+  const rated = status === 'ok' || status === 'primed' || status === 'high' || status === 'low';
   const deviationText =
-    !empty && deviation !== null && Math.abs(deviation) > tolerancePct
+    rated && deviation !== null && Math.abs(deviation) > tolerancePct
       ? `${deviation > 0 ? '+' : '−'}${String(Math.abs(deviation))} %`
       : null;
   const values = empty ? '' : `, ${formatInt(day.eaten.kcal)} kcal`;
-  // Unrated days (today, Gönnertag, nicht gezählt) show their kcal muted.
-  const rated = status === 'ok' || status === 'primed' || status === 'high' || status === 'low';
   const fillPct =
     status === 'running' && day.targets.kcal > 0
       ? Math.min(100, Math.round((day.eaten.kcal / day.targets.kcal) * 100))
@@ -217,19 +210,10 @@ function DayRow({
         onClick={onToggle}
       >
         <Stripe status={status} fillPct={fillPct} />
-        <span className={styles['dayName']}>
-          <strong>{label}</strong>
-          <span>{`${dayMonth} · ${kind}`}</span>
-        </span>
-        <span className={`${styles['dayValues'] ?? ''} num`}>
-          {empty ? (
-            <span className={styles['muted']}>–</span>
-          ) : (
-            <>
-              {deviationText !== null && <span className={styles['deviation']}>{deviationText}</span>}
-              <span>{formatInt(day.eaten.kcal)} kcal</span>
-            </>
-          )}
+        {/* Line 1: weekday, kcal, chevron; line 2: date and kind, deviation (D-225 K2). */}
+        <strong className={styles['dayLabel']}>{label}</strong>
+        <span className={`${styles['dayKcal'] ?? ''} num`}>
+          {empty ? '–' : `${formatInt(day.eaten.kcal)} kcal`}
         </span>
         <ChevronDown
           size={18}
@@ -237,6 +221,8 @@ function DayRow({
           className={`${styles['dayChevron'] ?? ''} ${expanded ? (styles['up'] ?? '') : ''}`}
           aria-hidden="true"
         />
+        <span className={styles['dayMeta']}>{`${dayMonth} · ${kind}`}</span>
+        {deviationText !== null && <span className={`${styles['dayDev'] ?? ''} num`}>{deviationText}</span>}
       </button>
       {expanded && (
         <div id={panelId} className={styles['dayDetails']}>
