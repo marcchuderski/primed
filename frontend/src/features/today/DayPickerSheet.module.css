@@ -85,7 +85,7 @@
   display: grid;
   flex: 1 1 auto;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) auto 30px;
+  grid-template-columns: auto minmax(0, 1fr) 30px;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -124,8 +124,18 @@
   text-overflow: ellipsis;
 }
 
+/* Right column: kcal on top, day type below, right-aligned; the day type is shortened if needed. */
+.end {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.end .meta {
+  max-width: 100%;
+}
+
 .kcal {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--text-muted);
 }
 

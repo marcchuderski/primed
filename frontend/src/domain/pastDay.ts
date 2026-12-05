@@ -47,6 +47,17 @@ export function formatShortDay(date: string): string {
   return `${WEEKDAYS_SHORT[p.weekday] ?? ''}, ${p.day}.${p.month}.`;
 }
 
+/** "Montag" */
+export function formatWeekday(date: string): string {
+  return WEEKDAYS_LONG[parts(date).weekday] ?? '';
+}
+
+/** "19.10." */
+export function formatDayMonth(date: string): string {
+  const p = parts(date);
+  return `${p.day}.${p.month}.`;
+}
+
 /** "Montag, 19.10." */
 export function formatLongDay(date: string): string {
   const p = parts(date);

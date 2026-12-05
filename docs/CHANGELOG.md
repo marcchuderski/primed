@@ -6,6 +6,7 @@
 - Energiebilanz gegen geschätzten Verbrauch (`domain/energy.ts`): Zeile mit Urteil, Skala, Rechnung, Tipp und Waage-Abgleich, in „Das Wichtigste“ nur bei Auffälligem; Jahressatz in kg (D-218).
 - Einordnung: Vortag intensiver Tage, Wendepunkt, Jahreszeit Zucker/Fett Sommer/Winter, Trainings- und Ruhetage übers Jahr, Bedingung für den Überschuss-Satz korrigiert (11.13, D-220).
 - Texte nach Katalog Abschnitt 5: Begrüßung (Regeln 2, 4, 7, 8b), Verarbeitungshinweise, Vorschlag nach dem Training (11.14, D-221).
+- Tag wählen: Tageszeile zweispaltig (links Label und Datum, rechts kcal und Tagesart), Beschreibung ohne Umbruch, ein gesprochener Name je Tag.
 - Tests: Verlauf mit Gönnertagen, Mahlzeiten und Energiebilanz, Parser für `GET /history`, Kontolöschung inkl. `body_weights`. Security Audit; cross-spawn und minimatch (nur Lint-Werkzeug) aktualisiert.
 
 ## 2026-12-05 – Planung Gönnertage, Gewicht, Energiebilanz (nur Doku)

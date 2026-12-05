@@ -5,8 +5,14 @@ import { fetchHistory } from '../../api/history.ts';
 import { Sheet } from '../../components/Sheet/Sheet.tsx';
 import { Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
 import { formatInt } from '../../domain/format.ts';
-import { dayStatus, type HistoryDay } from '../../domain/history.ts';
-import { EDIT_WINDOW_DAYS, formatShortDay, windowDates } from '../../domain/pastDay.ts';
+import { dayStatus, STATUS_LABEL, type HistoryDay } from '../../domain/history.ts';
+import {
+  EDIT_WINDOW_DAYS,
+  formatDayMonth,
+  formatShortDay,
+  formatWeekday,
+  windowDates,
+} from '../../domain/pastDay.ts';
 import { StatusMark } from '../history/StatusMark.tsx';
 import styles from './DayPickerSheet.module.css';
 
@@ -87,9 +93,8 @@ export function DayPickerSheet({
   return (
     <Sheet open title="Tag wählen" onClose={onClose} tone="bg">
       <p className={styles['hint']}>
-        Bis zu {EDIT_WINDOW_DAYS} Tage zurück nachtragen oder ganze Tage markieren.
-        <br />
-        Zum Nachtragen den Tag antippen.
+        Bis zu {EDIT_WINDOW_DAYS} Tage zurück nachtragen oder ganze Tage markieren. Zum Nachtragen den Tag
+        antippen.
       </p>
       {/* Legend for the two buttons next to each day, one line per symbol (same order as the buttons). */}
       <ul className={styles['legend']}>
@@ -120,37 +125,41 @@ export function DayPickerSheet({
         <ul className={styles['list']}>
           {dates.map((date, i) => {
             const day = days.get(date);
-            const prefix = i === 0 ? 'Heute · ' : i === 1 ? 'Gestern · ' : '';
+            const label = i === 0 ? 'Heute' : i === 1 ? 'Gestern' : formatWeekday(date);
+            const status = day === undefined || day.isToday ? null : dayStatus(day, tolerancePct);
+            // One spoken name instead of the four texts read without separators.
+            const name = [
+              `${i < 2 ? `${label} · ` : ''}${formatShortDay(date)}`,
+              day !== undefined && day.entryCount > 0 ? `${formatInt(day.eaten.kcal)} kcal` : null,
+              day?.dayTypeName ?? null,
+              status !== null && status !== 'empty' ? STATUS_LABEL[status] : null,
+            ]
+              .filter((x) => x !== null)
+              .join(', ');
             return (
               <li key={date} className={styles['row']}>
                 <button
                   type="button"
                   className={styles['day']}
+                  aria-label={name}
                   aria-current={date === selected ? 'date' : undefined}
                   onClick={() => {
                     onPick(date);
                   }}
                 >
+                  {/* Left: label and date; right: kcal and day type. Flags show as status mark and button. */}
                   <span className={styles['texts']}>
-                    <span className={styles['name']}>
-                      {prefix}
-                      {formatShortDay(date)}
-                    </span>
-                    {day !== undefined && (
-                      <span className={styles['meta']}>
-                        {day.dayTypeName}
-                        {day.statsExcluded && ' · nicht mitgezählt'}
-                        {day.flexDay === true && ' · Gönnertag'}
-                      </span>
-                    )}
+                    <span className={styles['name']}>{label}</span>
+                    <span className={styles['meta']}>{formatDayMonth(date)}</span>
                   </span>
-                  <span className={`${styles['kcal'] ?? ''} num`}>
-                    {day === undefined || day.entryCount === 0 ? '–' : `${formatInt(day.eaten.kcal)} kcal`}
+                  <span className={`${styles['texts'] ?? ''} ${styles['end'] ?? ''}`}>
+                    <span className={`${styles['kcal'] ?? ''} num`}>
+                      {day === undefined || day.entryCount === 0 ? '–' : `${formatInt(day.eaten.kcal)} kcal`}
+                    </span>
+                    {day !== undefined && <span className={styles['meta']}>{day.dayTypeName}</span>}
                   </span>
                   <span className={styles['status']}>
-                    {day !== undefined && dayStatus(day, tolerancePct) !== 'empty' && !day.isToday && (
-                      <StatusMark status={dayStatus(day, tolerancePct)} />
-                    )}
+                    {status !== null && status !== 'empty' && <StatusMark status={status} />}
                   </span>
                 </button>
                 {day !== undefined && (

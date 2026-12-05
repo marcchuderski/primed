@@ -179,7 +179,6 @@ describe('past days (D-176, D-178)', () => {
 
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(within(sheet).getByText(/Ruhetag · nicht mitgezählt/)).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([input]) => urlOf(input).endsWith('/stats'));
     expect(call?.[1]?.method).toBe('PUT');
 
