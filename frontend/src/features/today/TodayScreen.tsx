@@ -37,6 +37,8 @@ import {
 import { rateKcal, type KcalRating } from '../../domain/rating.ts';
 import { fatReference, sumMacros } from '../../domain/targets.ts';
 import { berlinLogicalDate, berlinWallMinute, formatClock, toLogicalMinute } from '../../domain/time.ts';
+import { dayMarks, type DayMarks } from '../../domain/dayMarks.ts';
+import { directionOf } from '../../domain/energy.ts';
 import type { EntryMacros } from '../../domain/types.ts';
 import { deleteEntry, fetchEntries, updateEntry, type Entry } from '../../api/entries.ts';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog.tsx';
@@ -195,6 +197,18 @@ export function TodayScreen({
           status: rateKcal(eaten.kcal, day.targets.kcal, settings.tolerancePct),
           deviation: kcalDeviationPct(eaten.kcal, day.targets.kcal),
         };
+  // Status symbols next to the bars (D-227): finished days always, the running day from 20:00 or once a target is reached.
+  const marks = dayMarks({
+    eaten,
+    targets: day.targets,
+    fatReference: fatReference(day.targets),
+    isTraining: day.isTraining,
+    direction: directionOf(settings.bodyWeightKg, settings.goalWeightKg),
+    tolerancePct: settings.tolerancePct,
+    wallMinute: berlinWallMinute(now),
+    isPast: !day.isToday,
+    rated: day.flexDay !== true && !day.statsExcluded,
+  });
   const greeting = greetingLine({
     date: day.date,
     now: minuteNow,
@@ -304,6 +318,7 @@ export function TodayScreen({
         rating={rating}
         now={minuteNow}
         proteinDelta={fresh !== null && fresh.protein >= 1 ? fresh.protein : null}
+        marks={marks}
       />
 
       <section className={styles['section']} aria-labelledby="today-entries">
@@ -536,6 +551,7 @@ function MacroCard({
   rating,
   now,
   proteinDelta,
+  marks,
 }: {
   day: Day;
   checkpoint: Checkpoint | null;
@@ -547,6 +563,8 @@ function MacroCard({
   proteinDelta: number | null;
   /** Past days: the rating as in the history (kcal ±tolerance), shown in the head of the card. */
   rating: { status: KcalRating; deviation: number | null } | null;
+  /** Status symbols next to the bars (D-227). */
+  marks: DayMarks;
 }) {
   const [open, setOpen] = useState<BarKey | null>(null);
   const popoverId = useId();
@@ -659,6 +677,8 @@ function MacroCard({
             target={bar.target}
             unit={bar.unit}
             variant={bar.variant}
+            mark={marks.marks[bar.key] ?? null}
+            markRoom={marks.show}
             markerPct={checkpoint === null ? null : markerPercent(checkpoint[bar.key], bar.target)}
             delta={bar.key === 'protein' && proteinDelta !== null ? `+${formatInt(proteinDelta)} g` : null}
             expanded={open === bar.key}
@@ -681,7 +701,16 @@ function MacroCard({
       ))}
 
       <div className={styles['smallBars']}>
-        <MacroBar label="Fett" eaten={eaten.fat} target={fatRef} unit="g" variant="small" approximate />
+        <MacroBar
+          label="Fett"
+          eaten={eaten.fat}
+          target={fatRef}
+          unit="g"
+          variant="small"
+          approximate
+          mark={marks.marks.fat ?? null}
+          markRoom={marks.show}
+        />
         <MacroBar
           label="Zucker"
           eaten={eaten.sugar}
@@ -689,6 +718,8 @@ function MacroCard({
           unit="g"
           variant="small"
           approximate
+          mark={marks.marks.sugar ?? null}
+          markRoom={marks.show}
         />
       </div>
 

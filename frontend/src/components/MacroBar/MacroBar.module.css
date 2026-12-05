@@ -128,3 +128,40 @@
     transform: translateY(4px);
   }
 }
+
+/* Status symbol after the track (D-227): one slot per bar, reserved for all bars at once. */
+.trackRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trackRow .track {
+  flex: 1;
+  min-width: 0;
+}
+
+.markSlot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+
+.ok {
+  color: var(--status-ok-fg);
+}
+
+.primed {
+  color: var(--accent-text);
+}
+
+.low {
+  color: var(--status-low-fg);
+}
+
+.high {
+  color: var(--status-high-fg);
+}

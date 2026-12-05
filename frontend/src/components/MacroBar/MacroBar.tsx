@@ -1,5 +1,15 @@
+import { ArrowDown, ArrowUp, Check } from 'lucide-react';
 import { formatInt } from '../../domain/format.ts';
+import type { BarMark } from '../../domain/dayMarks.ts';
 import styles from './MacroBar.module.css';
+
+const MARK_ICON = { ok: Check, primed: Check, low: ArrowDown, high: ArrowUp } as const;
+const MARK_LABEL: Record<BarMark, string> = {
+  ok: 'im Rahmen',
+  primed: 'erreicht',
+  low: 'unter Soll',
+  high: 'über Soll',
+};
 
 interface MacroBarProps {
   label: string;
@@ -13,6 +23,10 @@ interface MacroBarProps {
   markerPct?: number | null;
   /** Short-lived change label next to the value, e.g. "+28 g" after adding (D-206). */
   delta?: string | null;
+  /** Status symbol next to the track (D-227); null leaves the bar without one. */
+  mark?: BarMark | null;
+  /** Room for the symbol is reserved on every bar once the symbols show (D-227). */
+  markRoom?: boolean;
   expanded?: boolean;
   controls?: string;
   onToggle?: () => void;
@@ -28,6 +42,8 @@ export function MacroBar({
   approximate = false,
   markerPct = null,
   delta = null,
+  mark = null,
+  markRoom = false,
   expanded,
   controls,
   onToggle,
@@ -65,11 +81,14 @@ export function MacroBar({
           {over && <span className={styles['overLabel']}>+{formatInt(eaten - target)}</span>}
         </span>
       </span>
-      <span className={styles['track']} aria-hidden="true">
-        <span className={styles['fill']} style={{ width: `${String(width)}%`, display: 'block' }} />
-        {markerPct !== null && (
-          <span className={styles['marker']} style={{ left: `${String(markerPct)}%` }} />
-        )}
+      <span className={markRoom ? styles['trackRow'] : undefined}>
+        <span className={styles['track']} aria-hidden="true">
+          <span className={styles['fill']} style={{ width: `${String(width)}%`, display: 'block' }} />
+          {markerPct !== null && (
+            <span className={styles['marker']} style={{ left: `${String(markerPct)}%` }} />
+          )}
+        </span>
+        {markRoom && <span className={styles['markSlot']}>{mark !== null && <MarkIcon mark={mark} />}</span>}
       </span>
     </>
   );
@@ -89,5 +108,14 @@ export function MacroBar({
     >
       {content}
     </button>
+  );
+}
+
+function MarkIcon({ mark }: { mark: BarMark }) {
+  const Icon = MARK_ICON[mark];
+  return (
+    <span className={styles[mark]} role="img" aria-label={MARK_LABEL[mark]}>
+      <Icon size={14} strokeWidth={3} aria-hidden="true" />
+    </span>
   );
 }
