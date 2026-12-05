@@ -108,7 +108,7 @@ Bewertet wird nur die **kcal-Bilanz gegen das Tagessoll, Toleranz ±5 %**. Drei 
 
 **Vergangener Tag (b2/e, D-178):** gleiche Chip-Zeile wie heute, ohne Begrüßung; darüber ein **Banner**: im Bearbeitungsfenster „Du bearbeitest Mo, 19.10.“ (Verlaufs-Icon, `--accent-track`/`--accent-text`), älter „Nur ansehen · Nachtragen geht bis 7 Tage zurück.“ (Schloss, tonal); rechts „Zu heute“. In der Balken-Karte oben „Tagesbilanz“ mit Status-Pill („✓ im Rahmen −2 %“, Statusfarben §3, ohne Interpunkt). Keine Checkpoints, Trainings-Marker, Vorschläge; ältere Tage ohne „+“, Einträge nur Anzeige, Tagesart-Chip deaktiviert (Rahmen statt Fläche, ohne ˅).
 
-**Tagesauswahl (a2b, D-178):** Sheet (`tone="bg"`) mit Hinweis und heute + 7 Tagen als Karten (`--surface`, 18 px Radius, 8 px Abstand): „Heute · Di, 20.10.“ / „Gestern · …“, Tagesart, kcal und Status-Markierung; der angezeigte Tag mit Akzent-Rahmen.
+**Tagesauswahl (a2b, D-178):** Sheet (`tone="bg"`) mit Hinweis und heute + 7 Tagen als Karten (`--surface`, 18 px Radius, 8 px Abstand): Aufbau seit D-223 siehe Verlauf › Gönnertage unten (eine Karte, Statusspalte, zwei Schalter, angezeigter Tag als getönte Zeile).
 
 **Tagesart-Picker (Screen 08):** Ist eine Trainings-Tagesart gewählt, zeigt die Liste nur die Auswahl plus „Auswahl ändern“ (Trainingszeit rückt ins Blickfeld). Dauer-Pills 30 · 60 · 90 · 120 min als 2×2-Raster, gleich hoch wie das Uhrzeit-Rad (96 px).
 
