@@ -11,6 +11,17 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.3.0',
+    date: '2026-12-05',
+    changes: [
+      'Gönnertage: Ausnahmen wie Feiern oder Essen gehen markieren, sie zählen in die Energiebilanz, nicht in die Bewertung',
+      'Energiebilanz: was du isst gegen deinen geschätzten Verbrauch, mit der rechnerischen Wirkung aufs Gewicht',
+      'Körperdaten: Gewicht auf 0,1 kg mit Start, Aktuell und Ziel, dazu dein Alltag',
+      'Einordnung erweitert: Vortag vor intensiven Tagen, Wendepunkte, Jahreszeiten und Trainings- und Ruhetage übers Jahr',
+      'Begrüßung und Vorschläge mit konkreten Mengen vor und nach dem Training',
+    ],
+  },
+  {
     version: '2.2.0',
     date: '2026-11-29',
     changes: [

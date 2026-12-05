@@ -161,7 +161,7 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | 11.12 | Ausliefern 2.2.0 mit Migration 025 | fertig (2026-11-29) |
 | 11.13 | Fehlende Bausteine der Einordnung: Wendepunkt, Jahreszeit Fett/Winter, Jahres-Trainingstage, Spiel-Vortag (der Hinweis zu Gewichtsab- und -zunahme geht in 12.4 auf, D-218; D-220) | fertig |
 | 11.14 | Bestehende Texte nach Katalog Abschnitt 5 (Begrüßung, Verarbeitung, Vorschläge; D-221) | fertig |
-| 11.15 | Tests, Security Audit, Doku (DESIGN, BRIEFING, ARCHITECTURE, Textkatalog), Referenz-Screens; ausgeliefert mit 2.3.0 (ein Paket, D-219) | geplant |
+| 11.15 | Tests, Security Audit, Doku (DESIGN, BRIEFING, ARCHITECTURE, Textkatalog), Referenz-Screens; ausgeliefert mit 2.3.0 (ein Paket, D-219) | fertig (Referenz-Screens noch neu aufnehmen: `npm run screens` braucht den Demo-Zugang) |
 | 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
 | 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |
 
@@ -175,7 +175,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.2 | Heute an Gönnertagen: Soll, Balken, Checkpoint wie immer, Pill „Gönnertag“ statt Tagesbewertung, Begrüßung ohne Hinweis auf Überschuss (D-216) | fertig |
 | 12.3 | Körperdaten: Gewicht als Start, Aktuell, Ziel (alle optional); Änderungen von „Aktuell“ mit Datum im Hintergrund gespeichert, Zeiträume rechnen mit dem damals gültigen Gewicht; Alltag wie im Fragebogen (vorbelegt sitzend); Zahlenfeld 0,1 kg, Startdatum wählbar, Bestand als Start und Aktuell. Migration (D-217, D-218) | fertig (Migration 027) |
 | 12.4 | Verlauf: Zeile „Energiebilanz“ (geschätzter Verbrauch, rechnerisch ± kg, % pro Woche gegen Ziel-Richtung, Waage-Abgleich, Tipp), Zusatzzeile „x Gönnertage · y nicht mitgezählt“, Satz in „Das Wichtigste“ ab Häufung; Bilanzkarte Variante A aus `design/proposals/verlauf-zusammenfassung/bilanzkarte.html` (D-216, D-218) | fertig |
-| 12.5 | Tests, Security Audit, Doku, Referenz-Screens, Version 2.3.0 | geplant |
+| 12.5 | Tests, Security Audit, Doku, Referenz-Screens, Version 2.3.0 | fertig (Referenz-Screens wie 11.15) |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.4.0)
 

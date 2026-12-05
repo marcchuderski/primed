@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 – Version 2.3.0: Gönnertage, Gewicht, Energiebilanz, Einordnung komplett
+- Gönnertage: `days.flex_day` (Migration `026_flex_day`), `PUT /v1/days/{date}/flex`, schließt „nicht mitzählen“ aus; Tagesauswahl mit zwei Symbol-Buttons und Legende, Pill auf Heute, Zeile in der Bilanzkarte, Hinweis ab 15 % Gönnertagen; Bewertung über `rates()`, Summen und Energiebilanz über `counts()` (D-216).
+- Gewicht: Tabelle `body_weights`, Start mit Datum, Ziel, Alltag, Gewicht auf 0,1 kg (Migration `027_body_weights`); `weights` in `GET /v1/history`; Körperdaten-Seite neu (D-217).
+- Energiebilanz gegen geschätzten Verbrauch (`domain/energy.ts`): Zeile mit Urteil, Skala, Rechnung, Tipp und Waage-Abgleich, in „Das Wichtigste“ nur bei Auffälligem; Jahressatz in kg (D-218).
+- Einordnung: Vortag intensiver Tage, Wendepunkt, Jahreszeit Zucker/Fett Sommer/Winter, Trainings- und Ruhetage übers Jahr, Bedingung für den Überschuss-Satz korrigiert (11.13, D-220).
+- Texte nach Katalog Abschnitt 5: Begrüßung (Regeln 2, 4, 7, 8b), Verarbeitungshinweise, Vorschlag nach dem Training (11.14, D-221).
+- Tests: Verlauf mit Gönnertagen, Mahlzeiten und Energiebilanz, Parser für `GET /history`, Kontolöschung inkl. `body_weights`. Security Audit; cross-spawn und minimatch (nur Lint-Werkzeug) aktualisiert.
+
 ## 2026-12-05 – Planung Gönnertage, Gewicht, Energiebilanz (nur Doku)
 - Entscheidungen D-216 (Gönnertage), D-217 (Gewicht Start/Aktuell/Ziel mit Verlauf im Hintergrund), D-218 (Energiebilanz gegen geschätzten Verbrauch), D-219 (Reihenfolge, ein Release-Paket 2.3.0 am 05.12.).
 - Roadmap: Phase 12 (2.3.0), Phase 13 Ideen für Vorschläge (2.4.0), Phase 14 NOVA prüfen (2.5.0); 11.13 ohne Kalorien-Hinweis.
