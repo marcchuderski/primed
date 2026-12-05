@@ -80,13 +80,13 @@ final class AppTest extends TestCase
     {
         $router = Kernel::routes();
         $router->add('GET', '/v1/boom', static function (): Response {
-            throw new PDOException("SQLSTATE[23000]: Duplicate entry 'marcch' for key 'uniq_username'", 23000);
+            throw new PDOException("SQLSTATE[23000]: Duplicate entry 'dup-user-4711' for key 'uniq_username'", 23000);
         });
 
         (new App($router, $this->logger))->handle(new Request('GET', '/api/v1/boom'));
 
         self::assertSame('SQLSTATE 23000', $this->logger->records[0]['context']['message'] ?? null);
-        self::assertStringNotContainsString('marcch', (string) json_encode($this->logger->records));
+        self::assertStringNotContainsString('dup-user-4711', (string) json_encode($this->logger->records));
     }
 
     private function app(): App

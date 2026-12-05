@@ -280,10 +280,7 @@ export function TodayScreen({
         </>
       ) : (
         <>
-          <div
-            className={`${styles['banner'] ?? ''} ${editable ? '' : (styles['readOnly'] ?? '')}`}
-            role="status"
-          >
+          <div className={styles['banner']} role="status">
             {editable ? (
               <History size={20} strokeWidth={2.2} aria-hidden="true" />
             ) : (

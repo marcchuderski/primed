@@ -86,11 +86,7 @@
   gap: 12px;
   padding: 10px 10px 10px 16px;
   border-radius: var(--r-item);
-  background: var(--accent-track);
-  color: var(--accent-text);
-}
-
-.banner.readOnly {
+  /* Grey in both modes: the accent stays for protein and main actions (D-224). */
   background: var(--tonal);
   color: var(--text-muted);
 }

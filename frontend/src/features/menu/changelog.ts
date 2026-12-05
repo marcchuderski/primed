@@ -20,6 +20,12 @@ export const RELEASES: readonly Release[] = [
       'Einordnung erweitert: Vortag vor intensiven Tagen, Wendepunkte, Jahreszeiten und Trainings- und Ruhetage übers Jahr',
       'Begrüßung und Vorschläge mit konkreten Mengen vor und nach dem Training',
       'Tag wählen aufgeräumt: Status und Markieren je Tag auf einen Blick',
+      'Farben: grün passt, gelb zu wenig, rosa zu viel, orange für Protein und den Primed-Tag',
+      'Primed-Tag: ein Tag mit kcal im Rahmen und genug Protein ist markiert',
+      'Heute: Häkchen und Pfeile neben den Balken, ab 20 Uhr oder sobald ein Ziel erreicht ist',
+      'Verlauf Woche: ein Wort je Tag, Gönnertage und nicht gezählte Tage grau umrandet',
+      'Aktivität: Trainings- und Ruhetage mit Anteilen und Schnitt pro Woche, Monat und Jahr',
+      'Nicht gezählt: Tage ohne Einträge zählen automatisch nicht mit',
     ],
   },
   {
