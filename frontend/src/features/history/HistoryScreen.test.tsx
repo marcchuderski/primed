@@ -90,9 +90,11 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(processing).toHaveTextContent('hochverarbeitet26 %');
     expect(processing).toHaveTextContent('Proteinpulver und Supplements (200 kcal) zählen nicht mit.');
 
-    const monday = within(list).getByRole('button', { name: /^Mo 19\./ });
+    const monday = within(list).getByRole('button', { name: /^Montag, 19\.10\./ });
     expect(monday).toHaveTextContent('1.950 kcal');
-    expect(monday).toHaveTextContent('150 g P');
+    // Protein is not in the row any more (D-225); the kind word stands under the date.
+    expect(monday).toHaveTextContent('Ruhetag');
+    expect(monday).not.toHaveTextContent('g P');
     expect(within(list).getByText('läuft')).toBeInTheDocument();
     expect(within(list).getByText('1 Tag gezählt')).toBeInTheDocument();
 
@@ -137,17 +139,17 @@ describe('HistoryScreen (6.2–6.4)', () => {
     const onOpenDay = vi.fn();
     render(<HistoryScreen onOpenDay={onOpenDay} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: /^Mo 19\./ }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Montag, 19\.10\./ }));
     await userEvent.click(screen.getByRole('button', { name: 'Tag öffnen' }));
     expect(onOpenDay).toHaveBeenLastCalledWith('2026-10-19', false);
-    await userEvent.click(screen.getByRole('button', { name: /^Di 20\./ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Heute, 20\.10\./ }));
     await userEvent.click(screen.getByRole('button', { name: 'Tag öffnen' }));
     expect(onOpenDay).toHaveBeenLastCalledWith('2026-10-20', true);
     // Future days are listed but cannot be opened.
-    expect(screen.queryByRole('button', { name: /^Mi 21\./ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Mittwoch, 21\.10\./ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Vorherige Woche' }));
-    await userEvent.click(await screen.findByRole('button', { name: /^Mo 12\./ }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Montag, 12\.10\./ }));
     await userEvent.click(screen.getByRole('button', { name: 'Tag ansehen' }));
     expect(onOpenDay).toHaveBeenLastCalledWith('2026-10-12', false);
   });
@@ -163,7 +165,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(card).toHaveTextContent('140 g'); // Ø protein (140+160+120)/3
     const list = screen.getByRole('list', { name: 'Tage der Woche' });
     expect(within(list).getAllByRole('img', { name: 'nicht mitgezählt' })).toHaveLength(1);
-    expect(within(list).getByText('Basketball')).toBeInTheDocument();
+    expect(within(list).getByText(/Aktivität/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nächste Woche' })).toBeEnabled();
   });
 
@@ -180,7 +182,9 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(
       within(calendar).getByRole('button', { name: '18.: über Soll, Trainingstag. öffnen' }),
     ).toBeInTheDocument();
-    expect(within(calendar).getByRole('button', { name: '17.: nicht mitgezählt. öffnen' })).toBeInTheDocument();
+    expect(
+      within(calendar).getByRole('button', { name: '17.: nicht mitgezählt. öffnen' }),
+    ).toBeInTheDocument();
     const monthCard = screen.getByRole('region', { name: 'Monatsbilanz bis heute' });
     // From three counted days on, every average is rated (D-215): verdict, value, scale; tap for meaning and tip.
     const values = within(monthCard).getByRole('list', { name: 'Werte im Überblick' });

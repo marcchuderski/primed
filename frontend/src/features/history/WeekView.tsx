@@ -2,16 +2,29 @@ import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
 import { useId, useState } from 'react';
 import { formatInt } from '../../domain/format.ts';
 import { dayStatus, STATUS_LABEL, type HistoryDay, type PeriodSummary } from '../../domain/history.ts';
-import { isInWindow, kcalDeviationPct } from '../../domain/pastDay.ts';
+import { formatDayMonth, formatWeekday, isInWindow, kcalDeviationPct } from '../../domain/pastDay.ts';
 import { fatReference } from '../../domain/targets.ts';
 import { StatusMark } from './StatusMark.tsx';
 import styles from './History.module.css';
 
-const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+/** ISO weekday of a date (1 = Monday). */
+function isoWeekday(date: string): number {
+  const sunday0 = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return sunday0 === 0 ? 7 : sunday0;
+}
 
-/** "Basketball" from "Normal · Basketball": the row has room for one word (D-209). */
-function shortTypeName(name: string): string {
-  return name.split(' · ').at(-1) ?? name;
+/**
+ * The one word under the date (D-225, D-228): Aktivität or Ruhetag, Gönnertag or nicht gezählt.
+ * A finished day without entries is left out automatically; nothing is saved for it.
+ */
+function kindWord(day: HistoryDay): string {
+  if (day.statsExcluded || (!day.isToday && day.entryCount === 0)) {
+    return 'nicht gezählt';
+  }
+  if (day.flexDay === true) {
+    return 'Gönnertag';
+  }
+  return day.isTraining ? 'Aktivität' : 'Ruhetag';
 }
 
 /**
@@ -24,6 +37,7 @@ export function WeekView({
   summary,
   tolerancePct,
   today,
+  planned,
   onOpenDay,
 }: {
   dates: string[];
@@ -31,20 +45,23 @@ export function WeekView({
   summary: PeriodSummary;
   tolerancePct: number;
   today: string;
+  /** Planned training per ISO weekday from the week template, for days not yet reached (D-225). */
+  planned: Map<number, boolean>;
   /** Opens the day; days older than the edit window are read only (lock). */
   onOpenDay: (date: string, isToday: boolean) => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
-  const rows = dates.map((date, i) => ({ date, weekday: WEEKDAYS[i] ?? '', day: days.get(date) }));
+  const rows = dates.map((date) => ({ date, day: days.get(date) }));
 
   return (
     <>
       <ul className={styles['dayList']} aria-label="Tage der Woche">
-        {rows.map(({ date, weekday, day }) => (
+        {rows.map(({ date, day }) => (
           <DayRow
             key={date}
             date={date}
-            weekday={weekday}
+            label={date === today ? 'Heute' : formatWeekday(date)}
+            plannedTraining={planned.get(isoWeekday(date)) ?? null}
             day={day}
             tolerancePct={tolerancePct}
             editable={isInWindow(date, today)}
@@ -56,23 +73,24 @@ export function WeekView({
           />
         ))}
         <li className={styles['sumRow']}>
-          <span className={styles['sumSign']} aria-hidden="true">
-            Σ
-          </span>
-          <span className={styles['dayType']}>
-            {summary.days} {summary.days === 1 ? 'Tag' : 'Tage'} gezählt
+          <span className={styles['dayName']}>
+            <strong>Woche</strong>
+            <span>
+              {summary.days} {summary.days === 1 ? 'Tag' : 'Tage'} gezählt
+            </span>
           </span>
           <span className={`${styles['dayValues'] ?? ''} num`}>
             {summary.days > 0 ? (
               <>
-                <span>{formatInt(summary.eaten.kcal)} kcal</span>
-                <span className={styles['protein']}>Ø {formatInt(summary.avgProtein ?? 0)} g P</span>
+                <span>Ø {formatInt(summary.eaten.kcal)} kcal</span>
+                <span className={styles['protein']}>Ø {formatInt(summary.avgProtein ?? 0)} g Protein</span>
               </>
             ) : (
               <span className={styles['muted']}>–</span>
             )}
           </span>
           <span className={styles['dayMarkSlot']} />
+          <span />
         </li>
       </ul>
     </>
@@ -81,7 +99,8 @@ export function WeekView({
 
 function DayRow({
   date,
-  weekday,
+  label,
+  plannedTraining,
   day,
   tolerancePct,
   editable,
@@ -90,7 +109,8 @@ function DayRow({
   onOpenDay,
 }: {
   date: string;
-  weekday: string;
+  label: string;
+  plannedTraining: boolean | null;
   day: HistoryDay | undefined;
   tolerancePct: number;
   editable: boolean;
@@ -99,25 +119,20 @@ function DayRow({
   onOpenDay: (date: string, isToday: boolean) => void;
 }) {
   const panelId = useId();
-  const dayNumber = `${String(Number(date.slice(8, 10)))}.`;
-  const head = (
-    <>
-      <span className={styles['dayName']}>
-        <strong>{weekday}</strong>
-        <span>{dayNumber}</span>
-      </span>
-      <span className={styles['dayType']}>{day === undefined ? '' : shortTypeName(day.dayTypeName)}</span>
-    </>
-  );
-
-  // Days before the account start or in the future: shown, but nothing to unfold (D-136).
+  const dayMonth = formatDayMonth(date);
+  // Days not reached yet: the planned kind from the week template, greyed out (D-225).
   if (day === undefined) {
+    const planned = plannedTraining === null ? '' : plannedTraining ? 'Aktivität' : 'Ruhetag';
     return (
       <li className={`${styles['dayRow'] ?? ''} ${styles['dayIdle'] ?? ''}`}>
         <div className={styles['dayHead']}>
-          {head}
+          <span className={styles['dayName']}>
+            <strong>{label}</strong>
+            <span>{planned === '' ? dayMonth : `${dayMonth} · ${planned}`}</span>
+          </span>
           <span className={styles['dayValues']} />
           <span className={styles['dayMarkSlot']} />
+          <span />
         </div>
       </li>
     );
@@ -126,28 +141,34 @@ function DayRow({
   const empty = day.entryCount === 0 && !day.isToday;
   const deviation = kcalDeviationPct(day.eaten.kcal, day.targets.kcal);
   const status = dayStatus(day, tolerancePct);
-  const values = empty
-    ? ''
-    : `, ${formatInt(day.eaten.kcal)} kcal, ${formatInt(day.eaten.protein)} g Protein`;
-  const label = `${weekday} ${dayNumber} ${shortTypeName(day.dayTypeName)}${values}, ${STATUS_LABEL[status]}`;
+  const kind = kindWord(day);
+  const deviationText =
+    !empty && deviation !== null && Math.abs(deviation) > tolerancePct
+      ? `${deviation > 0 ? '+' : '−'}${String(Math.abs(deviation))} %`
+      : null;
+  const values = empty ? '' : `, ${formatInt(day.eaten.kcal)} kcal`;
+  const name = `${label}, ${dayMonth}, ${kind}${values}, ${STATUS_LABEL[status]}`;
   return (
-    <li className={`${styles['dayRow'] ?? ''} ${day.statsExcluded ? (styles['excludedRow'] ?? '') : ''}`}>
+    <li className={`${styles['dayRow'] ?? ''} ${status === 'excluded' ? (styles['excludedRow'] ?? '') : ''}`}>
       <button
         type="button"
         className={styles['dayHead']}
         aria-expanded={expanded}
         aria-controls={panelId}
-        aria-label={label}
+        aria-label={name}
         onClick={onToggle}
       >
-        {head}
+        <span className={styles['dayName']}>
+          <strong>{label}</strong>
+          <span>{`${dayMonth} · ${kind}`}</span>
+        </span>
         <span className={`${styles['dayValues'] ?? ''} num`}>
           {empty ? (
             <span className={styles['muted']}>–</span>
           ) : (
             <>
+              {deviationText !== null && <span className={styles['deviation']}>{deviationText}</span>}
               <span>{formatInt(day.eaten.kcal)} kcal</span>
-              <span className={styles['protein']}>{formatInt(day.eaten.protein)} g P</span>
             </>
           )}
         </span>

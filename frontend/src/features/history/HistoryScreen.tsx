@@ -4,6 +4,7 @@ import { fetchSettings, type Settings } from '../../api/days.ts';
 import { Footer } from '../../components/Footer/Footer.tsx';
 import { Bone, Loading } from '../../components/Skeleton/Skeleton.tsx';
 import { fetchHistory, type History } from '../../api/history.ts';
+import { fetchDayTypes, fetchWeekTemplate } from '../../api/days.ts';
 import {
   addDays,
   counts,
@@ -95,6 +96,27 @@ export function HistoryScreen({
     setError(null);
     setAttempt((n) => n + 1);
   }
+
+  // Planned activity per ISO weekday (1 = Monday) from the week template (D-225); absent on failure.
+  const [planned, setPlanned] = useState<Map<number, boolean>>(new Map());
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([fetchWeekTemplate(), fetchDayTypes()])
+      .then(([template, types]) => {
+        const training = new Map(types.map((t) => [t.id, t.isTraining]));
+        if (!cancelled) {
+          setPlanned(new Map(template.map((d) => [d.weekday, training.get(d.dayTypeId) === true])));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPlanned(new Map());
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const range = anchor === null ? null : period(view, anchor);
   const key = range === null ? '' : `${range.from}_${range.to}`;
@@ -280,6 +302,7 @@ export function HistoryScreen({
               summary={summary}
               tolerancePct={tolerance}
               today={history.today}
+              planned={planned}
               onOpenDay={onOpenDay}
             />
           )}
