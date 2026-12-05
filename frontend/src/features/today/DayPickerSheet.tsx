@@ -25,6 +25,7 @@ export function DayPickerSheet({
   today,
   selected,
   tolerancePct,
+  gaining = false,
   onPick,
   onFlagsChange,
   onClose,
@@ -32,6 +33,8 @@ export function DayPickerSheet({
   today: string;
   selected: string;
   tolerancePct: number;
+  /** Goal "aufbauen" (D-224). */
+  gaining?: boolean;
   onPick: (date: string) => void;
   /** The saved day after ⊘ or the Gönnertag was toggled. */
   onFlagsChange: (day: Day) => void;
@@ -125,7 +128,7 @@ export function DayPickerSheet({
                     : day.statsExcluded
                       ? 'excluded'
                       : 'running'
-                  : dayStatus(day, tolerancePct);
+                  : dayStatus(day, tolerancePct, gaining);
             // One spoken name instead of the texts read without separators.
             const name = [
               `${i < 2 ? `${label} · ` : ''}${formatShortDay(date)}`,

@@ -70,7 +70,7 @@ function toEntryMacros(entries: readonly Entry[], dayBoundaryMin: number): Entry
   return entries.map((e) => ({ ...e.nutrients, logicalMinute: toLogicalMinute(e.timeMin, dayBoundaryMin) }));
 }
 
-const RATING_LABEL: Record<KcalRating, string> = { ok: 'im Rahmen', low: 'unter Soll', high: 'über Soll' };
+const RATING_LABEL: Record<KcalRating, string> = { ok: 'passt', low: 'zu wenig', high: 'über Soll' };
 
 /**
  * Screen 03 "Heute" (DESIGN.md §6, BRIEFING §4/§4a) for today or a past day (D-178): `date` null shows today.
@@ -190,11 +190,13 @@ export function TodayScreen({
         restDayCarbs: settings.restDayCarbs,
       })
     : null;
+  // Goal "aufbauen": a deficit is "zu wenig" then (D-217, D-224).
+  const gaining = directionOf(settings.bodyWeightKg, settings.goalWeightKg) === 'gain';
   const rating =
     isToday || data.entries.length === 0
       ? null
       : {
-          status: rateKcal(eaten.kcal, day.targets.kcal, settings.tolerancePct),
+          status: rateKcal(eaten.kcal, day.targets.kcal, settings.tolerancePct, gaining),
           deviation: kcalDeviationPct(eaten.kcal, day.targets.kcal),
         };
   // Status symbols next to the bars (D-227): finished days always, the running day from 20:00 or once a target is reached.
@@ -222,6 +224,7 @@ export function TodayScreen({
     tolerancePct: settings.tolerancePct,
     flexDay: day.flexDay === true,
     bodyWeightKg: settings.bodyWeightKg,
+    gaining,
   });
   const ChipIcon = day.isTraining ? Dumbbell : Moon;
   const chipText =
@@ -512,6 +515,7 @@ export function TodayScreen({
           today={dayKey}
           selected={day.date}
           tolerancePct={settings.tolerancePct}
+          gaining={gaining}
           onClose={() => {
             setDayPickerOpen(false);
           }}

@@ -142,8 +142,13 @@ describe('greetingLine', () => {
     expect(greetingLine(rest({ entryCount: 2, eaten: { ...zero, kcal: 900, protein: 64.2 } }))).toBe(
       'Noch 86 g Protein für heute.',
     );
+    // Goal "aufbauen": the deficit is "zu wenig", so the protein line is the default (D-224).
+    expect(
+      greetingLine(rest({ entryCount: 4, gaining: true, eaten: { ...zero, kcal: 1500, protein: 160 } })),
+    ).toBe('Protein-Soll erreicht.');
+    // Otherwise a deficit counts as "passt".
     expect(greetingLine(rest({ entryCount: 4, eaten: { ...zero, kcal: 1500, protein: 160 } }))).toBe(
-      'Protein-Soll erreicht.',
+      'Alles im Rahmen. Stark gemacht.',
     );
   });
 

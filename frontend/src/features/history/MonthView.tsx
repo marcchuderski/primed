@@ -10,12 +10,15 @@ export function MonthView({
   dates,
   days,
   tolerancePct,
+  gaining = false,
   today,
   onOpenDay,
 }: {
   dates: string[];
   days: Map<string, HistoryDay>;
   tolerancePct: number;
+  /** Goal "aufbauen" (D-224). */
+  gaining?: boolean;
   today: string;
   /** A day with data opens on the "Heute" tab (D-178). */
   onOpenDay: (date: string, isToday: boolean) => void;
@@ -43,7 +46,7 @@ export function MonthView({
             </div>
           );
         }
-        const status = dayStatus(day, tolerancePct);
+        const status = dayStatus(day, tolerancePct, gaining);
         const training = day.isTraining ? ', Trainingstag' : '';
         const action = isInWindow(date, today) ? 'öffnen' : 'ansehen';
         return (

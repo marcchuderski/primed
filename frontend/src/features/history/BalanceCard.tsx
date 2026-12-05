@@ -56,11 +56,11 @@ export function BalanceCard({
             <div className={styles['tiles']}>
               <div className={`${styles['tile'] ?? ''} ${styles['ok'] ?? ''}`}>
                 <strong>{tile(summary.ok)}</strong>
-                <span>✓ im Rahmen</span>
+                <span>✓ passt</span>
               </div>
               <div className={`${styles['tile'] ?? ''} ${styles['low'] ?? ''}`}>
                 <strong>{tile(summary.low)}</strong>
-                <span>↓ unter Soll</span>
+                <span>↓ zu wenig</span>
               </div>
               <div className={`${styles['tile'] ?? ''} ${styles['high'] ?? ''}`}>
                 <strong>{tile(summary.high)}</strong>

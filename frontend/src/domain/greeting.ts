@@ -40,6 +40,8 @@ export interface GreetingInput {
   flexDay?: boolean;
   /** Body weight (D-217): concrete amounts before and after the training. */
   bodyWeightKg?: number | null;
+  /** Goal "aufbauen": a deficit is "zu wenig" (D-224). */
+  gaining?: boolean;
 }
 
 export function shortDayTypeName(name: string): string {
@@ -93,7 +95,7 @@ export function greetingLine(input: GreetingInput): string {
     return `Nur noch ${formatInt(Math.ceil(proteinOpen))} g Protein. Fast geschafft.`;
   }
 
-  const rating = rateKcal(eaten.kcal, targets.kcal, input.tolerancePct);
+  const rating = rateKcal(eaten.kcal, targets.kcal, input.tolerancePct, input.gaining ?? false);
   // 6. All good.
   if (rating === 'ok' && proteinOpen <= 0) {
     return 'Alles im Rahmen. Stark gemacht.';

@@ -84,7 +84,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     const list = screen.getByRole('list', { name: 'Tage der Woche' });
     expect(processing.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The legend for the symbols comes last, after the days (D-213).
-    const legend = screen.getByText(/^im Rahmen ±/);
+    const legend = screen.getByText(/^passt, bis ±/);
     expect(list.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(processing).toHaveTextContent('mittel');
     expect(processing).toHaveTextContent('hochverarbeitet26 %');
@@ -272,9 +272,9 @@ describe('HistoryScreen (6.2–6.4)', () => {
       expect(ranges()).toContain('2026-01-01..2026-12-31');
     });
     const card = await screen.findByRole('region', { name: 'Jahresbilanz bis heute' });
-    // Tiles as absolute day counts (D-209): 2 of 4 counted days within the range, 1 below, 1 above.
-    expect(card).toHaveTextContent('2✓ im Rahmen');
-    expect(card).toHaveTextContent('1↓ unter Soll');
+    // Tiles as absolute day counts (D-209): 3 of 4 counted days within the range (deficit counts as passt, D-224), 1 above.
+    expect(card).toHaveTextContent('3✓ passt');
+    expect(card).toHaveTextContent('0↓ zu wenig');
     expect(card).not.toHaveTextContent(/\d+ % ✓ im Rahmen/);
     expect(within(card).getByRole('list', { name: 'Werte im Überblick' })).toBeInTheDocument(); // D-215
     // No sentence about the months, the tiles and the bars say it (D-209).
@@ -283,6 +283,6 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(within(chart).getByRole('img', { name: 'Monatsbilanzen als Balken' })).toBeInTheDocument();
     expect(card.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('Oktober')).toBeInTheDocument();
-    expect(screen.getByText(/2 \/ 4 im Rahmen/)).toBeInTheDocument();
+    expect(screen.getByText(/3 \/ 4 passt/)).toBeInTheDocument();
   });
 });

@@ -3,8 +3,16 @@ export type KcalRating = 'ok' | 'low' | 'high';
 
 export const DEFAULT_TOLERANCE_PCT = 5;
 
-/** Boundaries are inclusive: exactly ±5 % still counts as "im Rahmen". */
-export function rateKcal(actual: number, target: number, tolerancePct = DEFAULT_TOLERANCE_PCT): KcalRating {
+/**
+ * Boundaries are inclusive: exactly ±5 % still counts as "passt". Under R1 (D-224) a deficit is "passt", except
+ * when the goal is to gain weight: then below the band is "zu wenig" (low).
+ */
+export function rateKcal(
+  actual: number,
+  target: number,
+  tolerancePct = DEFAULT_TOLERANCE_PCT,
+  gaining = false,
+): KcalRating {
   if (target <= 0) {
     return actual > 0 ? 'high' : 'ok';
   }
@@ -12,7 +20,7 @@ export function rateKcal(actual: number, target: number, tolerancePct = DEFAULT_
   if (deviation > tolerancePct) {
     return 'high';
   }
-  if (deviation < -tolerancePct) {
+  if (deviation < -tolerancePct && gaining) {
     return 'low';
   }
   return 'ok';

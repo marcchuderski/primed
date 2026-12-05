@@ -5,9 +5,9 @@ import styles from './MacroBar.module.css';
 
 const MARK_ICON = { ok: Check, primed: Check, low: ArrowDown, high: ArrowUp } as const;
 const MARK_LABEL: Record<BarMark, string> = {
-  ok: 'im Rahmen',
+  ok: 'passt',
   primed: 'erreicht',
-  low: 'unter Soll',
+  low: 'zu wenig',
   high: 'über Soll',
 };
 

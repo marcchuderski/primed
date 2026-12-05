@@ -15,7 +15,9 @@ export function RatingPage({ settings, onBack }: { settings: Settings; onBack: (
   return (
     <SettingsPage title="Bewertung" onBack={onBack} status={saver.status} error={saver.error}>
       <p className={styles['hint']}>
-        Im Verlauf gilt ein Tag als „im Rahmen“, wenn die Kalorien höchstens so weit vom Soll abweichen.
+        Im Verlauf gilt ein Tag als „passt“, wenn die Kalorien höchstens so weit vom Soll abweichen. Ein
+        Defizit bleibt „passt“, außer du willst zunehmen. Ein Primed-Tag ist ein passender Tag, an dem auch
+        das Protein erreicht ist.
       </p>
       <div className={styles['card']}>
         <SettingRow label="Toleranz" hint="Abweichung vom kcal-Soll">

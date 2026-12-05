@@ -4,6 +4,8 @@ import { fetchSettings, type Settings } from '../../api/days.ts';
 import { Footer } from '../../components/Footer/Footer.tsx';
 import { Bone, Loading } from '../../components/Skeleton/Skeleton.tsx';
 import { fetchHistory, type History } from '../../api/history.ts';
+import { directionOf } from '../../domain/energy.ts';
+import { dayStatus } from '../../domain/history.ts';
 import { fetchDayTypes, fetchWeekTemplate } from '../../api/days.ts';
 import {
   addDays,
@@ -148,7 +150,12 @@ export function HistoryScreen({
   const history = data?.key === key ? data.history : null;
   const tolerance = settings?.tolerancePct ?? 5;
   const days = useMemo(() => new Map((history?.days ?? []).map((d) => [d.date, d])), [history]);
-  const summary = useMemo(() => summarize(history?.days ?? [], tolerance), [history, tolerance]);
+  // Goal "aufbauen": a deficit is "zu wenig" then (D-224).
+  const gaining = settings !== null && directionOf(settings.bodyWeightKg, settings.goalWeightKg) === 'gain';
+  const summary = useMemo(
+    () => summarize(history?.days ?? [], tolerance, gaining),
+    [history, tolerance, gaining],
+  );
   const processing = useMemo(() => summarizeProcessing(history?.days ?? []), [history]);
   // Rating of the period (D-215); null below three counted days.
   const insights = useMemo(
@@ -236,7 +243,7 @@ export function HistoryScreen({
   const title = { week: 'Wochenbilanz', month: `Monatsbilanz${running}`, year: `Jahresbilanz${running}` }[
     view
   ];
-  const months = view === 'year' ? monthSummaries(history?.days ?? [], tolerance) : [];
+  const months = view === 'year' ? monthSummaries(history?.days ?? [], tolerance, gaining) : [];
 
   return (
     <div className={styles['screen']}>
@@ -308,6 +315,7 @@ export function HistoryScreen({
               days={days}
               summary={summary}
               tolerancePct={tolerance}
+              gaining={gaining}
               today={history.today}
               planned={planned}
               onOpenDay={onOpenDay}
@@ -318,6 +326,7 @@ export function HistoryScreen({
               dates={dateRange(range.from, range.to)}
               days={days}
               tolerancePct={tolerance}
+              gaining={gaining}
               today={history.today}
               onOpenDay={onOpenDay}
             />
@@ -332,6 +341,7 @@ export function HistoryScreen({
             training={view === 'month'}
             excluded={history.days.some((d) => d.statsExcluded)}
             flex={history.days.some((d) => d.flexDay === true && d.entryCount > 0)}
+            primed={history.days.some((d) => dayStatus(d, tolerance, gaining) === 'primed')}
           />
         </>
       )}

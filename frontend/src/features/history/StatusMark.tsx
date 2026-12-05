@@ -26,6 +26,8 @@ export function StatusMark({ status, size = 28 }: { status: DayStatus; size?: 20
         <CircleSlash2 size={size === 20 ? 14 : 18} strokeWidth={2.4} aria-hidden="true" />
       ) : status === 'flex' ? (
         <Hamburger size={size === 20 ? 14 : 18} strokeWidth={2.2} aria-hidden="true" />
+      ) : status === 'primed' ? (
+        <Check size={size === 20 ? 12 : 16} strokeWidth={3} aria-hidden="true" />
       ) : (
         <span aria-hidden="true">{status === 'low' ? '↓' : '↑'}</span>
       )}
@@ -38,9 +40,12 @@ export function Legend({
   training = false,
   excluded = false,
   flex = false,
+  primed = false,
 }: {
   tolerancePct: number;
   training?: boolean;
+  /** Shown only when a day in view is a Primed-Tag (D-224). */
+  primed?: boolean;
   /** Shown only when a day in view is left out (D-180). */
   excluded?: boolean;
   /** Shown only when a day in view is a Gönnertag (D-216). */
@@ -49,14 +54,19 @@ export function Legend({
   return (
     <div className={styles['legend']}>
       <span>
-        <StatusMark status="ok" size={20} /> im Rahmen ±{tolerancePct} %
+        <StatusMark status="ok" size={20} /> passt, bis ±{tolerancePct} %
       </span>
       <span>
-        <StatusMark status="low" size={20} /> unter Soll
+        <StatusMark status="low" size={20} /> zu wenig (nur beim Ziel „aufbauen“)
       </span>
       <span>
         <StatusMark status="high" size={20} /> über Soll
       </span>
+      {primed && (
+        <span>
+          <StatusMark status="primed" size={20} /> Primed-Tag
+        </span>
+      )}
       {excluded && (
         <span>
           <StatusMark status="excluded" size={20} /> nicht mitgezählt

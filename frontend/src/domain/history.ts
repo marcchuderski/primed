@@ -34,20 +34,21 @@ export interface Meal {
 }
 
 /** "läuft" for today (BRIEFING §11), ⊘ for days left out (D-180) and finished days without entries (D-228). */
-export type DayStatus = KcalRating | 'empty' | 'running' | 'excluded' | 'flex';
+export type DayStatus = KcalRating | 'empty' | 'running' | 'excluded' | 'flex' | 'primed';
 
 /** Screen-reader and legend texts per status. */
 export const STATUS_LABEL: Record<DayStatus, string> = {
-  ok: 'im Rahmen',
-  low: 'unter Soll',
+  ok: 'passt',
+  low: 'zu wenig',
   high: 'über Soll',
   empty: 'keine Einträge',
   running: 'läuft',
   excluded: 'nicht mitgezählt',
   flex: 'Gönnertag',
+  primed: 'Primed-Tag',
 };
 
-export function dayStatus(day: HistoryDay, tolerancePct: number): DayStatus {
+export function dayStatus(day: HistoryDay, tolerancePct: number, gaining = false): DayStatus {
   if (day.isToday) {
     return 'running';
   }
@@ -61,7 +62,16 @@ export function dayStatus(day: HistoryDay, tolerancePct: number): DayStatus {
   if (day.entryCount === 0) {
     return 'excluded';
   }
-  return rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct);
+  const rating = rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct, gaining);
+  // Primed-Tag (D-224): kcal not over the band and protein reached from target minus tolerance.
+  if (
+    rating === 'ok' &&
+    day.targets.protein > 0 &&
+    day.eaten.protein >= day.targets.protein * (1 - tolerancePct / 100)
+  ) {
+    return 'primed';
+  }
+  return rating;
 }
 
 /** Only finished days with entries that are not left out count towards sums and the energy balance. */
@@ -125,7 +135,7 @@ export interface PeriodSummary {
 
 const zeroMacros = (): Macros => ({ kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0 });
 
-export function summarize(days: HistoryDay[], tolerancePct: number): PeriodSummary {
+export function summarize(days: HistoryDay[], tolerancePct: number, gaining = false): PeriodSummary {
   const eaten = zeroMacros();
   const targets: Targets = { kcal: 0, protein: 0, carbs: 0, sugar: 0 };
   const ratedEaten = zeroMacros();
@@ -161,7 +171,7 @@ export function summarize(days: HistoryDay[], tolerancePct: number): PeriodSumma
     ratedTargets.protein += day.targets.protein;
     ratedTargets.carbs += day.targets.carbs;
     ratedTargets.sugar += day.targets.sugar;
-    tally[rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct)]++;
+    tally[rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct, gaining)]++;
   }
   const deviationPct =
     n === 0 || targets.kcal <= 0 ? null : ((eaten.kcal - targets.kcal) / targets.kcal) * 100;
@@ -320,10 +330,10 @@ export interface MonthSummary {
   summary: PeriodSummary;
 }
 
-export function monthSummaries(days: HistoryDay[], tolerancePct: number): MonthSummary[] {
+export function monthSummaries(days: HistoryDay[], tolerancePct: number, gaining = false): MonthSummary[] {
   return [...byMonth(days).entries()].map(([month, list]) => ({
     month,
-    summary: summarize(list, tolerancePct),
+    summary: summarize(list, tolerancePct, gaining),
   }));
 }
 

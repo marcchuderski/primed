@@ -36,6 +36,7 @@ export function WeekView({
   days,
   summary,
   tolerancePct,
+  gaining = false,
   today,
   planned,
   onOpenDay,
@@ -44,6 +45,8 @@ export function WeekView({
   days: Map<string, HistoryDay>;
   summary: PeriodSummary;
   tolerancePct: number;
+  /** Goal "aufbauen" (D-224). */
+  gaining?: boolean;
   today: string;
   /** Planned training per ISO weekday from the week template, for days not yet reached (D-225). */
   planned: Map<number, boolean>;
@@ -64,6 +67,7 @@ export function WeekView({
             plannedTraining={planned.get(isoWeekday(date)) ?? null}
             day={day}
             tolerancePct={tolerancePct}
+            gaining={gaining}
             editable={isInWindow(date, today)}
             expanded={open === date}
             onToggle={() => {
@@ -103,6 +107,7 @@ function DayRow({
   plannedTraining,
   day,
   tolerancePct,
+  gaining,
   editable,
   expanded,
   onToggle,
@@ -113,6 +118,7 @@ function DayRow({
   plannedTraining: boolean | null;
   day: HistoryDay | undefined;
   tolerancePct: number;
+  gaining: boolean;
   editable: boolean;
   expanded: boolean;
   onToggle: () => void;
@@ -140,7 +146,7 @@ function DayRow({
 
   const empty = day.entryCount === 0 && !day.isToday;
   const deviation = kcalDeviationPct(day.eaten.kcal, day.targets.kcal);
-  const status = dayStatus(day, tolerancePct);
+  const status = dayStatus(day, tolerancePct, gaining);
   const kind = kindWord(day);
   const deviationText =
     !empty && deviation !== null && Math.abs(deviation) > tolerancePct

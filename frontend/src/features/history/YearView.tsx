@@ -51,7 +51,7 @@ export function MonthList({ months }: { months: MonthSummary[] }) {
           <span className={styles['monthName']}>{monthName(`${month}-01`)}</span>
           <span className={styles['monthMeta']}>
             <span className={styles['protein']}>Ø {formatInt(summary.avgProtein ?? 0)} g P</span> ·{' '}
-            {summary.ok} / {summary.days} im Rahmen
+            {summary.ok} / {summary.days} passt
           </span>
         </li>
       ))}

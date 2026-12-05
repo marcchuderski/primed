@@ -48,10 +48,12 @@ describe('history (6.1)', () => {
   it('rates days: running today, "/" without entries, otherwise kcal vs. target', () => {
     expect(dayStatus(day('2026-10-20', 1200, 90, { isToday: true }), 5)).toBe('running');
     expect(dayStatus(day('2026-10-19', 0, 0), 5)).toBe('excluded');
-    expect(dayStatus(day('2026-10-18', 2100, 150), 5)).toBe('ok');
+    expect(dayStatus(day('2026-10-18', 2100, 100), 5)).toBe('ok');
+    expect(dayStatus(day('2026-10-18', 2100, 150), 5)).toBe('primed');
     expect(dayStatus(day('2026-10-18', 2101, 150), 5)).toBe('high');
-    expect(dayStatus(day('2026-10-18', 1899, 150), 5)).toBe('low');
-    expect(dayStatus(day('2026-10-18', 2150, 150), 10)).toBe('ok');
+    expect(dayStatus(day('2026-10-18', 1899, 100), 5)).toBe('ok');
+    expect(dayStatus(day('2026-10-18', 1899, 100), 5, true)).toBe('low');
+    expect(dayStatus(day('2026-10-18', 2150, 150), 10)).toBe('primed');
   });
 
   it('classifies balances (D-044)', () => {
@@ -68,7 +70,7 @@ describe('history (6.1)', () => {
   it('summarizes only finished days with entries', () => {
     const s = summarize(
       [
-        day('2026-10-14', 1800, 140), // low (−10 %)
+        day('2026-10-14', 1800, 140), // ok: deficit counts as passt
         day('2026-10-15', 2000, 160), // ok
         day('2026-10-16', 0, 0), // empty → ignored
         day('2026-10-17', 2300, 120), // high
@@ -83,7 +85,7 @@ describe('history (6.1)', () => {
     expect(s.deviationPct).toBeCloseTo(1.667, 2);
     expect(s.label).toBe('ausgeglichen');
     expect(s.avgProtein).toBe(140);
-    expect([s.ok, s.low, s.high]).toEqual([1, 1, 1]);
+    expect([s.ok, s.low, s.high]).toEqual([2, 0, 1]);
   });
 
   it('has no balance without counted days', () => {

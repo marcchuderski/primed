@@ -179,6 +179,12 @@
   color: var(--status-high-fg);
 }
 
+/* Primed-Tag (D-224): the one accent mark, reserved for success. */
+.primed {
+  background: var(--accent-track);
+  color: var(--accent-text);
+}
+
 /* Left out of the statistics (D-180): neutral, values stay readable but quiet. */
 .excluded {
   background: var(--tonal);
