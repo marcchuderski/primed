@@ -100,7 +100,10 @@ function SpecialDays({ summary }: { summary: PeriodSummary }) {
           <strong>
             {flex.days} {flex.days === 1 ? 'Gönnertag' : 'Gönnertage'}
           </strong>{' '}
-          Ø {formatSigned(flexAvg)} kcal über Soll
+          {/* Direction in words, so a Gönnertag under target reads "Ø 130 kcal unter Soll". */}
+          {flexAvg < 0
+            ? `Ø ${formatInt(-flexAvg)} kcal unter Soll`
+            : `Ø ${formatSigned(flexAvg)} kcal über Soll`}
         </span>
       )}
       {excludedDays > 0 && (
