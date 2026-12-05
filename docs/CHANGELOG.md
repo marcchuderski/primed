@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-05 – Version 2.3.0 neu gebaut: Farbregeln, Heute-Symbole, Verlauf, Aktivität
+- Farbregeln R1 (D-224): passt für Defizite (außer Ziel „aufbauen“, dort zu wenig), Primed-Tag bei kcal im Rahmen und Protein im Ziel, Gönnertage und nicht gezählte nie Primed; Begrüßung folgt derselben Regel; Banner „Du bearbeitest …“ grau.
+- Heute: Symbole ✓ ↓ ↑ neben den Balken ab 20:00 Uhr oder sobald ein Ziel erreicht ist (D-227).
+- Verlauf Woche: ein Wort je Tag (Aktivität, Ruhetag, Gönnertag, nicht gezählt), Zukunft aus der Wochenvorlage ausgegraut, kcal oben bündig (D-225); Tage ohne Einträge nach Tagesende automatisch „nicht gezählt“ (D-228).
+- Karte „Aktivität“ nach der Bilanzkarte: Tage, Anteile, Schnitt pro Woche und Monat, Sätze und Monatsbalken (D-225).
+- lucide-react 1.85.0 für `PersonRunning` (D-226); Tag wählen Variante C mit M1 (D-223).
+- Tests: Frontend 385 grün, Typecheck, ESLint, Prettier; API PHPUnit 275 Tests, 135 Integrationstests übersprungen (keine Datenbank in dieser Umgebung), PHPStan und PHPCS ohne Funde.
+- Test-Fixture in `AppTest` auf einen neutralen Namen umgestellt (vorher ein echter Nutzername im Test).
+- Offen: Platzierung der Primed-Kachel (12.7) und Zeile „Das Wichtigste“ mit Monatsvergleich (12.10).
+
 ## 2026-12-05 – Planung Farbregeln und Aktivität (nur Doku)
 - Entscheidungen D-224 (Farbregeln R1, Primed-Tag), D-225 (Verlauf: Aktivität, Tageszeile mit einem Strich für den kcal-Status), D-226 (lucide-react 1.85.0 für `PersonRunning`).
 - D-227 (Heute: Symbole neben den Balken ab 20 Uhr oder erstem erreichten Soll), D-228 (Tage ohne Einträge automatisch „nicht gezählt“); D-225 präzisiert (ein Wort je Tageszeile, ohne Symbole, Werte oben bündig).
