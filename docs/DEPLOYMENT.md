@@ -59,3 +59,4 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 | 024 | `024_ai.sql` | 2026-11-28 (Version 2.0.0), dazu `.env`: `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_ALLOWED_USERS` |
 | 025 | `025_body_data.sql` | 2026-11-29 (Version 2.2.0) |
 | 026 | `026_flex_day.sql` | offen (Version 2.3.0) |
+| 027 | `027_body_weights.sql` | offen (Version 2.3.0); übernimmt das bisherige Gewicht als Start und Aktuell |

@@ -173,8 +173,8 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 |---|---|---|
 | 12.1 | Gönnertag: Schalter je Tag (Symbol `Hamburger`), schließt „nicht mitzählen“ aus, Fenster 7 Tage; zählt in kcal-Summe, Bilanz gegen Soll, Energiebilanz und Verarbeitung, nicht in Bewertung ✓/↓/↑, Kacheln, Durchschnittswerte, bewertete Zeilen und „Das Wichtigste“ (D-216) | fertig (Migration 026) |
 | 12.2 | Heute an Gönnertagen: Soll, Balken, Checkpoint wie immer, Pill „Gönnertag“ statt Tagesbewertung, Begrüßung ohne Hinweis auf Überschuss (D-216) | fertig |
-| 12.3 | Körperdaten: Gewicht als Start, Aktuell, Ziel (alle optional); Änderungen von „Aktuell“ mit Datum im Hintergrund gespeichert, Zeiträume rechnen mit dem damals gültigen Gewicht; Alltag wie im Fragebogen (vorbelegt sitzend); Zahlenfeld 0,1 kg, Startdatum wählbar, Bestand als Start und Aktuell. Migration (D-217, D-218) | geplant |
-| 12.4 | Verlauf: Zeile „Energiebilanz“ (geschätzter Verbrauch, rechnerisch ± kg, % pro Woche gegen Ziel-Richtung, Waage-Abgleich, Tipp), Zusatzzeile „x Gönnertage · y nicht mitgezählt“, Satz in „Das Wichtigste“ ab Häufung; Bilanzkarte Variante A aus `design/proposals/verlauf-zusammenfassung/bilanzkarte.html` (D-216, D-218) | geplant |
+| 12.3 | Körperdaten: Gewicht als Start, Aktuell, Ziel (alle optional); Änderungen von „Aktuell“ mit Datum im Hintergrund gespeichert, Zeiträume rechnen mit dem damals gültigen Gewicht; Alltag wie im Fragebogen (vorbelegt sitzend); Zahlenfeld 0,1 kg, Startdatum wählbar, Bestand als Start und Aktuell. Migration (D-217, D-218) | fertig (Migration 027) |
+| 12.4 | Verlauf: Zeile „Energiebilanz“ (geschätzter Verbrauch, rechnerisch ± kg, % pro Woche gegen Ziel-Richtung, Waage-Abgleich, Tipp), Zusatzzeile „x Gönnertage · y nicht mitgezählt“, Satz in „Das Wichtigste“ ab Häufung; Bilanzkarte Variante A aus `design/proposals/verlauf-zusammenfassung/bilanzkarte.html` (D-216, D-218) | fertig |
 | 12.5 | Tests, Security Audit, Doku, Referenz-Screens, Version 2.3.0 | geplant |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.4.0)
