@@ -148,6 +148,8 @@
   justify-content: center;
   width: 18px;
   height: 18px;
+  /* Optical centre: the glyphs sit high in their box, so they look centred on the bar 1 px lower. */
+  transform: translateY(1px);
 }
 
 .ok {

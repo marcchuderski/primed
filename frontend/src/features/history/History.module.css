@@ -157,11 +157,38 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* One line: "✓ im Rahmen" must not wrap on narrow phones. */
+/* Tiles as in the draft (D-225): quiet surface, coloured number, muted label that may wrap. */
+.tiles4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .tile span {
   font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.tilePrimed,
+.tileOk,
+.tileLow,
+.tileHigh {
+  background: var(--bg);
+}
+
+.tilePrimed strong {
+  color: var(--accent-text);
+}
+
+.tileOk strong {
+  color: var(--status-ok-fg);
+}
+
+.tileLow strong {
+  color: var(--status-low-fg);
+}
+
+.tileHigh strong {
+  color: var(--status-high-fg);
 }
 
 .ok {

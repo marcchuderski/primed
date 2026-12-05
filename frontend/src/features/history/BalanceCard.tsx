@@ -53,18 +53,26 @@ export function BalanceCard({
           {/* Every average with verdict, scale, meaning and tip (D-215); plain averages as fallback (D-211). */}
           {insights === null ? <Averages summary={summary} /> : <InsightRows rows={insights.rows} />}
           {tiles && (
-            <div className={styles['tiles']}>
-              <div className={`${styles['tile'] ?? ''} ${styles['ok'] ?? ''}`}>
-                <strong>{tile(summary.ok)}</strong>
-                <span>✓ passt</span>
+            // Primed-Tage, the other days that fit, over target; separate counts (D-224, D-225 draft).
+            // "zu wenig" only exists with the goal "aufbauen", so its tile only shows then.
+            <div className={`${styles['tiles'] ?? ''} ${summary.low > 0 ? (styles['tiles4'] ?? '') : ''}`}>
+              <div className={`${styles['tile'] ?? ''} ${styles['tilePrimed'] ?? ''}`}>
+                <strong>{tile(summary.primed)}</strong>
+                <span>Primed-Tage</span>
               </div>
-              <div className={`${styles['tile'] ?? ''} ${styles['low'] ?? ''}`}>
-                <strong>{tile(summary.low)}</strong>
-                <span>↓ zu wenig</span>
+              <div className={`${styles['tile'] ?? ''} ${styles['tileOk'] ?? ''}`}>
+                <strong>{tile(summary.ok - summary.primed)}</strong>
+                <span>{summary.low > 0 ? 'im Rahmen' : 'im Rahmen o. darunter'}</span>
               </div>
-              <div className={`${styles['tile'] ?? ''} ${styles['high'] ?? ''}`}>
+              {summary.low > 0 && (
+                <div className={`${styles['tile'] ?? ''} ${styles['tileLow'] ?? ''}`}>
+                  <strong>{tile(summary.low)}</strong>
+                  <span>zu wenig</span>
+                </div>
+              )}
+              <div className={`${styles['tile'] ?? ''} ${styles['tileHigh'] ?? ''}`}>
                 <strong>{tile(summary.high)}</strong>
-                <span>↑ über Soll</span>
+                <span>über Soll</span>
               </div>
             </div>
           )}

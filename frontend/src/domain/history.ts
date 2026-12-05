@@ -114,9 +114,12 @@ export interface PeriodSummary {
   deviationPct: number | null;
   label: BalanceLabel | null;
   avgProtein: number | null;
+  /** Rated days by kcal: ok includes the Primed-Tage (D-224). */
   ok: number;
   low: number;
   high: number;
+  /** Primed-Tage among the ok days (D-224), for the tiles (D-225). */
+  primed: number;
   /** Rated days only (without Gönnertage): base of the averages and tiles (D-216). */
   rated: {
     days: number;
@@ -140,6 +143,7 @@ export function summarize(days: HistoryDay[], tolerancePct: number, gaining = fa
   const ratedEaten = zeroMacros();
   const ratedTargets: Targets = { kcal: 0, protein: 0, carbs: 0, sugar: 0 };
   const tally = { ok: 0, low: 0, high: 0 };
+  let primed = 0;
   let n = 0;
   let ratedDays = 0;
   let flexDays = 0;
@@ -172,6 +176,9 @@ export function summarize(days: HistoryDay[], tolerancePct: number, gaining = fa
     ratedTargets.carbs += day.targets.carbs;
     ratedTargets.sugar += day.targets.sugar;
     tally[rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct, gaining)]++;
+    if (dayStatus(day, tolerancePct, gaining) === 'primed') {
+      primed++;
+    }
   }
   const deviationPct =
     n === 0 || targets.kcal <= 0 ? null : ((eaten.kcal - targets.kcal) / targets.kcal) * 100;
@@ -184,6 +191,7 @@ export function summarize(days: HistoryDay[], tolerancePct: number, gaining = fa
     label: deviationPct === null ? null : classifyBalance(deviationPct, tolerancePct),
     avgProtein: ratedDays === 0 ? null : ratedEaten.protein / ratedDays,
     ...tally,
+    primed,
     rated: { days: ratedDays, eaten: ratedEaten, targets: ratedTargets },
     flex: { days: flexDays, overKcal: flexOverKcal },
     excludedDays,

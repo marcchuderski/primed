@@ -273,8 +273,12 @@ describe('HistoryScreen (6.2–6.4)', () => {
     });
     const card = await screen.findByRole('region', { name: 'Jahresbilanz bis heute' });
     // Tiles as absolute day counts (D-209): 3 of 4 counted days within the range (deficit counts as passt, D-224), 1 above.
-    expect(card).toHaveTextContent('3✓ passt');
-    expect(card).toHaveTextContent('0↓ zu wenig');
+    // Tiles of the draft (D-225, 12.18): Primed-Tage, the other fitting days, over target; no "zu wenig" tile
+    // without the goal "aufbauen".
+    expect(card).toHaveTextContent('2Primed-Tage');
+    expect(card).toHaveTextContent('1im Rahmen o. darunter');
+    expect(card).toHaveTextContent('1über Soll');
+    expect(card).not.toHaveTextContent('zu wenig');
     expect(card).not.toHaveTextContent('Ø Protein / 0'); // 12.23
     expect(card).not.toHaveTextContent(/\d+ % ✓ im Rahmen/);
     expect(within(card).getByRole('list', { name: 'Werte im Überblick' })).toBeInTheDocument(); // D-215

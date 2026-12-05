@@ -138,6 +138,7 @@ describe('periodAverages', () => {
     deviationPct: -4.8,
     label: 'ausgeglichen',
     avgProtein: 150,
+    primed: 0,
     ok: 2,
     low: 0,
     high: 0,
