@@ -75,3 +75,17 @@
   --status-low-fg: #E3B76A;  --status-low-bg: rgba(212, 154, 58, 0.20);
   --status-high-fg: #DDA89F; --status-high-bg: rgba(190, 130, 122, 0.28);
 }
+
+/* Colour roles R1 (D-224): five roles that point at the existing colours, in every theme. */
+:root {
+  --role-primed: var(--accent);
+  --role-primed-text: var(--accent-text);
+  --role-fits: var(--status-ok-fg);
+  --role-fits-bg: var(--status-ok-bg);
+  --role-short: var(--status-low-fg);
+  --role-short-bg: var(--status-low-bg);
+  --role-over: var(--status-high-fg);
+  --role-over-bg: var(--status-high-bg);
+  --role-unrated: var(--text-muted);
+  --role-unrated-bg: var(--tonal);
+}

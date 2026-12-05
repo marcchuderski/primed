@@ -302,7 +302,7 @@ export function HistoryScreen({
           />
           {view === 'year' && (
             <section className={styles['card']} aria-label="Monate im Vergleich">
-              <YearBars year={year} months={months} tolerancePct={tolerance} />
+              <YearBars year={year} months={months} tolerancePct={tolerance} gaining={gaining} />
             </section>
           )}
           {view === 'week' && (

@@ -13,6 +13,7 @@ import { checkpointFor, intensityOf, type Intensity } from './checkpoint.ts';
 import { formatInt } from './format.ts';
 import {
   BAND,
+  directionOf,
   energyBalance,
   energyIsNotable,
   energyVerdict,
@@ -190,7 +191,12 @@ export function buildInsights(
     sugarRow(eaten.kcal > 0 ? ((eaten.sugar * 4) / eaten.kcal) * 100 : 0, eaten.sugar / n),
     fatRow(eaten.kcal > 0 ? ((eaten.fat * 9) / eaten.kcal) * 100 : 0, eaten.fat / n),
     proteinRow(days, eaten.protein / n, kg),
-    kcalRow(dev, (eaten.kcal - target.kcal) / n, tol),
+    kcalRow(
+      dev,
+      (eaten.kcal - target.kcal) / n,
+      tol,
+      directionOf(s.bodyWeightKg, s.goalWeightKg ?? null) === 'gain',
+    ),
   ];
   // Energy balance over all counted days, Gönnertage included (D-216, D-218).
   const energy =
@@ -474,9 +480,10 @@ function proteinRow(days: HistoryDay[], avgG: number, kg: number | null): Insigh
   };
 }
 
-function kcalRow(dev: number, perDay: number, tol: number): InsightRow {
+function kcalRow(dev: number, perDay: number, tol: number, gaining: boolean): InsightRow {
   const label = classifyBalance(dev, tol);
-  const tone: Tone = Math.abs(dev) <= tol ? 'ok' : dev < 0 ? 'low' : 'high';
+  // R1 (D-224): a deficit is "passt", except with the goal "aufbauen".
+  const tone: Tone = dev > tol ? 'high' : dev < -tol && gaining ? 'low' : 'ok';
   const side = perDay < 0 ? 'unter' : 'über';
   return {
     key: 'kcal',

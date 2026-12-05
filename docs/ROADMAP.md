@@ -190,7 +190,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.17 | Nacharbeit „Das Wichtigste“: Zeile Aktivität in normaler Schrift mit kleinen Symbolen, Monat und Jahr mit kurzem Vergleich (Entwurf `gesamt.html`, D-225) | geplant |
 | 12.18 | Nacharbeit Kacheln Monat und Jahr: „Primed-Tage“, „im Rahmen o. darunter“, „über Soll“, getrennt gezählt (Entwurf `gesamt.html`, D-225) | fertig |
 | 12.19 | Nacharbeit Monat und Jahr: Legende als Strich-Legende wie die Woche (Entwurf), Kalender nach derselben Farbregel; Texte „passt, bis ±“ und „zu wenig“ nur nach Ziel | geplant |
-| 12.20 | Nacharbeit R1: kcal-Zeile der Einordnung und Monatsbalken im Jahr werten ein Defizit als „passt“ außer bei „aufbauen“; Rollen-Tokens in `tokens.css`; DESIGN §3 umstellen (D-224) | geplant |
+| 12.20 | Nacharbeit R1: kcal-Zeile der Einordnung und Monatsbalken im Jahr werten ein Defizit als „passt“ außer bei „aufbauen“; Rollen-Tokens in `tokens.css`; DESIGN §3 umstellen (D-224) | fertig |
 | 12.21 | Nacharbeit Heute: Gönnertag-Pill neutral (D-223); vergangener Tag ohne Einträge mit Pill „nicht gezählt“ und `CircleSlash2`, ohne Symbole (D-228); Symbole auch, wenn kcal über dem Soll liegt; Schutz bei Soll 0 (D-227) | fertig (dazu: Balken auf Heute hatten seit 12.8 keine Breite, behoben) |
 | 12.22 | Nacharbeit „nicht gezählt“: automatisch nicht gezählte Tage in Legende und Zeile „nicht mitgezählt“ der Bilanzkarte; Reste von „/“ (`empty`) entfernen; DESIGN.md Tagesauswahl ohne „/“ (D-228) | fertig |
 | 12.23 | Fehler: Bilanzkarte zeigt „Ø Protein / 0“, weil `summarize` das Protein-Soll seit D-216 nicht mehr summiert | fertig |

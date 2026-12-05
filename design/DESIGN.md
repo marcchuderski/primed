@@ -59,16 +59,16 @@ Bewertet wird nur die **kcal-Bilanz gegen das Tagessoll, Toleranz ±5 %**. Drei 
 | Zustand | Symbol | Farbe | Fläche Light | Schrift Light |
 |---|---|---|---|---|
 | Im Rahmen | ✓ | Oliv | `rgba(125,132,80,.24)` | `#59603A` |
-| Unter Soll | ↓ | Ocker | `rgba(212,154,58,.26)` | `#875C12` |
+| Zu wenig (nur wo mehr gut ist) | ↓ | Ocker | `rgba(212,154,58,.26)` | `#875C12` |
 | Über Soll | ↑ | Altrosa | `rgba(183,134,127,.34)` | `#87483F` |
 
 - Alle drei gleich gewichtet, Unterscheidung über Farbe **und** Symbol (barrierearm).
-- Unter Soll ist kein Fehler (Defizit ist gewollt), über Soll soll erkennbar sein.
-- Kein Grün-Gelb-Rot-Ampelsystem. Orange nie für Status.
+- Ein kcal-Defizit ist kein Fehler und gilt als „passt“ (außer beim Ziel „aufbauen“), über Soll soll erkennbar sein.
+- Keine Ampel in Vollfarbe. Orange steht seit R1 auch für den Primed-Tag als Erfolg, nie für Fehler oder Hinweise (D-224).
 
-### Farbrollen (R1, D-224 · geplant in 2.3.0, ersetzt bei Umsetzung die Regeln oben)
+### Farbrollen (R1, D-224, seit 2.3.0)
 
-Eine Farbe sagt, ob ein Wert **gut oder schlecht** ist, nicht in welche Richtung. Fünf Rollen, die Farbwerte bleiben die bestehenden Tokens (Oliv, Ocker, Altrosa in gedämpfter Deckkraft, keine Ampel in Vollfarbe). Entwurf: `design/proposals/farbregeln/index.html`.
+Eine Farbe sagt, ob ein Wert **gut oder schlecht** ist, nicht in welche Richtung. Fünf Rollen, die Farbwerte bleiben die bestehenden Tokens (Oliv, Ocker, Altrosa in gedämpfter Deckkraft, keine Ampel in Vollfarbe). Entwurf: `design/proposals/farbregeln/index.html`. Tokens in `tokens.css`: `--role-primed`/`-text`, `--role-fits`/`-bg`, `--role-short`/`-bg`, `--role-over`/`-bg`, `--role-unrated`/`-bg`; neuer Code nutzt die Rollen statt der Statusfarben.
 
 | Rolle | Farbe | wofür |
 |---|---|---|

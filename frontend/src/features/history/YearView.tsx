@@ -7,10 +7,13 @@ export function YearBars({
   year,
   months,
   tolerancePct,
+  gaining = false,
 }: {
   year: string;
   months: MonthSummary[];
   tolerancePct: number;
+  /** Goal "aufbauen": a deficit month is "zu wenig" (D-224); otherwise it is "passt". */
+  gaining?: boolean;
 }) {
   const byKey = new Map(months.map((m) => [m.month, m.summary]));
   const max = Math.max(10, ...months.map((m) => Math.abs(m.summary.deviationPct ?? 0)));
@@ -21,7 +24,8 @@ export function YearBars({
         const s = byKey.get(key);
         const dev = s?.deviationPct ?? null;
         const height = dev === null ? 0 : Math.max(3, Math.round((Math.abs(dev) / max) * 70));
-        const tone = dev === null ? '' : Math.abs(dev) <= tolerancePct ? 'ok' : dev < 0 ? 'low' : 'high';
+        const tone =
+          dev === null ? '' : dev > tolerancePct ? 'high' : dev < -tolerancePct && gaining ? 'low' : 'ok';
         const bar = <span className={`${styles['bar'] ?? ''} ${styles[tone] ?? ''}`} style={{ height }} />;
         return (
           <div key={key} className={styles['barCol']}>

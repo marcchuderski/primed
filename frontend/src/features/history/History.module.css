@@ -176,19 +176,19 @@
 }
 
 .tilePrimed strong {
-  color: var(--accent-text);
+  color: var(--role-primed-text);
 }
 
 .tileOk strong {
-  color: var(--status-ok-fg);
+  color: var(--role-fits);
 }
 
 .tileLow strong {
-  color: var(--status-low-fg);
+  color: var(--role-short);
 }
 
 .tileHigh strong {
-  color: var(--status-high-fg);
+  color: var(--role-over);
 }
 
 .ok {
@@ -455,23 +455,23 @@ button.dayHead {
 }
 
 .stripeOk {
-  background: var(--status-ok-fg);
+  background: var(--role-fits);
 }
 
 .stripeLow {
-  background: var(--status-low-fg);
+  background: var(--role-short);
 }
 
 .stripeHigh {
-  background: var(--status-high-fg);
+  background: var(--role-over);
 }
 
 .stripePrimed {
-  background: var(--accent);
+  background: var(--role-primed);
 }
 
 .stripeOutline {
-  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+  box-shadow: inset 0 0 0 1.5px var(--role-unrated);
 }
 
 .stripeLegend {
