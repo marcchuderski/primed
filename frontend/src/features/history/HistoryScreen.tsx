@@ -5,7 +5,6 @@ import { Footer } from '../../components/Footer/Footer.tsx';
 import { Bone, Loading } from '../../components/Skeleton/Skeleton.tsx';
 import { fetchHistory, type History } from '../../api/history.ts';
 import { directionOf } from '../../domain/energy.ts';
-import { dayStatus } from '../../domain/history.ts';
 import { fetchDayTypes, fetchWeekTemplate } from '../../api/days.ts';
 import {
   addDays,
@@ -28,8 +27,7 @@ import { buildInsights } from '../../domain/insights.ts';
 import { ProcessingCard } from './ProcessingCard.tsx';
 import { summarizeProcessing } from '../../domain/processing.ts';
 import { MonthView } from './MonthView.tsx';
-import { Legend } from './StatusMark.tsx';
-import { WeekView } from './WeekView.tsx';
+import { StripeLegend, WeekView } from './WeekView.tsx';
 import { MonthList, YearBars } from './YearView.tsx';
 import styles from './History.module.css';
 import { LoadError } from '../../components/LoadError/LoadError.tsx';
@@ -328,18 +326,10 @@ export function HistoryScreen({
             />
           )}
           {view === 'year' && <MonthList months={months} />}
+          {/* The colour legend under the calendar and the year, as under the week days (D-225 draft). */}
+          {view !== 'week' && <StripeLegend gaining={gaining} />}
           {/* Order of the approved draft (D-225): days or calendar, then processing. */}
           {settings?.processingEnabled !== false && <ProcessingCard summary={processing} periodKey={key} />}
-          {/* Legend for the symbols of month and year (D-213); the week has its stripe legend (D-225). */}
-          {view !== 'week' && (
-            <Legend
-              tolerancePct={tolerance}
-              training={view === 'month'}
-              excluded={history.days.some((d) => !d.isToday && (d.statsExcluded || d.entryCount === 0))}
-              flex={history.days.some((d) => d.flexDay === true && d.entryCount > 0)}
-              primed={history.days.some((d) => dayStatus(d, tolerance, gaining) === 'primed')}
-            />
-          )}
         </>
       )}
       <Footer />

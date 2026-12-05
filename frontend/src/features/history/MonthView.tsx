@@ -1,6 +1,6 @@
 import { dayStatus, isoWeekday, STATUS_LABEL, type HistoryDay } from '../../domain/history.ts';
 import { isInWindow } from '../../domain/pastDay.ts';
-import { StatusMark } from './StatusMark.tsx';
+import { Stripe } from './WeekView.tsx';
 import styles from './History.module.css';
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -50,7 +50,12 @@ export function MonthView({
         const training = day.isTraining ? ', Trainingstag' : '';
         const action = isInWindow(date, today) ? 'öffnen' : 'ansehen';
         return (
-          <div key={date} className={`${styles['cell'] ?? ''} ${styles[status] ?? ''}`} role="gridcell">
+          // Quiet cell with the number and a short stripe in the colour role of the day (D-225 draft).
+          <div
+            key={date}
+            className={`${styles['cell'] ?? ''} ${styles['cellQuiet'] ?? ''} ${status === 'running' ? (styles['running'] ?? '') : ''}`}
+            role="gridcell"
+          >
             <button
               type="button"
               className={styles['cellButton']}
@@ -59,12 +64,11 @@ export function MonthView({
                 onOpenDay(date, day.isToday);
               }}
             />
-            {day.isTraining && <span className={styles['trainingDot']} aria-hidden="true" />}
             <span className={styles['num']} aria-hidden="true">
               {n}
             </span>
             <span className={styles['cellMark']} aria-hidden="true">
-              {status === 'running' ? 'heute' : <StatusMark status={status} size={20} />}
+              <Stripe status={status} horizontal />
             </span>
           </div>
         );

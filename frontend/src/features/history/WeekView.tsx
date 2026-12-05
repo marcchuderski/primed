@@ -36,7 +36,16 @@ function kindWord(day: HistoryDay): string {
  * The stripe on the left of a day row (D-225 K2): one meaning, the kcal status of the day by the colour roles of
  * D-224. Gönnertag and nicht gezählt: grey outline; today: grey outline filled up to the share of the target.
  */
-function Stripe({ status, fillPct }: { status: DayStatus | 'idle'; fillPct?: number | undefined }) {
+export function Stripe({
+  status,
+  fillPct,
+  horizontal = false,
+}: {
+  status: DayStatus | 'idle';
+  fillPct?: number | undefined;
+  /** The short horizontal stripe of the calendar (D-225 draft). */
+  horizontal?: boolean;
+}) {
   const kind =
     status === 'primed'
       ? 'stripePrimed'
@@ -48,14 +57,17 @@ function Stripe({ status, fillPct }: { status: DayStatus | 'idle'; fillPct?: num
             ? 'stripeLow'
             : 'stripeOutline';
   return (
-    <span className={`${styles['stripe'] ?? ''} ${styles[kind] ?? ''}`} aria-hidden="true">
+    <span
+      className={`${styles['stripe'] ?? ''} ${styles[kind] ?? ''} ${horizontal ? (styles['stripeH'] ?? '') : ''}`}
+      aria-hidden="true"
+    >
       {fillPct !== undefined && <i style={{ height: `${String(fillPct)}%` }} />}
     </span>
   );
 }
 
-/** Legend for the stripes, right under the days (D-225 K2). */
-function StripeLegend({ gaining }: { gaining: boolean }) {
+/** Legend for the stripes, right under the days or the calendar (D-225 K2). */
+export function StripeLegend({ gaining }: { gaining: boolean }) {
   const item = (cls: string, text: string) => (
     <span key={text}>
       <i className={`${styles['stripe'] ?? ''} ${styles[cls] ?? ''}`} aria-hidden="true" />
