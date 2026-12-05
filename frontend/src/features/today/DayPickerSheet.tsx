@@ -119,9 +119,12 @@ export function DayPickerSheet({
             const day = days.get(date);
             const label = i === 0 ? 'Heute' : i === 1 ? 'Gestern' : formatWeekday(date);
             // Today runs until it is marked: a flag set on today replaces the dashed circle at once.
+            // The column is never empty (D-223): a day not loaded is today ("läuft") or not counted (D-228).
             const status =
               day === undefined
-                ? null
+                ? i === 0
+                  ? 'running'
+                  : 'excluded'
                 : day.isToday
                   ? day.flexDay === true
                     ? 'flex'
@@ -130,12 +133,7 @@ export function DayPickerSheet({
                       : 'running'
                   : dayStatus(day, tolerancePct, gaining);
             // One spoken name instead of the texts read without separators.
-            const name = [
-              `${i < 2 ? `${label} · ` : ''}${formatShortDay(date)}`,
-              status !== null ? STATUS_LABEL[status] : null,
-            ]
-              .filter((x) => x !== null)
-              .join(', ');
+            const name = `${i < 2 ? `${label} · ` : ''}${formatShortDay(date)}, ${STATUS_LABEL[status]}`;
             return (
               <li key={date} className={styles['row']}>
                 <button
@@ -163,7 +161,7 @@ export function DayPickerSheet({
                         aria-hidden="true"
                       />
                     ) : (
-                      status !== null && <StatusMark status={status} />
+                      <StatusMark status={status} />
                     )}
                   </span>
                 </button>
