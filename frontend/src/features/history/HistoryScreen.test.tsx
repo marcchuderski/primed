@@ -79,13 +79,13 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(card).toHaveTextContent('Ø Fett60 / ~67 g');
     expect(card).not.toHaveTextContent('im Rahmen');
 
-    // Processing comes right after the balance, before the days.
+    // Order of the approved draft (D-225): days, their stripe legend, then processing.
     const processing = screen.getByRole('region', { name: 'Verarbeitung' });
     const list = screen.getByRole('list', { name: 'Tage der Woche' });
-    expect(processing.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // The legend for the symbols comes last, after the days (D-213).
-    const legend = screen.getByText(/^passt, bis ±/);
+    const legend = screen.getByText('Gönnertag, nicht gezählt');
     expect(list.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(legend.compareDocumentPosition(processing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText(/^passt, bis ±/)).not.toBeInTheDocument();
     expect(processing).toHaveTextContent('mittel');
     expect(processing).toHaveTextContent('hochverarbeitet26 %');
     expect(processing).toHaveTextContent('Proteinpulver und Supplements (200 kcal) zählen nicht mit.');
@@ -95,8 +95,8 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // Protein is not in the row any more (D-225); the kind word stands under the date.
     expect(monday).toHaveTextContent('Ruhetag');
     expect(monday).not.toHaveTextContent('g P');
-    expect(within(list).getByText('läuft')).toBeInTheDocument();
-    expect(within(list).getByText('1 Tag gezählt')).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: /^Heute, .*läuft$/ })).toBeInTheDocument();
+    expect(within(list).getByText('1 Tag bewertet')).toBeInTheDocument();
 
     // A tap unfolds the details of the day.
     await userEvent.click(monday);
@@ -164,7 +164,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(card).toHaveTextContent('+100 kcal');
     expect(card).toHaveTextContent('140 g'); // Ø protein (140+160+120)/3
     const list = screen.getByRole('list', { name: 'Tage der Woche' });
-    expect(within(list).getAllByRole('img', { name: 'nicht mitgezählt' })).toHaveLength(1);
+    expect(within(list).getAllByRole('button', { name: /nicht mitgezählt$/ })).toHaveLength(1);
     expect(within(list).getByText(/Aktivität/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nächste Woche' })).toBeEnabled();
   });

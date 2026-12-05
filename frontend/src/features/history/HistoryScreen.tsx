@@ -300,10 +300,6 @@ export function HistoryScreen({
             days={days}
             today={history.today}
           />
-          {/* Week: processing right under the balance, then the days (D-209). */}
-          {view === 'week' && settings?.processingEnabled !== false && (
-            <ProcessingCard summary={processing} periodKey={key} />
-          )}
           {view === 'year' && (
             <section className={styles['card']} aria-label="Monate im Vergleich">
               <YearBars year={year} months={months} tolerancePct={tolerance} />
@@ -332,17 +328,18 @@ export function HistoryScreen({
             />
           )}
           {view === 'year' && <MonthList months={months} />}
-          {view !== 'week' && settings?.processingEnabled !== false && (
-            <ProcessingCard summary={processing} periodKey={key} />
+          {/* Order of the approved draft (D-225): days or calendar, then processing. */}
+          {settings?.processingEnabled !== false && <ProcessingCard summary={processing} periodKey={key} />}
+          {/* Legend for the symbols of month and year (D-213); the week has its stripe legend (D-225). */}
+          {view !== 'week' && (
+            <Legend
+              tolerancePct={tolerance}
+              training={view === 'month'}
+              excluded={history.days.some((d) => d.statsExcluded)}
+              flex={history.days.some((d) => d.flexDay === true && d.entryCount > 0)}
+              primed={history.days.some((d) => dayStatus(d, tolerance, gaining) === 'primed')}
+            />
           )}
-          {/* Legend for the symbols at the very end of every view (D-213). */}
-          <Legend
-            tolerancePct={tolerance}
-            training={view === 'month'}
-            excluded={history.days.some((d) => d.statsExcluded)}
-            flex={history.days.some((d) => d.flexDay === true && d.entryCount > 0)}
-            primed={history.days.some((d) => dayStatus(d, tolerance, gaining) === 'primed')}
-          />
         </>
       )}
       <Footer />

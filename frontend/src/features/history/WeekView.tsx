@@ -1,10 +1,15 @@
 import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
 import { useId, useState } from 'react';
 import { formatInt } from '../../domain/format.ts';
-import { dayStatus, STATUS_LABEL, type HistoryDay, type PeriodSummary } from '../../domain/history.ts';
+import {
+  dayStatus,
+  STATUS_LABEL,
+  type DayStatus,
+  type HistoryDay,
+  type PeriodSummary,
+} from '../../domain/history.ts';
 import { formatDayMonth, formatWeekday, isInWindow, kcalDeviationPct } from '../../domain/pastDay.ts';
 import { fatReference } from '../../domain/targets.ts';
-import { StatusMark } from './StatusMark.tsx';
 import styles from './History.module.css';
 
 /** ISO weekday of a date (1 = Monday). */
@@ -25,6 +30,47 @@ function kindWord(day: HistoryDay): string {
     return 'Gönnertag';
   }
   return day.isTraining ? 'Aktivität' : 'Ruhetag';
+}
+
+/**
+ * The stripe on the left of a day row (D-225 K2): one meaning, the kcal status of the day by the colour roles of
+ * D-224. Gönnertag and nicht gezählt: grey outline; today: grey outline filled up to the share of the target.
+ */
+function Stripe({ status, fillPct }: { status: DayStatus | 'idle'; fillPct?: number | undefined }) {
+  const kind =
+    status === 'primed'
+      ? 'stripePrimed'
+      : status === 'ok'
+        ? 'stripeOk'
+        : status === 'high'
+          ? 'stripeHigh'
+          : status === 'low'
+            ? 'stripeLow'
+            : 'stripeOutline';
+  return (
+    <span className={`${styles['stripe'] ?? ''} ${styles[kind] ?? ''}`} aria-hidden="true">
+      {fillPct !== undefined && <i style={{ height: `${String(fillPct)}%` }} />}
+    </span>
+  );
+}
+
+/** Legend for the stripes, right under the days (D-225 K2). */
+function StripeLegend({ gaining }: { gaining: boolean }) {
+  const item = (cls: string, text: string) => (
+    <span key={text}>
+      <i className={`${styles['stripe'] ?? ''} ${styles[cls] ?? ''}`} aria-hidden="true" />
+      {text}
+    </span>
+  );
+  return (
+    <p className={styles['stripeLegend']}>
+      {item('stripeOk', gaining ? 'im Rahmen' : 'im Rahmen oder darunter')}
+      {gaining && item('stripeLow', 'zu wenig')}
+      {item('stripeHigh', 'über Soll')}
+      {item('stripePrimed', 'Primed-Tag: kcal passen und Protein erreicht')}
+      {item('stripeOutline', 'Gönnertag, nicht gezählt')}
+    </p>
+  );
 }
 
 /**
@@ -80,23 +126,23 @@ export function WeekView({
           <span className={styles['dayName']}>
             <strong>Woche</strong>
             <span>
-              {summary.days} {summary.days === 1 ? 'Tag' : 'Tage'} gezählt
+              {summary.days} {summary.days === 1 ? 'Tag' : 'Tage'} bewertet
             </span>
           </span>
-          <span className={`${styles['dayValues'] ?? ''} num`}>
+          <span className={`${styles['sumValues'] ?? ''} num`}>
             {summary.days > 0 ? (
               <>
-                <span>Ø {formatInt(summary.eaten.kcal)} kcal</span>
+                <strong>Ø {formatInt(summary.eaten.kcal)} kcal</strong>
                 <span className={styles['protein']}>Ø {formatInt(summary.avgProtein ?? 0)} g Protein</span>
               </>
             ) : (
               <span className={styles['muted']}>–</span>
             )}
           </span>
-          <span className={styles['dayMarkSlot']} />
           <span />
         </li>
       </ul>
+      <StripeLegend gaining={gaining} />
     </>
   );
 }
@@ -132,12 +178,12 @@ function DayRow({
     return (
       <li className={`${styles['dayRow'] ?? ''} ${styles['dayIdle'] ?? ''}`}>
         <div className={styles['dayHead']}>
+          <Stripe status="idle" />
           <span className={styles['dayName']}>
             <strong>{label}</strong>
             <span>{planned === '' ? dayMonth : `${dayMonth} · ${planned}`}</span>
           </span>
           <span className={styles['dayValues']} />
-          <span className={styles['dayMarkSlot']} />
           <span />
         </div>
       </li>
@@ -153,9 +199,15 @@ function DayRow({
       ? `${deviation > 0 ? '+' : '−'}${String(Math.abs(deviation))} %`
       : null;
   const values = empty ? '' : `, ${formatInt(day.eaten.kcal)} kcal`;
+  // Unrated days (today, Gönnertag, nicht gezählt) show their kcal muted.
+  const rated = status === 'ok' || status === 'primed' || status === 'high' || status === 'low';
+  const fillPct =
+    status === 'running' && day.targets.kcal > 0
+      ? Math.min(100, Math.round((day.eaten.kcal / day.targets.kcal) * 100))
+      : undefined;
   const name = `${label}, ${dayMonth}, ${kind}${values}, ${STATUS_LABEL[status]}`;
   return (
-    <li className={`${styles['dayRow'] ?? ''} ${status === 'excluded' ? (styles['excludedRow'] ?? '') : ''}`}>
+    <li className={`${styles['dayRow'] ?? ''} ${rated ? '' : (styles['unratedRow'] ?? '')}`}>
       <button
         type="button"
         className={styles['dayHead']}
@@ -164,6 +216,7 @@ function DayRow({
         aria-label={name}
         onClick={onToggle}
       >
+        <Stripe status={status} fillPct={fillPct} />
         <span className={styles['dayName']}>
           <strong>{label}</strong>
           <span>{`${dayMonth} · ${kind}`}</span>
@@ -177,9 +230,6 @@ function DayRow({
               <span>{formatInt(day.eaten.kcal)} kcal</span>
             </>
           )}
-        </span>
-        <span className={styles['dayMarkSlot']}>
-          <StatusMark status={status} />
         </span>
         <ChevronDown
           size={18}
