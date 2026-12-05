@@ -161,13 +161,13 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | 11.12 | Ausliefern 2.2.0 mit Migration 025 | fertig (2026-11-29) |
 | 11.13 | Fehlende Bausteine der Einordnung: Wendepunkt, Jahreszeit Fett/Winter, Jahres-Trainingstage, Spiel-Vortag (der Hinweis zu Gewichtsab- und -zunahme geht in 12.4 auf, D-218) | geplant |
 | 11.14 | Bestehende Texte nach Katalog Abschnitt 5 (Begrüßung, Verarbeitung, Vorschläge) | geplant (vom Nutzer freigegeben) |
-| 11.15 | Tests, Security Audit, Doku (DESIGN, BRIEFING, ARCHITECTURE, Textkatalog), Referenz-Screens, Version 2.2.1 (Auslieferung 05.12.2026, D-219) | geplant |
+| 11.15 | Tests, Security Audit, Doku (DESIGN, BRIEFING, ARCHITECTURE, Textkatalog), Referenz-Screens; ausgeliefert mit 2.3.0 (ein Paket, D-219) | geplant |
 | 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
 | 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |
 
 ## Phase 12 – Gönnertage, Gewicht und Energiebilanz (Version 2.3.0)
 
-Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne Ausreißer die Zielerfüllung verfälschen; Gewichtswirkung gegen den geschätzten Verbrauch statt gegen das Soll. Auslieferung 05.12.2026 nach 2.2.1 (D-219).
+Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne Ausreißer die Zielerfüllung verfälschen; Gewichtswirkung gegen den geschätzten Verbrauch statt gegen das Soll. Ein Release-Paket 2.3.0 zusammen mit 11.13–11.15, Auslieferung 05.12.2026 (D-219).
 
 | ID | Item | Status |
 |---|---|---|
@@ -198,8 +198,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | L.2 | Passkey / 2FA | geplant |
 | L.3 | Schlafenszeit in Vorschlägen | geplant |
 | L.4 | Offline-Modus | geplant |
-| L.5 | Verbrauch aus dem Gewichtstrend kalibrieren (braucht regelmäßiges Wiegen; Grundlage ab 12.3) | geplant |
 
 ## Verworfen
 
-Foto der Nährwerttabelle · Foto mehrerer Packungen · Export · Mahlzeiten-Slots · gespeicherte Kombis · separate Trainingsarten · Bottom-Navigation · Ampel-Bewertung · übrige Vorschläge aus dem Apple-HIG-Review: Dynamic Type, 44-pt-Trefferflächen, Icon-/Marker-Kontrast, Wisch-Knopf „Löschen“, Kontrast-erhöhen-Modus, Zurück-Geste im Menü, Mindestschrift 12 px im Verlauf, Tab-Bar unten, Löschen mit Rückgängig, Darstellung ohne eigene Einstellung (D-186) (siehe `DECISIONS.md`)
+Foto der Nährwerttabelle · Foto mehrerer Packungen · Export · Mahlzeiten-Slots · gespeicherte Kombis · separate Trainingsarten · Bottom-Navigation · Ampel-Bewertung · übrige Vorschläge aus dem Apple-HIG-Review: Dynamic Type, 44-pt-Trefferflächen, Icon-/Marker-Kontrast, Wisch-Knopf „Löschen“, Kontrast-erhöhen-Modus, Zurück-Geste im Menü, Mindestschrift 12 px im Verlauf, Tab-Bar unten, Löschen mit Rückgängig, Darstellung ohne eigene Einstellung (D-186) · Verbrauch automatisch aus dem Gewichtstrend kalibrieren (D-217) (siehe `DECISIONS.md`)

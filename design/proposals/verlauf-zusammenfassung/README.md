@@ -26,7 +26,7 @@ Reihenfolge nach CLAUDE.md: erst Funktionen, dann Tests, Security Audit, Doku, S
 
 ### 1. Ausliefern
 - [x] 2.2.0 mit Migration 025 ausgeliefert (2026-11-29), in DEPLOYMENT und CHANGELOG vermerkt.
-- [ ] Restliche Punkte (2–8) als 2.2.1 ausliefern (geplant 05.12.2026, D-219); danach 2.3.0 mit Phase 12.
+- [ ] Restliche Punkte (2–8) zusammen mit Phase 12 als ein Paket 2.3.0 ausliefern (geplant 05.12.2026, D-219).
 
 ### 2. Noch nicht umgesetzte Bausteine (Textkatalog)
 - [ ] 4.10 **Wendepunkt** im Jahr (KH an Trainingstagen ab einem Monat dauerhaft im/außerhalb des Bereichs).
@@ -65,7 +65,7 @@ Reihenfolge nach CLAUDE.md: erst Funktionen, dann Tests, Security Audit, Doku, S
 - [ ] `cd frontend && PRIMED_DEMO_USER=… PRIMED_DEMO_PASSWORD=… npm run screens` (lokales Demo-Konto mit Körperdaten und Trainingstagen; Passwort nicht im Repo) und mit committen.
 
 ### 8. Release
-- [ ] Version 2.2.1 (Texte, Bausteine), In-App-Changelog, `scripts/build-release.sh`.
+- [ ] Ein Paket 2.3.0 (Texte, Bausteine und Phase 12), In-App-Changelog, `scripts/build-release.sh` (D-219).
 
 ## Weiter offen, unabhängig davon
 - Entwurf `../impeccable-critique/05-kontrast.html` (Roadmap 11.6) und `06-gruppenlabels.html` (11.7): Entscheidung des Nutzers.
