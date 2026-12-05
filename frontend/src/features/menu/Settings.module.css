@@ -305,3 +305,45 @@
   font-size: 14px;
   line-height: 1.45;
 }
+
+/* Weight typed with comma (D-217): right-aligned number with unit, like the stepper value. */
+.kg {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-right: 8px;
+}
+
+.kg input {
+  width: 64px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: right;
+  font: 700 17px var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.kg input[aria-invalid='true'] {
+  border-color: var(--status-high-fg);
+}
+
+.kg span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.date {
+  height: 40px;
+  margin-right: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: 600 15px var(--font-text);
+}

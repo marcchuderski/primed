@@ -1,4 +1,5 @@
 import { ApiError, apiRequest, isRecord } from './client.ts';
+import type { ActivityLevel } from '../domain/weight.ts';
 import type { Targets } from '../domain/types.ts';
 
 export interface Day {
@@ -43,6 +44,12 @@ export interface Settings {
   heightCm: number | null;
   birthYear: number | null;
   sex: 'female' | 'male' | null;
+  /** Start weight with its date and goal weight (D-217); 0.1 kg. */
+  startWeightKg: number | null;
+  startWeightDate: string | null;
+  goalWeightKg: number | null;
+  /** Everyday activity without training for the estimated expenditure (D-218). */
+  activityLevel: ActivityLevel;
   /** Carbs of the rest day type (read only), training intensity = difference to it (D-188). */
   restDayCarbs: number | null;
   /** Processing analysis in the history shown (D-195). */
@@ -103,6 +110,10 @@ export interface SettingsPatch {
   heightCm?: number | null;
   birthYear?: number | null;
   sex?: 'female' | 'male' | null;
+  startWeightKg?: number | null;
+  startWeightDate?: string;
+  goalWeightKg?: number | null;
+  activityLevel?: ActivityLevel;
   processingEnabled?: boolean;
   aiEnabled?: boolean;
   earliestTrainingMin?: number;
@@ -234,6 +245,11 @@ export function parseSettings(value: unknown): Settings {
     heightCm: optionalNum(s['heightCm']),
     birthYear: optionalNum(s['birthYear']),
     sex: s['sex'] === 'female' || s['sex'] === 'male' ? s['sex'] : null,
+    startWeightKg: optionalNum(s['startWeightKg']),
+    startWeightDate: typeof s['startWeightDate'] === 'string' ? s['startWeightDate'] : null,
+    goalWeightKg: optionalNum(s['goalWeightKg']),
+    activityLevel:
+      s['activityLevel'] === 'standing' || s['activityLevel'] === 'heavy' ? s['activityLevel'] : 'sitting',
     restDayCarbs: optionalNum(s['restDayCarbs']),
     processingEnabled: s['processingEnabled'] !== false,
     ai: parseAi(s['ai']),

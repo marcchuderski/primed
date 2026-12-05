@@ -298,18 +298,22 @@ describe('Menu and settings (7.1)', () => {
       });
     });
 
-    // Body weight (D-188, D-214): off by default, switching it on presets 75 kg.
+    // Body weight (D-188, D-214, D-217): off by default, switching it on presets 75 kg, typed with comma.
+    // Only changed fields go out, so an unchanged weight never becomes a new weighing.
     await userEvent.click(await screen.findByRole('button', { name: /^Körperdaten/ }));
-    expect(screen.queryByRole('group', { name: 'Körpergewicht' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Aktuelles Gewicht in kg' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('switch', { name: 'Körpergewicht angeben' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Körpergewicht erhöhen' }));
+    const current = screen.getByRole('textbox', { name: 'Aktuelles Gewicht in kg' });
+    await userEvent.clear(current);
+    await userEvent.type(current, '76,5');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Zielgewicht in kg' }), '74');
+    await userEvent.click(screen.getByRole('button', { name: 'Viel stehend/gehend' }));
     await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
     await waitFor(() => {
       expect(body('/settings', 'PATCH')).toEqual({
-        bodyWeightKg: 76,
-        heightCm: null,
-        birthYear: null,
-        sex: null,
+        bodyWeightKg: 76.5,
+        goalWeightKg: 74,
+        activityLevel: 'standing',
       });
     });
 
