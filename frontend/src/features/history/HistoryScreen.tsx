@@ -20,6 +20,7 @@ import {
   weekStart,
 } from '../../domain/history.ts';
 import { berlinLogicalDate } from '../../domain/time.ts';
+import { ActivityCard } from './ActivityCard.tsx';
 import { BalanceCard } from './BalanceCard.tsx';
 import { FocusCard } from './Insights.tsx';
 import { buildInsights } from '../../domain/insights.ts';
@@ -285,6 +286,12 @@ export function HistoryScreen({
             summary={summary}
             proteinTarget={proteinTarget}
             tiles={view !== 'week'}
+          />
+          <ActivityCard
+            scope={view}
+            dates={dateRange(range.from, range.to)}
+            days={days}
+            today={history.today}
           />
           {/* Week: processing right under the balance, then the days (D-209). */}
           {view === 'week' && settings?.processingEnabled !== false && (
