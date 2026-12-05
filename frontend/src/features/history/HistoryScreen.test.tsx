@@ -193,6 +193,68 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(screen.getByText('Das Wichtigste')).toBeInTheDocument();
   });
 
+  it('shows Gönnertage, the pre-workout check from meals and the energy balance (D-216, D-218)', async () => {
+    const days = [
+      day('2026-10-15', 1800, 140),
+      day('2026-10-16', 3500, 160, { flexDay: true }),
+      day('2026-10-17', 0, 0),
+      day('2026-10-18', 2300, 120, {
+        dayTypeName: 'Normal · Basketball',
+        isTraining: true,
+        trainingStart: 20 * 60,
+        durationMin: 90,
+        meals: [
+          { timeMin: 12 * 60, kcal: 1200, protein: 60, carbs: 150 },
+          { timeMin: 21 * 60 + 30, kcal: 1100, protein: 60, carbs: 30 },
+        ],
+      }),
+      day('2026-10-19', 1950, 150),
+      day('2026-10-20', 900, 60, { isToday: true }),
+    ];
+    const body = {
+      ...testSettings,
+      bodyWeightKg: 77,
+      heightCm: 170,
+      birthYear: 1995,
+      sex: 'male',
+      activityLevel: 'sitting',
+      goalWeightKg: null,
+      startWeightKg: 77,
+      startWeightDate: '2026-10-15',
+    };
+    fetchMock.mockImplementation((input) => {
+      const url = new URL(urlOf(input), 'https://primed.test');
+      if (url.pathname.endsWith('/settings')) return respond({ settings: body });
+      const from = url.searchParams.get('from') ?? '';
+      const to = url.searchParams.get('to') ?? '';
+      return respond({
+        today: '2026-10-20',
+        days: days.filter((d) => d.date >= from && d.date <= to),
+        weights: [{ date: '2026-10-15', kg: 77 }],
+      });
+    });
+    render(<HistoryScreen />);
+    await screen.findByText('KW 43');
+    await userEvent.click(screen.getByRole('button', { name: 'Vorherige Woche' }));
+    const week = await screen.findByRole('region', { name: 'Wochenbilanz' });
+    // The Gönnertag counts in the balance (+1.500 kcal over its target) and gets its own line.
+    expect(week).toHaveTextContent('1 Gönnertag');
+    expect(week).toHaveTextContent('Ø +1.500 kcal über Soll');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Monat' }));
+    const month = await screen.findByRole('region', { name: 'Monatsbilanz bis heute' });
+    const values = within(month).getByRole('list', { name: 'Werte im Überblick' });
+    // 150 g carbs before the checkpoint at 17:00 (target 70 % of 200 g = 140 g): reached.
+    expect(within(values).getByRole('button', { name: /^Vor dem Training: / })).toHaveTextContent(
+      '1 von 1 Tag',
+    );
+    const energy = within(values).getByRole('button', { name: /^Energiebilanz: / });
+    expect(energy).toHaveTextContent('rechnerisch');
+    await userEvent.click(energy);
+    expect(values).toHaveTextContent('Gönnertage eingerechnet');
+    expect(values).toHaveTextContent('Überwiegend sitzend');
+  });
+
   it('shows the year as balance, then the bars, then the month list (D-209)', async () => {
     render(<HistoryScreen />);
     await screen.findByText('KW 43');
