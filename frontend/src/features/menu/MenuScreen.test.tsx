@@ -214,7 +214,7 @@ describe('Menu and settings (7.1)', () => {
     await userEvent.click(link);
     expect(screen.getByRole('heading', { level: 1, name: 'Changelog' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: `Version ${__APP_VERSION__}` })).toHaveTextContent(
-      '29.11.2026',
+      '05.12.2026',
     );
     expect(screen.getByRole('region', { name: 'Version 1.0.0' })).toHaveTextContent(
       'Erste Version: Tagesziele',
