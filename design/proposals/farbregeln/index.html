@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farbregeln · Kitchen Sink</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../verlauf-zusammenfassung/proposal.css">
+<style>
+  body.r1 { --c-good: var(--status-ok-fg); --c-short: var(--status-low-fg); --c-over: var(--status-high-fg); }
+  body.r2 { --c-good: var(--status-ok-fg); --c-short: var(--status-high-fg); --c-over: var(--status-high-fg); }
+  body.r3 { --c-good: var(--text-muted); --c-short: var(--text-muted); --c-over: var(--status-high-fg); }
+  body { --c-primed: var(--accent); --c-none: var(--text-muted); }
+  .pick { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .pick label { display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 999px; background: var(--note-bg); cursor: pointer; font-size: 14px; }
+  .vd { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
+  .sm2 { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .vd.good { color: var(--c-good); } .vd.good .sm2 { background: color-mix(in srgb, var(--c-good) 22%, transparent); }
+  .vd.short { color: var(--c-short); } .vd.short .sm2 { background: color-mix(in srgb, var(--c-short) 22%, transparent); }
+  .vd.over { color: var(--c-over); } .vd.over .sm2 { background: color-mix(in srgb, var(--c-over) 22%, transparent); }
+  .ck { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+  .figs2 { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 8px; border-bottom: 1px solid var(--divider); }
+  .figs2 b { font: 800 30px var(--font-display); } .figs2 .pv { color: var(--accent-text); } .figs2 small { color: var(--text-muted); font-size: 14px; }
+  .figs2 > div > span { display: block; margin-top: 2px; font-size: 12px; color: var(--text-muted); }
+  .v2 { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+  .v2:last-child { border-bottom: none; }
+  .vn { font-size: 15px; } .vv2 { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dlist { display: flex; flex-direction: column; border-radius: 22px; background: var(--surface); overflow: hidden; }
+  .d3 { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 16px 8px 28px; border-bottom: 1px solid var(--divider); }
+  .d3:last-child { border-bottom: none; }
+  .dl { flex: 1; display: flex; flex-direction: column; line-height: 1.3; } .dl b { font-size: 15px; } .dl span { font-size: 12.5px; color: var(--text-muted); display: inline-flex; gap: 4px; align-items: center; }
+  .dr3 { display: flex; gap: 8px; align-items: baseline; font-variant-numeric: tabular-nums; } .dr3 small { font-size: 12px; color: var(--text-muted); } .dr3.mut b { color: var(--text-muted); font-weight: 500; }
+  .st { position: absolute; left: 12px; top: 12px; bottom: 12px; width: 6px; border-radius: 3px; }
+  .st.good { background: var(--c-good); } .st.over { background: var(--c-over); } .st.primed { background: var(--c-primed); }
+  .st.none { border: 1.5px dashed var(--text-muted); opacity: .7; } .st.run { box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+  .cal { padding: 14px 12px; border-radius: 22px; background: var(--surface); }
+  .cgrid { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; } .cw { text-align: center; font-size: 12px; color: var(--text-muted); }
+  .cd { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 0 8px; border-radius: 10px; background: var(--bg); } .cd.e { background: none; }
+  .cd small { font-size: 12px; } .st.h { position: static; width: 20px; height: 5px; }
+  .tiles4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+  .t4 { display: flex; flex-direction: column; padding: 9px 8px; border-radius: 12px; background: var(--bg); } .t4 strong { font: 800 22px var(--font-display); } .t4 span { font-size: 11px; color: var(--text-muted); line-height: 1.25; }
+  .t4.primed strong { color: var(--accent-text); } .t4.good strong { color: var(--c-good); } .t4.over strong { color: var(--c-over); } .t4.none strong { color: var(--text-muted); }
+  .banner { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--tonal); font-size: 14px; } .banner b { margin-left: auto; }
+  .hb .hh { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 7px; } .hb .hh b { font-weight: 600; } .hb .hh small { color: var(--text-muted); }
+  .ht { position: relative; height: 12px; border-radius: 999px; background: var(--bar-track); }
+  .hf { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--bar-fill); }
+  .hb.protein .ht { background: var(--accent-track); } .hb.protein .hf { background: var(--accent-fill); } .hb.protein .hh b { color: var(--accent-text); }
+  .ov { position: absolute; top: 0; bottom: 0; border-radius: 0 999px 999px 0; background: var(--c-over); }
+  .hb.over .hf { border-radius: 999px 0 0 999px; }
+  .small2 .hb .hh { font-size: 13px; color: var(--text-muted); } .small2 .ht { height: 6px; }
+  .mk3 { position: absolute; top: -5px; width: 3px; height: 22px; margin-left: -1.5px; border-radius: 2px; background: var(--accent); }
+  .pillrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill2 { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; font: 600 13px var(--font-text); }
+  .pill2.primed { background: var(--accent-track); color: var(--accent-text); }
+  .pill2.over { background: color-mix(in srgb, var(--c-over) 22%, transparent); color: var(--c-over); }
+  .res { display: flex; flex-direction: column; padding-top: 10px; border-top: 1px solid var(--divider); } .rl { font-size: 13px; color: var(--text-muted); } .rv { font-size: 15px; font-weight: 600; } .rv.short { color: var(--c-short); }
+  .actrow { display: flex; gap: 10px; }
+  .chip2 { display: inline-block; width: 18px; height: 18px; margin-right: 4px; border-radius: 6px; vertical-align: middle; }
+  .chip2.acc { background: #F27A4B; } .chip2.grn { background: #BCC48E; } .chip2.yel { background: #E3B76A; } .chip2.red { background: #DDA89F; } .chip2.gry { background: #8C8A86; }
+  .notes table { width: 100%; } .notes td:nth-child(n+4) { white-space: nowrap; }
+</style>
+</head>
+<body class="page r1">
+<header>
+  <a class="back" href="../verlauf-tageszeile/gesamt.html">← Verlauf Gesamtentwurf</a>
+  <h1>Farbregeln für die ganze App</h1>
+  <span class="badge trade">Zur Diskussion · nur Dark</span>
+  <p class="lead">Fünf Rollen statt einzelner Farben pro Screen: <b>Primed</b>, <b>passt</b>, <b>zu wenig</b>, <b>zu viel</b>, <b>nicht bewertet</b>. Eine Farbe sagt immer, ob ein Wert gut oder schlecht ist, nicht in welche Richtung. Darum ist ein Defizit bei kcal „passt“, aber zu wenig Protein ist „zu wenig“. Drei Regelsätze zum Umschalten. Die Screens zeigen alle Fälle auf einmal.</p>
+  <div class="pick">
+    <label><input type="radio" name="r" checked onchange="document.body.className='page r1'"> R1 · fünf Rollen (Empfehlung)</label>
+    <label><input type="radio" name="r" onchange="document.body.className='page r2'"> R2 · nur Grün und Rot</label>
+    <label><input type="radio" name="r" onchange="document.body.className='page r3'"> R3 · ruhig: nur Rot und Orange</label>
+  </div>
+</header>
+<template id="h" data-label="Heute"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div><div class="shell" style="gap:18px"><div class="topnav"><nav><span class="tab on">Heute</span><span class="tab">Essen</span><span class="tab">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+<div><h1 class="hello">Hey Marc</h1><p class="greeting">Noch 1½ Stunden bis zum Pre-Workout. Plane etwa 60 g Kohlenhydrate ein.</p></div>
+<div class="chips"><span class="chip date">Sa, 05.12.</span><span class="chip"><svg class="i" width="15" height="15" stroke-width="2.2"><use href="#dumbbell"/></svg> Spieltag</span></div>
+<section class="card">
+ <div class="pillrow"><span class="pill2 primed"><svg class="i" width="12" height="12" stroke-width="3"><use href="#check"/></svg> Protein erreicht</span><span class="pill2 over">↑ kcal 5 % über Soll</span></div>
+ <div class="hb over"><div class="hh"><b>Kalorien</b><span>3.050 <small>/ 2.900 kcal</small></span></div><div class="ht"><i class="hf" style="width:95%"></i><i class="ov" style="left:95%;width:5%"></i></div></div>
+ <div class="hb protein"><div class="hh"><b>Protein</b><span>162 <small>/ 160 g</small></span></div><div class="ht"><i class="hf" style="width:99%"></i><i class="ov" style="left:99%;width:1%"></i></div></div>
+ <div class="hb neutral"><div class="hh"><b>Kohlenhydrate</b><span>180 <small>/ 420 g</small></span></div><div class="ht"><i class="hf" style="width:43%"></i><i class="mk3" style="left:70%"></i></div></div>
+ <div class="small2"><div class="hb neutral"><div class="hh"><b>Zucker</b><span>38 <small>/ ~70 g</small></span></div><div class="ht"><i class="hf" style="width:54%"></i></div></div><div class="hb neutral"><div class="hh"><b>Fett</b><span>92 <small>/ ~85 g</small></span></div><div class="ht"><i class="hf" style="width:93%"></i><i class="ov" style="left:93%;width:7%"></i></div></div></div>
+ <div class="res"><span class="rl">Bis 17:00 Uhr noch</span><span class="rv short">114 g KH</span></div>
+</section>
+<div class="actrow"><span class="btn tonal"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#search"/></svg> Suchen</span><span class="btn primary"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#plus"/></svg> Eintragen</span></div>
+</div><span class="homeind"></span></template>
+<template id="w" data-label="Verlauf · Woche"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div><div class="shell" style="gap:16px"><div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+<div class="seg3"><span class="on">Woche</span><span>Monat</span><span>Jahr</span></div>
+<section class="card" style="gap:4px"><span class="ck">Wochenbilanz</span>
+ <div class="figs2"><div><b>−200</b> <small>kcal</small><span><span class="vd good"><span class="sm2"><svg class="i" width="11" height="11" stroke-width="3.2"><use href="#check"/></svg></span>ausgeglichen</span></span></div><div style="text-align:right"><b class="pv">151</b> <small>g</small><span>Ø Protein / 150</span></div></div>
+ <div class="v2"><span class="vn">Vor dem Training</span><span class="vd short"><span class="sm2">↓</span>oft zu wenig</span><span class="vv2">1 von 3</span></div>
+ <div class="v2"><span class="vn">Kohlenhydrate</span><span class="vd short"><span class="sm2">↓</span>knapp</span><span class="vv2">4,7 g/kg</span></div>
+ <div class="v2"><span class="vn">Zucker</span><span class="vd good"><span class="sm2"><svg class="i" width="11" height="11" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vv2">6 %</span></div>
+ <div class="v2"><span class="vn">Fett</span><span class="vd over"><span class="sm2">↑</span>etwas hoch</span><span class="vv2">34 %</span></div>
+ <div class="v2"><span class="vn">Protein</span><span class="vd good"><span class="sm2"><svg class="i" width="11" height="11" stroke-width="3.2"><use href="#check"/></svg></span>im Rahmen</span><span class="vv2">2,0 g/kg</span></div>
+ <div class="v2"><span class="vn">Kalorien</span><span class="vd good"><span class="sm2"><svg class="i" width="11" height="11" stroke-width="3.2"><use href="#check"/></svg></span>ausgeglichen</span><span class="vv2">−1 %</span></div>
+ <div class="v2"><span class="vn">Energiebilanz</span><span class="vd good"><span class="sm2"><svg class="i" width="11" height="11" stroke-width="3.2"><use href="#check"/></svg></span>Abnahme, schonend</span><span class="vv2">−0,2 kg</span></div>
+</section>
+<div class="dlist"><div class="d3"><span class="st good"></span><span class="dl"><b>Montag</b><span><svg class="i" width="12" height="12" stroke-width="2.2"><use href="#dumbbell"/></svg> Aktivität</span></span><span class="dr3"><small>−9 %</small><b>2.640 kcal</b></span></div><div class="d3"><span class="st primed"></span><span class="dl"><b>Dienstag</b><span><svg class="i" width="12" height="12" stroke-width="2.2"><use href="#dumbbell"/></svg> Aktivität</span></span><span class="dr3"><small></small><b>3.050 kcal</b></span></div><div class="d3"><span class="st over"></span><span class="dl"><b>Mittwoch</b><span><svg class="i" width="12" height="12" stroke-width="2.2"><use href="#moon"/></svg> Ruhetag</span></span><span class="dr3"><small>+9 %</small><b>2.620 kcal</b></span></div><div class="d3"><span class="st good"></span><span class="dl"><b>Donnerstag</b><span><svg class="i" width="12" height="12" stroke-width="2.2"><use href="#dumbbell"/></svg> Aktivität</span></span><span class="dr3"><small></small><b>2.980 kcal</b></span></div><div class="d3"><span class="st none"></span><span class="dl"><b>Freitag</b><span><svg class="i" width="12" height="12" stroke-width="2.2"><use href="#moon"/></svg> Ruhetag · Gönnertag</span></span><span class="dr3 mut"><small></small><b>3.300 kcal</b></span></div><div class="d3"><span class="st run"></span><span class="dl"><b>Heute</b><span><svg class="i" width="12" height="12" stroke-width="2.2"><use href="#dumbbell"/></svg> Aktivität · läuft</span></span><span class="dr3 mut"><small></small><b>1.840 kcal</b></span></div></div>
+</div><span class="homeind"></span></template>
+<template id="m" data-label="Verlauf · Monat"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div><div class="shell" style="gap:16px"><div class="topnav"><nav><span class="tab">Heute</span><span class="tab">Essen</span><span class="tab on">Verlauf</span></nav><span class="iconBtn"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#menu"/></svg></span></div>
+<div class="seg3"><span>Woche</span><span class="on">Monat</span><span>Jahr</span></div>
+<section class="card" style="gap:12px"><span class="ck">Monatsbilanz</span>
+ <div class="tiles4"><div class="t4 primed"><strong>15</strong><span>Primed-Tage</span></div><div class="t4 good"><strong>8</strong><span>passt</span></div><div class="t4 over"><strong>3</strong><span>über Soll</span></div><div class="t4 none"><strong>4</strong><span>Gönner / nicht gez.</span></div></div>
+ <div class="v2"><span class="vn">Protein</span><span class="vd short"><span class="sm2">↓</span>etwas wenig</span><span class="vv2">1,7 g/kg</span></div>
+ <div class="v2"><span class="vn">Kalorien</span><span class="vd good"><span class="sm2"><svg class="i" width="11" height="11" stroke-width="3.2"><use href="#check"/></svg></span>leichtes Defizit</span><span class="vv2">−4 %</span></div>
+</section>
+<section class="cal"><div class="cgrid"><span class="cw">Mo</span><span class="cw">Di</span><span class="cw">Mi</span><span class="cw">Do</span><span class="cw">Fr</span><span class="cw">Sa</span><span class="cw">So</span><span class="cd e"></span><span class="cd e"></span><span class="cd e"></span><span class="cd e"></span><span class="cd e"></span><span class="cd e"></span><span class="cd"><small>1</small><i class="st h good"></i></span><span class="cd"><small>2</small><i class="st h primed"></i></span><span class="cd"><small>3</small><i class="st h primed"></i></span><span class="cd"><small>4</small><i class="st h over"></i></span><span class="cd"><small>5</small><i class="st h good"></i></span><span class="cd"><small>6</small><i class="st h primed"></i></span><span class="cd"><small>7</small><i class="st h none"></i></span><span class="cd"><small>8</small><i class="st h primed"></i></span><span class="cd"><small>9</small><i class="st h good"></i></span><span class="cd"><small>10</small><i class="st h primed"></i></span><span class="cd"><small>11</small><i class="st h primed"></i></span><span class="cd"><small>12</small><i class="st h over"></i></span><span class="cd"><small>13</small><i class="st h primed"></i></span><span class="cd"><small>14</small><i class="st h good"></i></span><span class="cd"><small>15</small><i class="st h primed"></i></span><span class="cd"><small>16</small><i class="st h primed"></i></span><span class="cd"><small>17</small><i class="st h good"></i></span><span class="cd"><small>18</small><i class="st h none"></i></span><span class="cd"><small>19</small><i class="st h primed"></i></span><span class="cd"><small>20</small><i class="st h primed"></i></span><span class="cd"><small>21</small><i class="st h over"></i></span><span class="cd"><small>22</small><i class="st h primed"></i></span><span class="cd"><small>23</small><i class="st h good"></i></span><span class="cd"><small>24</small><i class="st h primed"></i></span><span class="cd"><small>25</small><i class="st h primed"></i></span><span class="cd"><small>26</small><i class="st h primed"></i></span><span class="cd"><small>27</small><i class="st h none"></i></span><span class="cd"><small>28</small><i class="st h none"></i></span><span class="cd"><small>29</small><i class="st h primed"></i></span><span class="cd"><small>30</small><i class="st h good"></i></span></div></section>
+<div class="banner"><svg class="i" width="16" height="16" stroke-width="2.2"><use href="#refresh"/></svg> Du bearbeitest Mo, 30.11. <b>Zu heute</b></div>
+</div><span class="homeind"></span></template>
+<div class="frames" data-screen="h,w,m" data-tall="true" data-themes="dark"></div>
+<section class="notes">
+  <h2>Rollen</h2>
+  <table><tr><th>Rolle</th><th>wofür</th><th>R1</th><th>R2</th><th>R3</th></tr><tr><td><b>Primed</b></td><td>Protein, Hauptaktion, Auswahl, Training, Primed-Tag</td><td><span class="chip2 acc"></span></td><td><span class="chip2 acc"></span></td><td><span class="chip2 acc"></span></td></tr><tr><td><b>passt</b></td><td>im Rahmen; bei kcal auch darunter</td><td><span class="chip2 grn"></span></td><td><span class="chip2 grn"></span></td><td><span class="chip2 gry"></span></td></tr><tr><td><b>zu wenig</b></td><td>wo mehr gut ist: Protein, KH, vor dem Training</td><td><span class="chip2 yel"></span></td><td><span class="chip2 red"></span></td><td><span class="chip2 gry"></span></td></tr><tr><td><b>zu viel</b></td><td>wo weniger gut ist: kcal, Zucker, Fett</td><td><span class="chip2 red"></span></td><td><span class="chip2 red"></span></td><td><span class="chip2 red"></span></td></tr><tr><td><b>nicht bewertet</b></td><td>Gönnertag, nicht gezählt, läuft, Zukunft</td><td><span class="chip2 gry"></span></td><td><span class="chip2 gry"></span></td><td><span class="chip2 gry"></span></td></tr></table>
+  <ol>
+    <li><b>R1 · fünf Rollen (Empfehlung):</b> Gelb heißt „fehlt noch“, Rot heißt „zu viel“. Bei Protein oder KH vor dem Training ist zu wenig das Problem, bei kcal, Zucker und Fett zu viel. Die Farbe sagt schon, was zu tun ist: mehr essen oder weniger.</li>
+    <li><b>R2 · nur Grün und Rot:</b> eine Farbe weniger, alles Daneben ist rot. Einfacher, aber „etwas wenig Protein“ sieht dann genauso alarmierend aus wie „über Soll“.</li>
+    <li><b>R3 · ruhig:</b> Was passt oder fehlt, bleibt grau mit Pfeil und Wort, nur „zu viel“ ist rot, Erfolg ist orange. Am ruhigsten, aber ein Tag, der passt, sieht aus wie ein nicht bewerteter Tag.</li>
+    <li><b>Orange in allen drei:</b> Protein, Hauptaktion, Auswahl, Training und neu der Primed-Tag (kcal nicht über Soll und Protein erreicht). Nie für Fehler, nie für Hinweise. Das Banner „Du bearbeitest …“ würde grau statt orange.</li>
+    <li><b>Ziel „aufbauen“ (D-217):</b> Dort ist bei kcal ein Defizit „zu wenig“ statt „passt“.</li>
+  </ol>
+  <h2>Einsatzbereiche</h2>
+  <table><tr><th>Bereich</th><th>Element</th><th>Bedeutung</th><th>R1</th><th>R2</th><th>R3</th></tr><tr><td>Heute</td><td>Kalorien-Balken</td><td>neutral, über Soll: Überstand</td><td><span class="chip2 gry"></span><span class="chip2 red"></span></td><td><span class="chip2 gry"></span><span class="chip2 red"></span></td><td><span class="chip2 gry"></span><span class="chip2 red"></span></td></tr><tr><td>Heute</td><td>Protein-Balken und -Zahlen</td><td>immer Primed</td><td><span class="chip2 acc"></span></td><td><span class="chip2 acc"></span></td><td><span class="chip2 acc"></span></td></tr><tr><td>Heute</td><td>KH bis Checkpoint, Ergebniszeile</td><td>fehlt noch</td><td><span class="chip2 yel"></span></td><td><span class="chip2 red"></span></td><td><span class="chip2 gry"></span></td></tr><tr><td>Heute</td><td>Pills (Tagesbewertung, Protein erreicht)</td><td>je Bewertung</td><td><span class="chip2 grn"></span><span class="chip2 yel"></span><span class="chip2 red"></span><span class="chip2 acc"></span></td><td><span class="chip2 grn"></span><span class="chip2 red"></span><span class="chip2 red"></span><span class="chip2 acc"></span></td><td><span class="chip2 gry"></span><span class="chip2 gry"></span><span class="chip2 red"></span><span class="chip2 acc"></span></td></tr><tr><td>Heute</td><td>Primär-Button, Plus, aktiver Tab, Schalter, Fokus, gewählte Chips</td><td>Aktion und Auswahl</td><td><span class="chip2 acc"></span></td><td><span class="chip2 acc"></span></td><td><span class="chip2 acc"></span></td></tr><tr><td>Heute</td><td>Banner „Du bearbeitest …“</td><td>Hinweis</td><td><span class="chip2 gry"></span></td><td><span class="chip2 gry"></span></td><td><span class="chip2 gry"></span></td></tr><tr><td>Verlauf</td><td>Bewertete Zeilen (Urteil + Marke)</td><td>je Wert</td><td><span class="chip2 grn"></span><span class="chip2 yel"></span><span class="chip2 red"></span></td><td><span class="chip2 grn"></span><span class="chip2 red"></span><span class="chip2 red"></span></td><td><span class="chip2 gry"></span><span class="chip2 gry"></span><span class="chip2 red"></span></td></tr><tr><td>Verlauf</td><td>Kalorien und Energiebilanz</td><td>passt auch bei Defizit (Ziel abnehmen/halten)</td><td><span class="chip2 grn"></span><span class="chip2 red"></span></td><td><span class="chip2 grn"></span><span class="chip2 red"></span></td><td><span class="chip2 gry"></span><span class="chip2 red"></span></td></tr><tr><td>Verlauf</td><td>Strich der Tageszeile, Kalender, Kacheln</td><td>kcal des Tages, Primed-Tag</td><td><span class="chip2 grn"></span><span class="chip2 red"></span><span class="chip2 acc"></span><span class="chip2 gry"></span></td><td><span class="chip2 grn"></span><span class="chip2 red"></span><span class="chip2 acc"></span><span class="chip2 gry"></span></td><td><span class="chip2 gry"></span><span class="chip2 red"></span><span class="chip2 acc"></span><span class="chip2 gry"></span></td></tr><tr><td>Verlauf</td><td>Gönnertag, nicht gezählt, läuft</td><td>nicht bewertet</td><td><span class="chip2 gry"></span></td><td><span class="chip2 gry"></span></td><td><span class="chip2 gry"></span></td></tr><tr><td>Essen, Menü</td><td>Listen, Einstellungen</td><td>neutral, Aktionen Primed</td><td><span class="chip2 gry"></span><span class="chip2 acc"></span></td><td><span class="chip2 gry"></span><span class="chip2 acc"></span></td><td><span class="chip2 gry"></span><span class="chip2 acc"></span></td></tr></table>
+  <p class="src">Farbwerte bleiben die bestehenden Tokens (<code>--status-ok/low/high</code>, <code>--accent</code>, <code>--text-muted</code>). Neu wären nur Rollen-Tokens, die auf sie zeigen, damit eine Regel an einer Stelle steht.</p>
+</section>
+<script src="../verlauf-zusammenfassung/mock.js"></script>
+</body>
+</html>
