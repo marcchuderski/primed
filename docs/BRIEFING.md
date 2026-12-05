@@ -75,14 +75,14 @@ Oben auf „Heute“: „Hey, [Display-Name].“ als Überschrift, darunter ein 
 | # | Bedingung | Satz |
 |---|---|---|
 | 1 | Noch nichts eingetragen, zwischen 02:00 und 11:00 | „Guten Morgen. Heute ist [Tagesart].“ |
-| 2 | Trainingstag, vor dem Checkpoint | „Noch [Zeit] bis zu deinem Pre-Workout.“ |
+| 2 | Trainingstag, vor dem Checkpoint | mit Körpergewicht und offenen KH bis zum Checkpoint: „Noch [Zeit] bis zum Pre-Workout. Plane etwa [k] g Kohlenhydrate ein.“ ([k] auf 5 g gerundet); sonst „Noch [Zeit] bis zu deinem Pre-Workout.“ |
 | 3 | Trainingstag, zwischen Checkpoint und Trainingsbeginn | „Noch [Zeit] bis zur nächsten Einheit.“ |
-| 4 | Trainingstag, nach Trainingsende | „Starke Einheit. Jetzt zählt die Regeneration.“ |
+| 4 | Trainingstag, nach Trainingsende | mit Körpergewicht: „Starke Einheit. Jetzt [p] g Protein für die Regeneration.“ ([p] = 0,3 g/kg, auf 5 g gerundet, mindestens 20 g); sonst „Starke Einheit. Jetzt zählt die Regeneration.“ |
 | 5 | Protein offen > 0 und ≤ 15 g | „Nur noch [x] g Protein. Fast geschafft.“ |
 | 6 | kcal im Rahmen (±5 %) und Protein-Soll erreicht | „Alles im Rahmen. Stark gemacht.“ |
-| 7 | kcal über Soll (> +5 %) | „Kalorien sind durch. Morgen geht's weiter.“ |
+| 7 | kcal über Soll (> +5 %) | „Kalorien über dem Soll. Kein Drama, die Woche zählt.“; am Gönnertag „Gönnertag. Genieß es, morgen geht's normal weiter.“ (D-216) |
 | 8a | Standard, Einträge vorhanden, Protein offen | „Noch [x] g Protein für heute.“ |
-| 8b | Standard, Einträge vorhanden, Protein-Soll erreicht | „Protein-Soll erreicht. Stark gemacht.“ |
+| 8b | Standard, Einträge vorhanden, Protein-Soll erreicht | „Protein-Soll erreicht.“ |
 | 8c | Standard, noch nichts eingetragen | täglich wechselnd (stabil pro Datum): „Schön, dass du da bist.“ / „Ein guter Tag zum Dranbleiben.“ / „Schritt für Schritt.“ / „Bleib dran.“ |
 
 - Einen eigenen Spieltag-Satz gibt es nicht (Nutzerentscheidung); Spieltage nutzen Regel 2/3.

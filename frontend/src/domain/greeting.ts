@@ -2,6 +2,7 @@ import type { Checkpoint } from './checkpoint.ts';
 import { formatInt, formatRemaining } from './format.ts';
 import { rateKcal } from './rating.ts';
 import type { Macros, Targets, TrainingInfo } from './types.ts';
+import { recoveryProteinG } from './weight.ts';
 
 /** Short names of the default day types (BRIEFING §4a); other names are used as they are. */
 const SHORT_NAMES: Readonly<Record<string, string>> = {
@@ -37,6 +38,8 @@ export interface GreetingInput {
   tolerancePct?: number;
   /** Gönnertag (D-216): no hint about being over the target. */
   flexDay?: boolean;
+  /** Body weight (D-217): concrete amounts before and after the training. */
+  bodyWeightKg?: number | null;
 }
 
 export function shortDayTypeName(name: string): string {
@@ -58,9 +61,13 @@ export function greetingLine(input: GreetingInput): string {
   if (day.isTraining && day.trainingStart !== null) {
     const start = day.trainingStart;
     const end = start + (day.durationMin ?? 0);
-    // 2. Before the checkpoint.
+    // 2. Before the checkpoint; with body weight the carbs still open until then (catalogue 5, ACSM 2016).
     if (checkpoint !== null && now < checkpoint.time) {
       const left = checkpoint.time - now;
+      const carbsOpen = Math.round((checkpoint.carbs - input.eaten.carbs) / 5) * 5;
+      if (left >= 30 && input.bodyWeightKg != null && carbsOpen > 0) {
+        return `Noch ${formatRemaining(left)} bis zum Pre-Workout. Plane etwa ${formatInt(carbsOpen)} g Kohlenhydrate ein.`;
+      }
       return left < 30
         ? 'Gleich ist Zeit für dein Pre-Workout.'
         : `Noch ${formatRemaining(left)} bis zu deinem Pre-Workout.`;
@@ -74,7 +81,10 @@ export function greetingLine(input: GreetingInput): string {
     }
     // 4. After the training.
     if (now >= end) {
-      return 'Starke Einheit. Jetzt zählt die Regeneration.';
+      const protein = recoveryProteinG(input.bodyWeightKg);
+      return protein === null
+        ? 'Starke Einheit. Jetzt zählt die Regeneration.'
+        : `Starke Einheit. Jetzt ${formatInt(protein)} g Protein für die Regeneration.`;
     }
   }
 
@@ -92,14 +102,14 @@ export function greetingLine(input: GreetingInput): string {
   if (rating === 'high') {
     return input.flexDay === true
       ? "Gönnertag. Genieß es, morgen geht's normal weiter."
-      : "Kalorien sind durch. Morgen geht's weiter.";
+      : 'Kalorien über dem Soll. Kein Drama, die Woche zählt.';
   }
 
   // 8. Default.
   if (entryCount > 0) {
     return proteinOpen > 0
       ? `Noch ${formatInt(Math.ceil(proteinOpen))} g Protein für heute.`
-      : 'Protein-Soll erreicht. Stark gemacht.';
+      : 'Protein-Soll erreicht.';
   }
   return dailyLine(input.date);
 }

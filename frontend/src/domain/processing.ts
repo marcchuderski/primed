@@ -92,14 +92,15 @@ export const PROCESSING_HINTS: Record<ProcessingLevel, readonly string[]> = {
     'Mit {upf} % Hochverarbeitetem liegst du klar unter dem europäischen Schnitt, der je nach Land bei 14 bis 44 % liegt.',
   ],
   medium: [
-    '{upf} % deiner Kalorien waren hochverarbeitet, etwa europäischer Durchschnitt. In Studien geht jeder um 10 Prozentpunkte geringere Anteil mit rund 10 % geringerem Sterberisiko einher.',
+    '{upf} % hochverarbeitet, etwa europäischer Durchschnitt. Ein bis zwei Tausche pro Tag bringen dich in den grünen Bereich.',
     '{upf} % hochverarbeitet. Tausch ein bis zwei Fertigprodukte am Tag gegen Unverarbeitetes, z. B. Quark mit Obst statt Riegel oder Brot vom Bäcker statt abgepacktem.',
     'Hochverarbeitetes macht es leicht, mehr zu essen: Im Experiment aßen Menschen damit rund 500 kcal am Tag mehr als mit unverarbeiteter Kost. Bei dir waren es {upf} %.',
   ],
   high: [
-    '{upf} % deiner Kalorien kamen aus hochverarbeiteten Lebensmitteln. Ein hoher Anteil hängt in Studien mit Herz-Kreislauf-Erkrankungen, Typ-2-Diabetes und Depressionen zusammen. Versuch, weniger davon zu essen.',
+    '{upf} % deiner Kalorien kamen aus hochverarbeiteten Lebensmitteln. Ein hoher Anteil hängt in Studien mit Herz-Kreislauf-Erkrankungen, Typ-2-Diabetes und Depressionen zusammen. Ersetz pro Tag ein Fertigprodukt durch etwas aus Grundzutaten, zum Beispiel Haferflocken statt Müsliriegel.',
     'Mit {upf} % Hochverarbeitetem fehlen oft Ballaststoffe und Mikronährstoffe, die du für Regeneration brauchst. Selbst gekochte Gerichte aus Grundzutaten senken den Anteil am schnellsten.',
     'Bei {upf} % Hochverarbeitetem isst man leicht unbemerkt mehr: im Experiment rund 500 kcal am Tag. Plane ein paar feste Mahlzeiten aus unverarbeiteten Zutaten ein.',
+    '{upf} % deiner Kalorien waren hochverarbeitet. In Studien geht jeder um 10 Prozentpunkte geringere Anteil mit rund 10 % geringerem Sterberisiko einher.',
   ],
 };
 

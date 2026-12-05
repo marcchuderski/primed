@@ -2,6 +2,7 @@ import type { Checkpoint } from './checkpoint.ts';
 import { formatInt, formatRemaining } from './format.ts';
 import { formatClock } from './time.ts';
 import type { Macros, Targets, TrainingInfo } from './types.ts';
+import { recoveryProteinG } from './weight.ts';
 
 /** Thresholds (docs/DEFAULTS.md); most are editable in the menu under „Vorschläge“ (7.1). */
 export interface SuggestionThresholds {
@@ -104,6 +105,8 @@ export interface SuggestionInput {
   thresholds?: SuggestionThresholds;
   /** Shakes switched off in the settings: no shake rules, protein comes from food (default on). */
   shakesEnabled?: boolean;
+  /** Body weight (D-217): names the protein amount after training. */
+  bodyWeightKg?: number | null;
 }
 
 export type ShakeDecision =
@@ -162,6 +165,7 @@ function decideShakeRule(input: SuggestionInput): RuleResult {
     if (now < end) {
       return { pick: null, reason: 'Während des Trainings kein Vorschlag.' };
     }
+    const protein = recoveryProteinG(input.bodyWeightKg);
     if (kcalOpen >= t.lightMealKcal && carbsOpen >= t.lightMealCarbs) {
       return {
         pick: { size: 'small', pref: kcalOpen >= t.restDayRichMilkKcal ? 'rich' : 'light' },
@@ -172,7 +176,9 @@ function decideShakeRule(input: SuggestionInput): RuleResult {
     if (proteinOpen >= t.bigShakeProtein && kcalOpen >= t.bigShakeKcal) {
       return {
         pick: { size: 'big', pref: 'standard' },
-        reason: 'Nach dem Training hat der Shake Vorrang – genug Protein und Kalorien offen.',
+        reason:
+          'Nach dem Training hat der Shake Vorrang – genug Protein und Kalorien offen.' +
+          (protein === null ? '' : ` Etwa ${formatInt(protein)} g Protein sind jetzt ideal.`),
       };
     }
     return {

@@ -207,6 +207,7 @@ export function TodayScreen({
     entryCount: entries.length,
     tolerancePct: settings.tolerancePct,
     flexDay: day.flexDay === true,
+    bodyWeightKg: settings.bodyWeightKg,
   });
   const ChipIcon = day.isTraining ? Dumbbell : Moon;
   const chipText =

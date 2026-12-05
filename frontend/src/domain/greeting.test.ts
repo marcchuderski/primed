@@ -88,6 +88,22 @@ describe('greetingLine', () => {
     );
   });
 
+  it('2/4: names concrete amounts with body weight (catalogue 5)', () => {
+    const eaten = { ...zero, kcal: 900, protein: 60, carbs: 100 };
+    expect(greetingLine(trainingDay({ now: 14 * 60 + 30, entryCount: 2, eaten, bodyWeightKg: 77 }))).toBe(
+      'Noch 2½ Stunden bis zum Pre-Workout. Plane etwa 145 g Kohlenhydrate ein.',
+    );
+    // Carbs already reached: the plain countdown.
+    expect(
+      greetingLine(
+        trainingDay({ now: 14 * 60 + 30, entryCount: 2, eaten: { ...eaten, carbs: 300 }, bodyWeightKg: 77 }),
+      ),
+    ).toBe('Noch 2½ Stunden bis zu deinem Pre-Workout.');
+    expect(greetingLine(trainingDay({ now: 22 * 60, entryCount: 3, eaten, bodyWeightKg: 77 }))).toBe(
+      'Starke Einheit. Jetzt 25 g Protein für die Regeneration.',
+    );
+  });
+
   it('falls through to the nutrition rules during the training', () => {
     const eaten = { ...zero, kcal: 1500, protein: 140 };
     expect(greetingLine(trainingDay({ now: 20 * 60 + 30, entryCount: 3, eaten }))).toBe(
@@ -112,13 +128,13 @@ describe('greetingLine', () => {
 
   it('6/7: use the tolerance from the settings', () => {
     const over8 = { entryCount: 6, eaten: { ...zero, kcal: 2160, protein: 152 } };
-    expect(greetingLine(rest(over8))).toBe("Kalorien sind durch. Morgen geht's weiter.");
+    expect(greetingLine(rest(over8))).toBe('Kalorien über dem Soll. Kein Drama, die Woche zählt.');
     expect(greetingLine(rest({ ...over8, tolerancePct: 10 }))).toBe('Alles im Rahmen. Stark gemacht.');
   });
 
   it('7: calories are done when more than 5 % over', () => {
     expect(greetingLine(rest({ entryCount: 6, eaten: { ...zero, kcal: 2200, protein: 120 } }))).toBe(
-      "Kalorien sind durch. Morgen geht's weiter.",
+      'Kalorien über dem Soll. Kein Drama, die Woche zählt.',
     );
   });
 
@@ -127,7 +143,7 @@ describe('greetingLine', () => {
       'Noch 86 g Protein für heute.',
     );
     expect(greetingLine(rest({ entryCount: 4, eaten: { ...zero, kcal: 1500, protein: 160 } }))).toBe(
-      'Protein-Soll erreicht. Stark gemacht.',
+      'Protein-Soll erreicht.',
     );
   });
 

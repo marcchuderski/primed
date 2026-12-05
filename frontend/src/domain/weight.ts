@@ -59,3 +59,14 @@ export function weightOn(date: string, weighings: readonly Weighing[]): number |
   }
   return valid;
 }
+
+/**
+ * Protein right after training: 0.3 g/kg (ACSM 2016; ISSN 2017: 0.25 g/kg or 20–40 g per meal), rounded to 5 g,
+ * at least 20 g. Null without body weight.
+ */
+export function recoveryProteinG(kg: number | null | undefined): number | null {
+  if (kg === null || kg === undefined) {
+    return null;
+  }
+  return Math.max(20, Math.round((kg * 0.3) / 5) * 5);
+}

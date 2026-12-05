@@ -106,6 +106,7 @@ export function SuggestionsSheet({
           candidates: data.candidates,
           thresholds: thresholdsFromSettings(settings),
           shakesEnabled: settings.shakesEnabled,
+          bodyWeightKg: settings.bodyWeightKg,
         });
 
   const wall = now % MINUTES_PER_DAY;

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { formatKg, parseKg, weightOn } from './weight.ts';
+import { formatKg, parseKg, recoveryProteinG, weightOn } from './weight.ts';
+
+describe('recoveryProteinG', () => {
+  it('is 0.3 g/kg rounded to 5 g, at least 20 g, null without weight', () => {
+    expect(recoveryProteinG(77)).toBe(25);
+    expect(recoveryProteinG(100)).toBe(30);
+    expect(recoveryProteinG(50)).toBe(20);
+    expect(recoveryProteinG(null)).toBeNull();
+  });
+});
 
 describe('parseKg', () => {
   it('reads comma and dot with one decimal', () => {

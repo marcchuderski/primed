@@ -160,7 +160,7 @@ Empfehlung: Gemini bezahlt (Flash-Lite mit Bild-Eingabe) oder Claude API; beide 
 | 11.10 | Einordnung im Verlauf: „Das Wichtigste“, bewertete Werte, Körperdaten (D-215) | in Arbeit (Kern in 2.2.0; Abschluss-Liste in `design/proposals/verlauf-zusammenfassung/README.md`) |
 | 11.12 | Ausliefern 2.2.0 mit Migration 025 | fertig (2026-11-29) |
 | 11.13 | Fehlende Bausteine der Einordnung: Wendepunkt, Jahreszeit Fett/Winter, Jahres-Trainingstage, Spiel-Vortag (der Hinweis zu Gewichtsab- und -zunahme geht in 12.4 auf, D-218; D-220) | fertig |
-| 11.14 | Bestehende Texte nach Katalog Abschnitt 5 (Begrüßung, Verarbeitung, Vorschläge) | geplant (vom Nutzer freigegeben) |
+| 11.14 | Bestehende Texte nach Katalog Abschnitt 5 (Begrüßung, Verarbeitung, Vorschläge; D-221) | fertig |
 | 11.15 | Tests, Security Audit, Doku (DESIGN, BRIEFING, ARCHITECTURE, Textkatalog), Referenz-Screens; ausgeliefert mit 2.3.0 (ein Paket, D-219) | geplant |
 | 11.6 | Kontrast Akzent-Schrift und Statusfarben in Light (Entwurf 05, Optionen A/B/C) | blockiert (Entscheidung des Nutzers offen) |
 | 11.7 | Gruppenlabels in normaler Schreibung statt Versalien (Entwurf 06) | blockiert (Entscheidung des Nutzers offen) |

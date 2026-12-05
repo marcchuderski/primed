@@ -109,6 +109,14 @@ describe('decideShake (BRIEFING §10)', () => {
     expect(decideShake(input({ ...after, eaten: m(2300, 120, 300) })).shake).toBe('small_milk_low');
   });
 
+  it('after training with body weight: names the protein amount (catalogue 5)', () => {
+    const after = { day: training, targets: trainingTargets, now: 22 * 60, eaten: m(2050, 100, 300) };
+    expect(decideShake(input({ ...after, bodyWeightKg: 77 })).reason).toBe(
+      'Nach dem Training hat der Shake Vorrang – genug Protein und Kalorien offen. Etwa 25 g Protein sind jetzt ideal.',
+    );
+    expect(decideShake(input(after)).reason).not.toContain('ideal');
+  });
+
   it('after training with ≥ 700 kcal and ≥ 100 g carbs open: light meal plus small shake', () => {
     const d = decideShake(
       input({ day: training, targets: trainingTargets, now: 22 * 60, eaten: m(1500, 90, 150) }),
