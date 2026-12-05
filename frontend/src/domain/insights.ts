@@ -19,7 +19,8 @@ import {
   kcalForRate,
   type EnergyBalance,
 } from './energy.ts';
-import { classifyBalance, counts, isoWeek, monthName, rates, type HistoryDay } from './history.ts';
+import { addDays, classifyBalance, counts, isoWeek, monthName, rates, type HistoryDay } from './history.ts';
+import { formatShortDay } from './pastDay.ts';
 import { toLogicalMinute } from './time.ts';
 import type { CheckpointRule } from './types.ts';
 import type { ActivityLevel, Weighing } from './weight.ts';
@@ -630,12 +631,23 @@ function buildFocus(input: FocusInput): Insights['focus'] {
     });
   }
 
+  // 4.0 Eve of an intensive day (needs weight): the latest case in the period.
+  const eve = eveShortfalls(facts, allDays, s.bodyWeightKg).at(-1);
+  if (eve !== undefined) {
+    blocks.push({
+      key: 'carbs',
+      headline: 'Vor intensiven Tagen fehlen Kohlenhydrate.',
+      sentence: `Vor ${/spiel/i.test(eve.day.dayTypeName) ? 'dem Spiel' : 'dem intensiven Tag'} am ${formatShortDay(eve.day.date)} lagen die Kohlenhydrate am Vortag unter ${range(CARB_RANGE.hard)} g/kg. Für intensive Tage lohnt es sich, schon am Vortag aufzuladen.`,
+    });
+  }
+
   // 4.3 Training vs. rest days.
   const tr = facts.filter((f) => f.training);
   const rs = facts.filter((f) => !f.training);
+  const trDev = avg(tr.map((f) => f.kcalDev));
+  const rsDev = avg(rs.map((f) => f.kcalDev));
+  const blocksBefore = blocks.length;
   if (tr.length >= 2 && rs.length >= 2) {
-    const trDev = avg(tr.map((f) => f.kcalDev));
-    const rsDev = avg(rs.map((f) => f.kcalDev));
     if (trDev < -tol && rsDev > tol) {
       blocks.push({
         key: 'kcal',
@@ -679,6 +691,8 @@ function buildFocus(input: FocusInput): Insights['focus'] {
       }
     }
   }
+
+  const trainingRestSaid = blocks.length > blocksBefore;
 
   // Many Gönnertage (D-216): the rated values show only part of the period.
   const counted = allDays.filter(counts);
@@ -736,7 +750,8 @@ function buildFocus(input: FocusInput): Insights['focus'] {
       sentence: `${protein.meaning} ${protein.tip ?? ''}`.trim(),
     });
   }
-  if (dev > tol && !blocks.some((b) => b.headline.includes('Trainingstag'))) {
+  // 4.7 Surplus, only when training days are not under their target; with a gain goal the energy row says it.
+  if (dev > tol && !(tr.length > 0 && trDev < -tol) && energy?.direction !== 'gain') {
     blocks.push({
       key: 'kcal',
       headline: 'Über dem Soll.',
@@ -745,21 +760,131 @@ function buildFocus(input: FocusInput): Insights['focus'] {
   }
 
   // Year / month patterns (4.10, 4.11).
-  const patterns = period === 'year' ? yearPatterns(input) : period === 'month' ? monthPatterns(input) : [];
+  const patterns =
+    period === 'year'
+      ? yearPatterns(input, trainingRestSaid)
+      : period === 'month'
+        ? monthPatterns(input)
+        : [];
+
+  const closing = period === 'year' ? yearClosing(energy) : null;
+  const max = (period === 'year' ? 5 : 4) - (closing === null ? 0 : 1);
+  const end = closing === null ? [] : [closing];
 
   if (blocks.length === 0) {
     const base = period === 'year' ? 'Über das ganze Jahr gut versorgt.' : 'Rundum gut versorgt.';
     const sentences =
-      patterns.length > 0
-        ? patterns
+      patterns.length > 0 || closing !== null
+        ? patterns.slice(0, max)
         : ['Alle Werte liegen im empfohlenen Bereich. Genau so versorgst du Training und Regeneration gut.'];
-    return { headline: base, sentences: sentences.slice(0, 4), key: null };
+    return { headline: base, sentences: [...sentences, ...end], key: null };
   }
 
-  const kept = blocks.filter((b, i) => i < 3 || b.keep === true).slice(0, 4);
+  // The year always shows at least two of its patterns (4.10), the weight sentence included.
+  const room = period === 'year' ? 5 - Math.min(2, patterns.length + end.length) : 4;
+  const kept = blocks.filter((b, i) => i < 3 || b.keep === true).slice(0, Math.min(4, room));
   const [first] = kept;
-  const sentences = [...kept.map((b) => b.sentence), ...patterns].slice(0, period === 'year' ? 5 : 4);
-  return { headline: first?.headline ?? '', sentences, key: first?.key ?? null };
+  const sentences = [...kept.map((b) => b.sentence), ...patterns].slice(0, max);
+  return { headline: first?.headline ?? '', sentences: [...sentences, ...end], key: first?.key ?? null };
+}
+
+/**
+ * Intensive days whose day before had carbs below the range for hard days (ACSM 2016: 6–10 g/kg; fuelling for
+ * the next day happens the day before). The day before only needs to be counted, Gönnertage included.
+ */
+function eveShortfalls(facts: DayFacts[], allDays: readonly HistoryDay[], kg: number | null): DayFacts[] {
+  if (kg === null) {
+    return [];
+  }
+  const byDate = new Map(allDays.filter(counts).map((d) => [d.date, d]));
+  return facts.filter((f) => {
+    const before = byDate.get(addDays(f.day.date, -1));
+    return f.intensity === 'hard' && before !== undefined && before.eaten.carbs / kg < CARB_RANGE.hard[0];
+  });
+}
+
+const SEASONS = [
+  { name: 'Sommer', months: ['06', '07', '08'] },
+  { name: 'Winter', months: ['12', '01', '02'] },
+] as const;
+
+/** Sugar or fat in summer or winter at least 3 percentage points off the rest of the year; the largest wins. */
+function seasonSentence(months: [string, HistoryDay[]][]): string | null {
+  const share = (ds: HistoryDay[], g: (d: HistoryDay) => number, kcalPerG: number) => {
+    const kcal = ds.reduce((a, d) => a + d.eaten.kcal, 0);
+    return kcal > 0 ? (ds.reduce((a, d) => a + g(d), 0) * kcalPerG * 100) / kcal : 0;
+  };
+  const nutrients = [
+    { label: 'der Zucker', g: (d: HistoryDay) => d.eaten.sugar, kcalPerG: 4 },
+    { label: 'das Fett', g: (d: HistoryDay) => d.eaten.fat, kcalPerG: 9 },
+  ];
+  let best: { diff: number; text: string } | null = null;
+  for (const season of SEASONS) {
+    const inSeason = (m: string) => (season.months as readonly string[]).includes(m.slice(5, 7));
+    const a = months.filter(([m]) => inSeason(m)).flatMap(([, ds]) => ds);
+    const b = months.filter(([m]) => !inSeason(m)).flatMap(([, ds]) => ds);
+    if (a.length < 10 || b.length < 10) {
+      continue;
+    }
+    for (const n of nutrients) {
+      const x = share(a, n.g, n.kcalPerG);
+      const y = share(b, n.g, n.kcalPerG);
+      const diff = Math.abs(x - y);
+      if (diff >= 3 && (best === null || diff > best.diff)) {
+        best = {
+          diff,
+          text: `Im ${season.name} lag ${n.label} bei ${formatInt(x)} % der Kalorien, im Rest des Jahres bei ${formatInt(y)} %.`,
+        };
+      }
+    }
+  }
+  return best?.text ?? null;
+}
+
+/**
+ * Turning point of the carbs on training days (needs weight): from one month on permanently (at least two months)
+ * in range and below before, or the other way round.
+ */
+function turningPoint(months: [string, HistoryDay[]][], s: InsightSettings): string | null {
+  const kg = s.bodyWeightKg;
+  if (kg === null) {
+    return null;
+  }
+  const perMonth = months.flatMap(([m, ds]) => {
+    const tr = ds.map((d) => factsOf(d, s)).filter((f) => f.training);
+    if (tr.length < 2) {
+      return [];
+    }
+    const value = avg(tr.map((f) => f.day.eaten.carbs / kg));
+    const [low, high] = CARB_RANGE[mostCommon(tr.map((f) => f.intensity))];
+    return [{ m, value, state: value < low ? 'low' : value > high ? 'high' : 'ok' }];
+  });
+  for (let i = 1; i <= perMonth.length - 2; i++) {
+    const before = perMonth.slice(0, i);
+    const after = perMonth.slice(i);
+    const since = monthName(`${perMonth[i]?.m ?? ''}-01`);
+    if (before.every((x) => x.state === 'low') && after.every((x) => x.state === 'ok')) {
+      return `Seit ${since} liegen die Kohlenhydrate an Trainingstagen im empfohlenen Bereich, davor im Schnitt bei ${dec1(avg(before.map((x) => x.value)))} g/kg.`;
+    }
+    if (before.every((x) => x.state === 'ok') && after.every((x) => x.state === 'low')) {
+      return `Seit ${since} liegen die Kohlenhydrate an Trainingstagen unter dem Bereich (${dec1(avg(after.map((x) => x.value)))} g/kg).`;
+    }
+  }
+  return null;
+}
+
+/** 4.3 over the year when no training/rest day block was said already. */
+function trainingRestYear(facts: DayFacts[]): string | null {
+  const tr = facts.filter((f) => f.training);
+  const rs = facts.filter((f) => !f.training);
+  if (tr.length < 2 || rs.length < 2) {
+    return null;
+  }
+  const side = (x: number) =>
+    Math.round(Math.abs(x)) === 0
+      ? 'im Soll'
+      : `${formatInt(Math.abs(x))} % ${x < 0 ? 'unter' : 'über'} Soll`;
+  return `Übers Jahr lagen Trainingstage im Schnitt ${side(avg(tr.map((f) => f.kcalDev)))}, Ruhetage ${side(avg(rs.map((f) => f.kcalDev)))}.`;
 }
 
 function weekday(date: string): string {
@@ -767,7 +892,7 @@ function weekday(date: string): string {
   return WEEKDAY_NAMES[(d.getUTCDay() + 6) % 7] ?? '';
 }
 
-function yearPatterns(input: FocusInput): string[] {
+function yearPatterns(input: FocusInput, trainingRestSaid: boolean): string[] {
   const { s, allDays } = input;
   const byMonth = new Map<string, HistoryDay[]>();
   for (const d of allDays.filter(rates)) {
@@ -812,28 +937,31 @@ function yearPatterns(input: FocusInput): string[] {
         );
       }
     }
-    const share = (ds: HistoryDay[]) => {
-      const kcal = ds.reduce((a, d) => a + d.eaten.kcal, 0);
-      return kcal > 0 ? (ds.reduce((a, d) => a + d.eaten.sugar, 0) * 4 * 100) / kcal : 0;
-    };
-    const summer = months.filter(([m]) => ['06', '07', '08'].includes(m.slice(5, 7))).flatMap(([, ds]) => ds);
-    const others = months
-      .filter(([m]) => !['06', '07', '08'].includes(m.slice(5, 7)))
-      .flatMap(([, ds]) => ds);
-    if (summer.length >= 10 && others.length >= 10 && Math.abs(share(summer) - share(others)) >= 3) {
-      out.push(
-        `Im Sommer lag der Zucker bei ${formatInt(share(summer))} % der Kalorien, im Rest des Jahres bei ${formatInt(share(others))} %.`,
-      );
+    const turn = turningPoint(months, s);
+    if (turn !== null) {
+      out.push(turn);
+    }
+    const season = seasonSentence(months);
+    if (season !== null) {
+      out.push(season);
     }
   }
-  // Weight effect over the year against the estimated expenditure (D-218); without body data no sentence.
-  if (input.energy !== null) {
-    const kgDelta = Math.abs(input.energy.kg);
-    out.push(
-      `Rechnerisch entspricht deine Energiebilanz im Jahr etwa ${dec1(kgDelta)} kg ${input.energy.kg < 0 ? 'weniger' : 'mehr'}${kgDelta < 1 ? ', also praktisch gehalten' : ''}.`,
-    );
+  if (!trainingRestSaid) {
+    const said = trainingRestYear(input.facts);
+    if (said !== null) {
+      out.push(said);
+    }
   }
   return out;
+}
+
+/** Weight effect over the year against the estimated expenditure (D-218); always the last sentence of the year. */
+function yearClosing(energy: EnergyBalance | null): string | null {
+  if (energy === null) {
+    return null;
+  }
+  const kgDelta = Math.abs(energy.kg);
+  return `Rechnerisch entspricht deine Energiebilanz im Jahr etwa ${dec1(kgDelta)} kg ${energy.kg < 0 ? 'weniger' : 'mehr'}${kgDelta < 1 ? ', also praktisch gehalten' : ''}.`;
 }
 
 function monthPatterns(input: FocusInput): string[] {

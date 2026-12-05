@@ -277,6 +277,79 @@ describe('buildInsights', () => {
     expect(row(r, 'protein')?.meaning).toBe('Dein Protein-Soll hast du an 5 von 5 Tagen erreicht.');
   });
 
+  it('names the day before an intensive day with too few carbs (4.0, needs weight)', () => {
+    const game = (date: string): HistoryDay => ({
+      ...training(date, { carbs: 500 }),
+      dayTypeName: 'Spieltag',
+      targets: { kcal: 3200, protein: 150, carbs: 400, sugar: 50 },
+    });
+    const week = [
+      training('2026-10-12'),
+      rest('2026-10-13'),
+      training('2026-10-14'),
+      rest('2026-10-16'),
+      game('2026-10-17'),
+    ];
+    const r = buildInsights(week, withWeight, 'week', 2026);
+    expect(r?.focus.sentences).toContain(
+      'Vor dem Spiel am Sa, 17.10. lagen die Kohlenhydrate am Vortag unter 6–10 g/kg. Für intensive Tage lohnt es sich, schon am Vortag aufzuladen.',
+    );
+    // Well fuelled the day before: no sentence; without weight none either.
+    const fuelled = week.map((d) => (d.date === '2026-10-16' ? rest(d.date, { carbs: 500 }) : d));
+    expect(buildInsights(fuelled, withWeight, 'week', 2026)?.focus.sentences.join(' ')).not.toContain(
+      'Vortag',
+    );
+    expect(buildInsights(week, settings, 'week', 2026)?.focus.sentences.join(' ')).not.toContain('Vortag');
+  });
+
+  it('leaves out the surplus sentence when training days are under their target (4.7)', () => {
+    const week = [
+      training('2026-10-12', { kcal: 2600 }),
+      rest('2026-10-13', { kcal: 3200 }),
+      training('2026-10-14', { kcal: 2600 }),
+      rest('2026-10-15', { kcal: 3200 }),
+      training('2026-10-16', { kcal: 2600 }),
+    ];
+    const r = buildInsights(week, withWeight, 'week', 2026);
+    expect(r?.focus.headline).toBe('Die Kalorien landen am falschen Tag.');
+    expect(r?.focus.sentences.join(' ')).not.toContain('Wenn du gerade aufbauen willst');
+  });
+  /** Ten training days per month, with per-month options. */
+  const month = (m: string, o: DayOpts = {}) =>
+    Array.from({ length: 10 }, (_, i) => training(`2026-${m}-${String(i + 10).padStart(2, '0')}`, o));
+
+  it('finds the turning point of the carbs on training days over the year (4.10)', () => {
+    const year = [...month('01', { carbs: 300 }), ...month('02'), ...month('03')];
+    const r = buildInsights(year, withWeight, 'year', 2026);
+    expect(r?.focus.sentences).toContain(
+      'Seit Februar liegen die Kohlenhydrate an Trainingstagen im empfohlenen Bereich, davor im Schnitt bei 3,9 g/kg.',
+    );
+    const down = [...month('01'), ...month('02', { carbs: 300 }), ...month('03', { carbs: 300 })];
+    expect(buildInsights(down, withWeight, 'year', 2026)?.focus.sentences).toContain(
+      'Seit Februar liegen die Kohlenhydrate an Trainingstagen unter dem Bereich (3,9 g/kg).',
+    );
+  });
+
+  it('compares sugar or fat in summer or winter with the rest of the year (4.10)', () => {
+    const year = [...month('01', { fat: 120 }), ...month('02', { fat: 120 }), ...month('03'), ...month('04')];
+    expect(buildInsights(year, withWeight, 'year', 2026)?.focus.sentences).toContain(
+      'Im Winter lag das Fett bei 37 % der Kalorien, im Rest des Jahres bei 25 %.',
+    );
+  });
+
+  it('sums up training and rest days over the year (4.10)', () => {
+    const days = (m: string) =>
+      Array.from({ length: 10 }, (_, i) => {
+        const date = `2026-${m}-${String(i + 10).padStart(2, '0')}`;
+        return i % 2 === 0 ? training(date) : rest(date);
+      });
+    const r = buildInsights([...days('03'), ...days('04')], withWeight, 'year', 2026);
+    expect(r?.focus.sentences).toContain(
+      'Übers Jahr lagen Trainingstage im Schnitt im Soll, Ruhetage im Soll.',
+    );
+    expect(r?.focus.sentences.length).toBeGreaterThanOrEqual(2);
+  });
+
   it('adds the weight effect of the energy balance in the year view (D-218)', () => {
     const year = Array.from({ length: 12 }, (_, i) => training(`2026-03-${String(i + 10).padStart(2, '0')}`));
     const r = buildInsights(year, energySettings, 'year', 2026);
