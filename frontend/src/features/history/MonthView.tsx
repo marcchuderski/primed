@@ -64,13 +64,7 @@ export function MonthView({
               {n}
             </span>
             <span className={styles['cellMark']} aria-hidden="true">
-              {status === 'running' ? (
-                'heute'
-              ) : status === 'empty' ? (
-                '/'
-              ) : (
-                <StatusMark status={status} size={20} />
-              )}
+              {status === 'running' ? 'heute' : <StatusMark status={status} size={20} />}
             </span>
           </div>
         );

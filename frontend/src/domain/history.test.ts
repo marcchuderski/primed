@@ -86,6 +86,7 @@ describe('history (6.1)', () => {
     expect(s.label).toBe('ausgeglichen');
     expect(s.avgProtein).toBe(140);
     expect([s.ok, s.low, s.high]).toEqual([2, 0, 1]);
+    expect(s.excludedDays).toBe(1); // finished without entries counts as not counted (D-228)
   });
 
   it('has no balance without counted days', () => {

@@ -132,7 +132,7 @@ export function DayPickerSheet({
             // One spoken name instead of the texts read without separators.
             const name = [
               `${i < 2 ? `${label} · ` : ''}${formatShortDay(date)}`,
-              status !== null && status !== 'empty' ? STATUS_LABEL[status] : null,
+              status !== null ? STATUS_LABEL[status] : null,
             ]
               .filter((x) => x !== null)
               .join(', ');

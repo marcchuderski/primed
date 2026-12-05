@@ -335,7 +335,7 @@ export function HistoryScreen({
             <Legend
               tolerancePct={tolerance}
               training={view === 'month'}
-              excluded={history.days.some((d) => d.statsExcluded)}
+              excluded={history.days.some((d) => !d.isToday && (d.statsExcluded || d.entryCount === 0))}
               flex={history.days.some((d) => d.flexDay === true && d.entryCount > 0)}
               primed={history.days.some((d) => dayStatus(d, tolerance, gaining) === 'primed')}
             />

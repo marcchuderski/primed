@@ -2,15 +2,8 @@ import { Check, CircleSlash2, Hamburger } from 'lucide-react';
 import { STATUS_LABEL, type DayStatus } from '../../domain/history.ts';
 import styles from './History.module.css';
 
-/** Round status mark (screen 13): ✓ / ↓ / ↑, "/" without entries, "läuft" for today, ⊘ not counted (D-180). */
+/** Round status mark (screen 13): ✓ / ↓ / ↑, "läuft" for today, ⊘ not counted (D-180, D-228). */
 export function StatusMark({ status, size = 28 }: { status: DayStatus; size?: 20 | 28 }) {
-  if (status === 'empty') {
-    return (
-      <span className={styles['muted']} aria-label={STATUS_LABEL.empty} role="img">
-        /
-      </span>
-    );
-  }
   if (status === 'running') {
     return <span className={styles['running']}>läuft</span>;
   }

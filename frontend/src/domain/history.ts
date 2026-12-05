@@ -34,14 +34,13 @@ export interface Meal {
 }
 
 /** "läuft" for today (BRIEFING §11), ⊘ for days left out (D-180) and finished days without entries (D-228). */
-export type DayStatus = KcalRating | 'empty' | 'running' | 'excluded' | 'flex' | 'primed';
+export type DayStatus = KcalRating | 'running' | 'excluded' | 'flex' | 'primed';
 
 /** Screen-reader and legend texts per status. */
 export const STATUS_LABEL: Record<DayStatus, string> = {
   ok: 'passt',
   low: 'zu wenig',
   high: 'über Soll',
-  empty: 'keine Einträge',
   running: 'läuft',
   excluded: 'nicht mitgezählt',
   flex: 'Gönnertag',
@@ -147,7 +146,8 @@ export function summarize(days: HistoryDay[], tolerancePct: number, gaining = fa
   let flexOverKcal = 0;
   let excludedDays = 0;
   for (const day of days) {
-    if (day.statsExcluded && !day.isToday) {
+    // Left out by hand, or finished without entries (D-228).
+    if (!day.isToday && (day.statsExcluded || day.entryCount === 0)) {
       excludedDays++;
     }
     if (!counts(day)) {
