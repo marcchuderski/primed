@@ -144,6 +144,7 @@ describe('periodAverages', () => {
       targets: { kcal: 4200, protein: 300, carbs: 520, sugar: 100 },
     },
     flex: { days: 0, overKcal: 0 },
+    excludedDays: 0,
   };
 
   it('divides sums by the rated days', () => {

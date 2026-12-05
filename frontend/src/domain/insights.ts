@@ -11,12 +11,21 @@
  */
 import { checkpointFor, intensityOf, type Intensity } from './checkpoint.ts';
 import { formatInt } from './format.ts';
-import { classifyBalance, isoWeek, monthName, rates, type HistoryDay } from './history.ts';
+import {
+  BAND,
+  energyBalance,
+  energyIsNotable,
+  energyVerdict,
+  kcalForRate,
+  type EnergyBalance,
+} from './energy.ts';
+import { classifyBalance, counts, isoWeek, monthName, rates, type HistoryDay } from './history.ts';
 import { toLogicalMinute } from './time.ts';
 import type { CheckpointRule } from './types.ts';
+import type { ActivityLevel, Weighing } from './weight.ts';
 
 export type Tone = 'ok' | 'low' | 'high' | 'none';
-export type InsightKey = 'preworkout' | 'carbs' | 'sugar' | 'fat' | 'protein' | 'kcal';
+export type InsightKey = 'preworkout' | 'carbs' | 'sugar' | 'fat' | 'protein' | 'kcal' | 'energy';
 
 export interface Scale {
   min: number;
@@ -43,6 +52,8 @@ export interface InsightRow {
   meaning: string;
   /** Concrete suggestion, only when the value is off. */
   tip: string | null;
+  /** How the value is computed, shown muted (energy balance, D-218). */
+  detail?: string | null;
 }
 
 export interface Insights {
@@ -59,7 +70,16 @@ export interface InsightSettings {
   heightCm: number | null;
   birthYear: number | null;
   sex: 'female' | 'male' | null;
+  /** Energy balance (D-217, D-218); without them the row is left out. */
+  activityLevel?: ActivityLevel;
+  goalWeightKg?: number | null;
+  startWeightKg?: number | null;
+  startWeightDate?: string | null;
+  weighings?: readonly Weighing[];
 }
+
+/** Share of Gönnertage among the counted days from which "Das Wichtigste" mentions them (D-216). */
+export const FLEX_NOTE_SHARE = 0.15;
 
 export type Period = 'week' | 'month' | 'year';
 
@@ -69,7 +89,6 @@ export const MIN_DAYS = 3;
 const PREWORKOUT_REACHED = 0.9;
 /** Share of days in range for "passt". */
 const MOSTLY = 0.8;
-const KCAL_PER_KG = 7700;
 const WEEKDAY_NAMES = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 /** Carbohydrate range in g/kg per day by training load (ACSM 2016); rest days like light days. */
@@ -172,6 +191,24 @@ export function buildInsights(
     proteinRow(days, eaten.protein / n, kg),
     kcalRow(dev, (eaten.kcal - target.kcal) / n, tol),
   ];
+  // Energy balance over all counted days, Gönnertage included (D-216, D-218).
+  const energy =
+    s.activityLevel === undefined
+      ? null
+      : energyBalance(allDays, s.weighings ?? [], {
+          heightCm: s.heightCm,
+          birthYear: s.birthYear,
+          sex: s.sex,
+          activityLevel: s.activityLevel,
+          currentKg: s.bodyWeightKg,
+          goalKg: s.goalWeightKg ?? null,
+          startKg: s.startWeightKg ?? null,
+          startDate: s.startWeightDate ?? null,
+          restDayCarbs: s.restDayCarbs,
+        });
+  if (energy !== null) {
+    rows.push(energyRow(energy));
+  }
 
   const focus = buildFocus({
     facts,
@@ -183,6 +220,7 @@ export function buildInsights(
     dev,
     kcalPerDay: (eaten.kcal - target.kcal) / n,
     allDays,
+    energy,
   });
   return { focus, rows };
 }
@@ -463,6 +501,77 @@ function kcalRow(dev: number, perDay: number, tol: number): InsightRow {
   };
 }
 
+const signedKg = (kg: number) => `${kg < 0 ? '−' : kg > 0 ? '+' : '±'}${dec1(Math.abs(kg))} kg`;
+const round50 = (x: number) => Math.round(x / 50) * 50;
+
+/** kcal range per day for a band, rounded to 50, e.g. "300–600". */
+function bandKcal(band: readonly [number, number], kg: number): string {
+  const [a, b] = band.map((p) => round50(Math.abs(kcalForRate(p, kg)))).sort((x, y) => x - y);
+  return `${formatInt(a ?? 0)}–${formatInt(b ?? 0)}`;
+}
+
+function energyTip(e: EnergyBalance, verdict: string): string | null {
+  const kg = e.avgWeightKg;
+  switch (verdict) {
+    case 'Abnahme, langsam':
+      return `Bis zu deinem Ziel darf es etwas schneller gehen: 0,5–1 % pro Woche schont noch Muskeln, etwa ${bandKcal(BAND.lose, kg)} kcal am Tag unter Verbrauch.`;
+    case 'Zunahme statt Abnahme':
+      return `Für dein Ziel brauchst du ein Defizit: etwa ${bandKcal(BAND.lose, kg)} kcal am Tag unter Verbrauch, am besten an Ruhetagen.`;
+    case 'Abnahme, sehr schnell':
+      return 'Iss etwas mehr, vor allem an Trainingstagen: 0,5–1 % pro Woche hält Muskeln und Leistung besser.';
+    case 'leichte Abnahme':
+    case 'leichte Zunahme':
+      return `Zum Halten reichen im Schnitt etwa ${formatInt(round50(e.expenditureAvg))} kcal am Tag.`;
+    case 'Aufbau, langsam':
+    case 'Abnahme statt Aufbau':
+      return `Für mageren Aufbau etwa ${bandKcal(BAND.gain, kg)} kcal am Tag über Verbrauch.`;
+    case 'Aufbau, schnell':
+      return 'Etwas weniger Überschuss: 0,25–0,5 % pro Woche baut auf, ohne viel Fett anzusetzen.';
+    default:
+      return null;
+  }
+}
+
+/** Energy balance row (D-218): computed weight effect against the estimated expenditure. */
+function energyRow(e: EnergyBalance): InsightRow {
+  const { verdict, tone } = energyVerdict(e);
+  const band = e.direction === null ? ([0, 0] as const) : BAND[e.direction];
+  const pct = e.pctPerWeek;
+  const side = e.perDay < 0 ? 'weniger' : 'mehr';
+  const scaleText = e.scale === null ? '' : `, die Waage sagt ${signedKg(e.scale.measuredKg)}`;
+  return {
+    key: 'energy',
+    name: 'Energiebilanz',
+    verdict,
+    tone,
+    value: `${signedKg(e.kg)} rechnerisch`,
+    scale: {
+      min: -1.5,
+      max: 1.5,
+      bandMin: band[0],
+      bandMax: band[1],
+      value: Math.max(-1.5, Math.min(1.5, pct)),
+      label: `${pct < 0 ? '−' : pct > 0 ? '+' : '±'}${Math.abs(pct).toFixed(2).replace('.', ',')} %/Wo`,
+      from: '−1,5 %',
+      to: '+1,5 % pro Woche',
+    },
+    meaning: `Gegen deinen geschätzten Verbrauch hast du im Schnitt ${formatInt(Math.abs(e.perDay))} kcal pro Tag ${side} gegessen, Gönnertage eingerechnet. Rechnerisch etwa ${dec1(Math.abs(e.kg))} kg ${e.kg < 0 ? 'weniger' : 'mehr'}${scaleText}.`,
+    tip: tone === 'ok' || tone === 'none' ? null : energyTip(e, verdict),
+    detail: `Verbrauch Ø ${formatInt(e.expenditureAvg)} kcal = Grundumsatz ${formatInt(e.restingAvg)} × ${String(e.factor).replace('.', ',')} (${e.activityLabel}) + Training Ø ${formatInt(e.trainingAvg)} · gegessen Ø ${formatInt(e.eatenAvg)} kcal`,
+  };
+}
+
+function energyHeadline(e: EnergyBalance): string {
+  const { verdict } = energyVerdict(e);
+  if (verdict === 'Zunahme statt Abnahme' || verdict === 'Abnahme statt Aufbau') {
+    return 'Deine Energiebilanz passt nicht zu deinem Ziel.';
+  }
+  if (e.pctPerWeek < -1) {
+    return 'Du nimmst sehr schnell ab.';
+  }
+  return 'Waage und Rechnung gehen auseinander.';
+}
+
 interface FocusInput {
   facts: DayFacts[];
   rows: InsightRow[];
@@ -473,6 +582,7 @@ interface FocusInput {
   dev: number;
   kcalPerDay: number;
   allDays: readonly HistoryDay[];
+  energy: EnergyBalance | null;
 }
 
 interface Block {
@@ -484,7 +594,7 @@ interface Block {
 }
 
 function buildFocus(input: FocusInput): Insights['focus'] {
-  const { facts, rows, s, period, year, eatenKcalAvg, dev, kcalPerDay } = input;
+  const { facts, rows, s, period, year, eatenKcalAvg, dev, kcalPerDay, energy, allDays } = input;
   const row = (k: InsightKey) => rows.find((r) => r.key === k);
   const tol = s.tolerancePct;
   const blocks: Block[] = [];
@@ -570,18 +680,26 @@ function buildFocus(input: FocusInput): Insights['focus'] {
     }
   }
 
-  // 4.2 Deficit rate (needs weight).
-  const belowRee = blocks.some((b) => b.headline.includes('Grundumsatz'));
-  if (s.bodyWeightKg !== null && dev < -tol && period !== 'year' && !belowRee) {
-    const rate = ((-kcalPerDay * 7) / KCAL_PER_KG / s.bodyWeightKg) * 100;
+  // Many Gönnertage (D-216): the rated values show only part of the period.
+  const counted = allDays.filter(counts);
+  const flexDays = counted.filter((d) => d.flexDay === true).length;
+  if (counted.length > 0 && flexDays / counted.length > FLEX_NOTE_SHARE) {
     blocks.push({
-      key: 'kcal',
+      key: null,
       keep: true,
-      headline: rate > 1 ? 'Dein Defizit ist sehr groß.' : 'Ein Defizit, das Muskeln schont.',
-      sentence:
-        rate > 1
-          ? `Rechnerisch wären das etwa ${dec1(rate)} % deines Körpergewichts pro Woche, mehr als die empfohlenen 0,5–1 %. Das kostet leicht Muskeln und Leistung; ein etwas kleineres Defizit hält beides besser.`
-          : `Rechnerisch verlierst du so etwa ${dec1(rate)} % deines Körpergewichts pro Woche, ein Tempo, bei dem Muskeln gut erhalten bleiben.`,
+      headline: 'Viele Gönnertage.',
+      sentence: `${String(flexDays)} von ${String(counted.length)} Tagen waren Gönnertage. Die Bewertung zeigt nur die übrigen Tage, in der Energiebilanz zählen sie voll mit.`,
+    });
+  }
+
+  // Energy balance only when it stands out (D-218); replaces the former deficit-rate sentence (4.2).
+  if (energy !== null && energyIsNotable(energy)) {
+    const r = row('energy');
+    blocks.push({
+      key: 'energy',
+      keep: true,
+      headline: energyHeadline(energy),
+      sentence: `${r?.meaning ?? ''} ${r?.tip ?? ''}`.trim(),
     });
   }
 
@@ -665,7 +783,12 @@ function yearPatterns(input: FocusInput): string[] {
       const r = buildInsights(ds, s, 'month', input.year);
       return (
         r?.rows.every(
-          (x) => x.key === 'kcal' || x.key === 'protein' || x.tone === 'ok' || x.tone === 'none',
+          (x) =>
+            x.key === 'kcal' ||
+            x.key === 'protein' ||
+            x.key === 'energy' ||
+            x.tone === 'ok' ||
+            x.tone === 'none',
         ) === true
       );
     }).length;
@@ -703,11 +826,11 @@ function yearPatterns(input: FocusInput): string[] {
       );
     }
   }
-  if (s.bodyWeightKg !== null) {
-    const balance = input.kcalPerDay * allDays.filter(rates).length;
-    const kgDelta = Math.abs(balance) / KCAL_PER_KG;
+  // Weight effect over the year against the estimated expenditure (D-218); without body data no sentence.
+  if (input.energy !== null) {
+    const kgDelta = Math.abs(input.energy.kg);
     out.push(
-      `Rechnerisch entspricht deine Jahresbilanz etwa ${dec1(kgDelta)} kg ${balance < 0 ? 'weniger' : 'mehr'}${kgDelta < 1 ? ', also praktisch gehalten' : ''}.`,
+      `Rechnerisch entspricht deine Energiebilanz im Jahr etwa ${dec1(kgDelta)} kg ${input.energy.kg < 0 ? 'weniger' : 'mehr'}${kgDelta < 1 ? ', also praktisch gehalten' : ''}.`,
     );
   }
   return out;

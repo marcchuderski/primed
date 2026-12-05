@@ -100,6 +100,7 @@ function Row({ row, open, onToggle }: { row: InsightRow; open: boolean; onToggle
       {open && (
         <div id={panelId} className={styles['details']}>
           <p>{row.meaning}</p>
+          {row.detail !== undefined && row.detail !== null && <p className={styles['calc']}>{row.detail}</p>}
           {row.tip !== null && (
             <p>
               <strong>Tipp:</strong> {row.tip}

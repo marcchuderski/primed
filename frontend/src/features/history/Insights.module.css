@@ -230,3 +230,10 @@
 .details strong {
   font-weight: 700;
 }
+
+/* How a value is computed (energy balance, D-218). */
+.details .calc {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}

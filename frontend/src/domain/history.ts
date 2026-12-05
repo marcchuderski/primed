@@ -118,6 +118,8 @@ export interface PeriodSummary {
     days: number;
     overKcal: number;
   };
+  /** Finished days left out of the statistics (D-180), for the line under the balance (D-216). */
+  excludedDays: number;
 }
 
 const zeroMacros = (): Macros => ({ kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0 });
@@ -132,7 +134,11 @@ export function summarize(days: HistoryDay[], tolerancePct: number): PeriodSumma
   let ratedDays = 0;
   let flexDays = 0;
   let flexOverKcal = 0;
+  let excludedDays = 0;
   for (const day of days) {
+    if (day.statsExcluded && !day.isToday) {
+      excludedDays++;
+    }
     if (!counts(day)) {
       continue;
     }
@@ -169,6 +175,7 @@ export function summarize(days: HistoryDay[], tolerancePct: number): PeriodSumma
     ...tally,
     rated: { days: ratedDays, eaten: ratedEaten, targets: ratedTargets },
     flex: { days: flexDays, overKcal: flexOverKcal },
+    excludedDays,
   };
 }
 

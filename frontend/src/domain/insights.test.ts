@@ -13,6 +13,16 @@ const settings: InsightSettings = {
   sex: null,
 };
 const withWeight: InsightSettings = { ...settings, bodyWeightKg: 77 };
+/** Complete body data for the energy balance (D-218): the user's own values. */
+const energySettings: InsightSettings = {
+  ...withWeight,
+  heightCm: 170,
+  birthYear: 1995,
+  sex: 'male',
+  activityLevel: 'sitting',
+  goalWeightKg: null,
+  weighings: [],
+};
 
 interface DayOpts {
   kcal?: number;
@@ -214,19 +224,38 @@ describe('buildInsights', () => {
     ).toBe(true);
   });
 
-  it('turns a deficit into percent of body weight per week', () => {
-    const week = goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, kcal: d.targets.kcal - 300 } }));
-    const r = buildInsights(week, withWeight, 'week', 2026);
-    // 300 kcal × 7 / 7700 / 77 kg ≈ 0,35 % per week
-    expect(r?.focus.sentences.some((x) => x.includes('etwa 0,4 % deines Körpergewichts pro Woche'))).toBe(
-      true,
+  it('adds the energy balance row against the estimated expenditure (D-218)', () => {
+    const r = buildInsights(goodWeek(), energySettings, 'week', 2026);
+    const energy = row(r, 'energy');
+    expect(energy?.name).toBe('Energiebilanz');
+    expect(energy?.value).toMatch(/kg rechnerisch$/);
+    expect(energy?.detail).toContain('Grundumsatz');
+    expect(energy?.detail).toContain('(Überwiegend sitzend)');
+    // Without complete body data there is no row.
+    expect(row(buildInsights(goodWeek(), withWeight, 'week', 2026), 'energy')).toBeUndefined();
+  });
+
+  it('mentions the energy balance only when it stands out (D-218)', () => {
+    // A small deficit against the expenditure with a loss goal: slow, not notable.
+    const quiet = buildInsights(goodWeek(), { ...energySettings, goalWeightKg: 74 }, 'week', 2026);
+    expect(quiet?.focus.key).not.toBe('energy');
+    // Far above the expenditure with a loss goal: wrong way, in "Das Wichtigste".
+    const over = goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, kcal: 4200 } }));
+    const loud = buildInsights(over, { ...energySettings, goalWeightKg: 74 }, 'week', 2026);
+    expect(row(loud, 'energy')?.verdict).toBe('Zunahme statt Abnahme');
+    expect(loud?.focus.sentences.some((x) => x.includes('Gegen deinen geschätzten Verbrauch'))).toBe(true);
+  });
+
+  it('notes many Gönnertage in "Das Wichtigste" (D-216)', () => {
+    const week = [
+      ...goodWeek(),
+      { ...rest('2026-10-17'), flexDay: true },
+      { ...rest('2026-10-18'), flexDay: true },
+    ];
+    const r = buildInsights(week, settings, 'week', 2026);
+    expect(r?.focus.sentences).toContain(
+      '2 von 7 Tagen waren Gönnertage. Die Bewertung zeigt nur die übrigen Tage, in der Energiebilanz zählen sie voll mit.',
     );
-    const big = goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, kcal: d.targets.kcal - 1000 } }));
-    expect(
-      buildInsights(big, withWeight, 'week', 2026)?.focus.sentences.some((x) =>
-        x.includes('mehr als die empfohlenen 0,5–1 %'),
-      ),
-    ).toBe(true);
   });
 
   it('warns first when the intake is below the resting energy expenditure', () => {
@@ -248,12 +277,14 @@ describe('buildInsights', () => {
     expect(row(r, 'protein')?.meaning).toBe('Dein Protein-Soll hast du an 5 von 5 Tagen erreicht.');
   });
 
-  it('adds the yearly balance in kg in the year view', () => {
+  it('adds the weight effect of the energy balance in the year view (D-218)', () => {
     const year = Array.from({ length: 12 }, (_, i) => training(`2026-03-${String(i + 10).padStart(2, '0')}`));
-    const r = buildInsights(year, withWeight, 'year', 2026);
-    expect(r?.focus.headline).toBe('Über das ganze Jahr gut versorgt.');
-    expect(r?.focus.sentences.at(-1)).toBe(
-      'Rechnerisch entspricht deine Jahresbilanz etwa 0,0 kg mehr, also praktisch gehalten.',
+    const r = buildInsights(year, energySettings, 'year', 2026);
+    expect(r?.focus.sentences.at(-1)).toMatch(
+      /^Rechnerisch entspricht deine Energiebilanz im Jahr etwa \d+,\d kg (weniger|mehr)/,
     );
+    // Without body data no sentence against the target any more.
+    const plain = buildInsights(year, withWeight, 'year', 2026);
+    expect(plain?.focus.sentences.some((x) => x.startsWith('Rechnerisch'))).toBe(false);
   });
 });

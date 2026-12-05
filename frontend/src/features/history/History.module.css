@@ -718,3 +718,24 @@ button.dayHead {
   line-height: 1.4;
   color: var(--text-muted);
 }
+
+/* Gönnertage and days left out under the big figures (D-216). */
+.special {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.special span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.special strong {
+  font-weight: 600;
+  color: var(--text);
+}

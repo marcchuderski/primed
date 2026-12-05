@@ -1,3 +1,4 @@
+import { CircleSlash2, Hamburger } from 'lucide-react';
 import { formatSigned, periodAverages, type PeriodSummary } from '../../domain/history.ts';
 import { fatReference } from '../../domain/targets.ts';
 import { formatInt } from '../../domain/format.ts';
@@ -48,6 +49,7 @@ export function BalanceCard({
               </span>
             </div>
           </div>
+          <SpecialDays summary={summary} />
           {/* Every average with verdict, scale, meaning and tip (D-215); plain averages as fallback (D-211). */}
           {insights === null ? (
             <Averages summary={summary} />
@@ -73,6 +75,37 @@ export function BalanceCard({
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Gönnertage with their Ø kcal over target and days left out, only when there are some (D-216, mockup
+ * bilanzkarte.html variant A). The tiles and averages above and below leave both out.
+ */
+function SpecialDays({ summary }: { summary: PeriodSummary }) {
+  const { flex, excludedDays } = summary;
+  if (flex.days === 0 && excludedDays === 0) {
+    return null;
+  }
+  const flexAvg = flex.days === 0 ? 0 : flex.overKcal / flex.days;
+  return (
+    <p className={styles['special']}>
+      {flex.days > 0 && (
+        <span>
+          <Hamburger size={14} strokeWidth={2.2} aria-hidden="true" />
+          <strong>
+            {flex.days} {flex.days === 1 ? 'Gönnertag' : 'Gönnertage'}
+          </strong>{' '}
+          Ø {formatSigned(flexAvg)} kcal über Soll
+        </span>
+      )}
+      {excludedDays > 0 && (
+        <span>
+          <CircleSlash2 size={14} strokeWidth={2.2} aria-hidden="true" />
+          <strong>{excludedDays}</strong> nicht mitgezählt
+        </span>
+      )}
+    </p>
   );
 }
 

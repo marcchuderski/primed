@@ -1,5 +1,6 @@
 import type { HistoryDay, Meal } from '../domain/history.ts';
 import { ZERO_PROCESSING, type Processing } from '../domain/processing.ts';
+import type { Weighing } from '../domain/weight.ts';
 import { ApiError, apiRequest, isRecord } from './client.ts';
 
 const invalid = () => new ApiError(200, 'invalid_response', 'Unerwartete Antwort vom Server.');
@@ -79,6 +80,21 @@ function parseProcessing(v: unknown): Processing {
 export interface History {
   today: string;
   days: HistoryDay[];
+  /** Changes of the current weight with their date, sorted (D-217); older servers send none. */
+  weights: Weighing[];
+}
+
+function parseWeights(v: unknown): Weighing[] {
+  if (!Array.isArray(v)) {
+    return [];
+  }
+  return v.map((w) => {
+    const r = rec(w);
+    if (typeof r['date'] !== 'string') {
+      throw invalid();
+    }
+    return { date: r['date'], kg: num(r['kg']) };
+  });
 }
 
 /** Days from `from` to `to` (inclusive, at most 366), limited by the server to account start … today. */
@@ -89,5 +105,5 @@ export async function fetchHistory(from: string, to: string): Promise<History> {
   if (typeof data['today'] !== 'string' || !Array.isArray(list)) {
     throw invalid();
   }
-  return { today: data['today'], days: list.map(parseDay) };
+  return { today: data['today'], days: list.map(parseDay), weights: parseWeights(data['weights']) };
 }
