@@ -45,7 +45,6 @@ export function dayMarks(input: DayMarkInput): DayMarks {
 
   // kcal: within ±tolerance is "passt" (✓); above is ↑; under is ✓, except with the goal "aufbauen" (D-217).
   const kcalDiff = targets.kcal > 0 ? (eaten.kcal - targets.kcal) / targets.kcal : 0;
-  const kcalInBand = Math.abs(kcalDiff) <= tol;
   let kcal: BarMark;
   if (kcalDiff > tol) {
     kcal = 'high';
@@ -75,10 +74,15 @@ export function dayMarks(input: DayMarkInput): DayMarks {
   const sugar: BarMark = eaten.sugar <= targets.sugar ? 'ok' : 'high';
   const fat: BarMark = eaten.fat <= input.fatReference ? 'ok' : 'high';
 
-  // Shown from 20:00, or as soon as kcal, protein or carbs reach their target (D-227).
-  const carbsReached = !carbsLow;
+  // Shown from 20:00, or as soon as kcal, protein or carbs reach their target (D-227); above the target counts as
+  // reached. A target of 0 never triggers.
+  const reached = (value: number, target: number) => target > 0 && value >= target * (1 - tol);
   const show =
-    input.isPast || input.wallMinute >= MARKS_FROM_MINUTE || kcalInBand || proteinReached || carbsReached;
+    input.isPast ||
+    input.wallMinute >= MARKS_FROM_MINUTE ||
+    reached(eaten.kcal, targets.kcal) ||
+    reached(eaten.protein, targets.protein) ||
+    reached(eaten.carbs, targets.carbs);
 
   return { show, marks: { kcal, protein, carbs, sugar, fat } };
 }

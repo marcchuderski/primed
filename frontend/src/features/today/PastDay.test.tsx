@@ -110,6 +110,13 @@ describe('past days (D-176, D-178)', () => {
     expect(onDateChange).toHaveBeenCalledWith(null);
   });
 
+  it('shows a finished day without entries as not counted, without symbols (D-228)', async () => {
+    mockApi(pastDay(), []);
+    render(<TodayScreen displayName="Marc" date="2026-10-19" />);
+    expect(await screen.findByText('nicht gezählt')).toBeInTheDocument();
+    expect(screen.queryByText('passt')).not.toBeInTheDocument();
+  });
+
   it('logs into the past day with the time of its last entry', async () => {
     mockApi(pastDay(), [entry({})]);
     render(<TodayScreen displayName="Marc" date="2026-10-19" />);

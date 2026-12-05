@@ -81,7 +81,7 @@ export function MacroBar({
           {over && <span className={styles['overLabel']}>+{formatInt(eaten - target)}</span>}
         </span>
       </span>
-      <span className={markRoom ? styles['trackRow'] : undefined}>
+      <span className={styles['trackRow']}>
         <span className={styles['track']} aria-hidden="true">
           <span className={styles['fill']} style={{ width: `${String(width)}%`, display: 'block' }} />
           {markerPct !== null && (

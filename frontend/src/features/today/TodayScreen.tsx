@@ -209,7 +209,8 @@ export function TodayScreen({
     tolerancePct: settings.tolerancePct,
     wallMinute: berlinWallMinute(now),
     isPast: !day.isToday,
-    rated: day.flexDay !== true && !day.statsExcluded,
+    // Gönnertage and days that do not count (left out, or finished without entries, D-228) show no symbols.
+    rated: day.flexDay !== true && !day.statsExcluded && (day.isToday || entries.length > 0),
   });
   const greeting = greetingLine({
     date: day.date,
@@ -631,13 +632,13 @@ function MacroCard({
 
   return (
     <div className={styles['card']}>
-      {day.statsExcluded ? (
-        // Left out of the statistics (D-180), also on the running day; replaces the rating.
+      {day.statsExcluded || (!day.isToday && entries.length === 0) ? (
+        // Left out of the statistics (D-180), also on the running day, or a finished day without entries (D-228).
         <div className={styles['ratingHead']}>
           <span className={styles['ratingLabel']}>Tagesbilanz</span>
           <span className={`${styles['rating'] ?? ''} ${styles['excluded'] ?? ''}`}>
             <CircleSlash2 size={14} strokeWidth={2.6} aria-hidden="true" />
-            nicht mitgezählt
+            {day.statsExcluded ? 'nicht mitgezählt' : 'nicht gezählt'}
           </span>
         </div>
       ) : day.flexDay === true ? (

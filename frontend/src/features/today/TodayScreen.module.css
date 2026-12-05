@@ -171,8 +171,9 @@
 }
 
 .rating.flex {
+  /* Gönnertag neutral everywhere (D-223). */
   background: var(--tonal);
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 
 .card {

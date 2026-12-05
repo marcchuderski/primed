@@ -69,3 +69,15 @@ describe('dayMarks (D-227)', () => {
     });
   });
 });
+describe('dayMarks trigger (12.21)', () => {
+  it('shows when kcal is above the target, not only within the band', () => {
+    expect(
+      dayMarks({ ...base, eaten: { kcal: 3300, protein: 90, carbs: 200, fat: 60, sugar: 40 } }).show,
+    ).toBe(true);
+  });
+
+  it('never triggers on a target of 0', () => {
+    const zero = { kcal: 0, protein: 0, carbs: 0, sugar: 0 };
+    expect(dayMarks({ ...base, targets: zero }).show).toBe(false);
+  });
+});
