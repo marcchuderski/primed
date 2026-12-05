@@ -87,19 +87,26 @@ export function DayPickerSheet({
   return (
     <Sheet open title="Tag wählen" onClose={onClose} tone="bg">
       <p className={styles['hint']}>
-        Bis zu {EDIT_WINDOW_DAYS} Tage zurück nachtragen oder ganze Tage ausschließen.
+        Bis zu {EDIT_WINDOW_DAYS} Tage zurück nachtragen oder ganze Tage markieren.
         <br />
-        Zum Nachtragen den Tag antippen. Mit{' '}
-        <CircleSlash2 className={styles['inlineIcon']} size={15} strokeWidth={2.4} aria-hidden="true" />
-        <span className="visually-hidden">„nicht mitzählen“</span> zählt er nicht mit, z. B. bei Krankheit
-        oder Urlaub.
+        Zum Nachtragen den Tag antippen.
       </p>
-      <p className={styles['hint']}>
-        <Hamburger className={styles['inlineIcon']} size={15} strokeWidth={2.2} aria-hidden="true" />{' '}
-        Gönnertag: Für Ausnahmen wie Feiern oder Essen gehen.
-        <br />
-        Zählt in die Energiebilanz, nicht in die Bewertung.
-      </p>
+      {/* Legend for the two buttons next to each day, one line per symbol (same order as the buttons). */}
+      <ul className={styles['legend']}>
+        <li>
+          <Hamburger size={16} strokeWidth={2.2} aria-hidden="true" />
+          <span>
+            <strong>Gönnertag:</strong> für Ausnahmen wie Feiern oder Essen gehen. Zählt in die Energiebilanz,
+            nicht in die Bewertung.
+          </span>
+        </li>
+        <li>
+          <CircleSlash2 size={16} strokeWidth={2.4} aria-hidden="true" />
+          <span>
+            <strong>Nicht mitzählen:</strong> z. B. bei Krankheit oder Urlaub.
+          </span>
+        </li>
+      </ul>
       {error !== null && (
         <p className={styles['error']} role="alert">
           {error}

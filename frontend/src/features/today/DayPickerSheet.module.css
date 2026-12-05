@@ -43,8 +43,34 @@
   opacity: 0.6;
 }
 
-.inlineIcon {
-  vertical-align: -3px;
+/* Legend of the two day buttons (D-216): below the description, one line per symbol. */
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.legend svg {
+  margin-top: 2px;
+  color: var(--text);
+}
+
+.legend strong {
+  font-weight: 600;
+  color: var(--text);
 }
 
 .error {
