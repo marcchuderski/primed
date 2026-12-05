@@ -33,7 +33,7 @@ export interface Meal {
   carbs: number;
 }
 
-/** "/" for days without entries, "läuft" for today (BRIEFING §11), ⊘ for days left out (D-180). */
+/** "läuft" for today (BRIEFING §11), ⊘ for days left out (D-180) and finished days without entries (D-228). */
 export type DayStatus = KcalRating | 'empty' | 'running' | 'excluded' | 'flex';
 
 /** Screen-reader and legend texts per status. */
@@ -57,8 +57,9 @@ export function dayStatus(day: HistoryDay, tolerancePct: number): DayStatus {
   if (day.flexDay === true && day.entryCount > 0) {
     return 'flex';
   }
+  // A finished day without entries is left out automatically (D-228); entering something later counts it again.
   if (day.entryCount === 0) {
-    return 'empty';
+    return 'excluded';
   }
   return rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct);
 }

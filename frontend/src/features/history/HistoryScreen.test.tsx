@@ -162,7 +162,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(card).toHaveTextContent('+100 kcal');
     expect(card).toHaveTextContent('140 g'); // Ø protein (140+160+120)/3
     const list = screen.getByRole('list', { name: 'Tage der Woche' });
-    expect(within(list).getAllByRole('img', { name: 'keine Einträge' })).toHaveLength(1);
+    expect(within(list).getAllByRole('img', { name: 'nicht mitgezählt' })).toHaveLength(1);
     expect(within(list).getByText('Basketball')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nächste Woche' })).toBeEnabled();
   });
@@ -180,7 +180,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(
       within(calendar).getByRole('button', { name: '18.: über Soll, Trainingstag. öffnen' }),
     ).toBeInTheDocument();
-    expect(within(calendar).getByRole('button', { name: '17.: keine Einträge. öffnen' })).toBeInTheDocument();
+    expect(within(calendar).getByRole('button', { name: '17.: nicht mitgezählt. öffnen' })).toBeInTheDocument();
     const monthCard = screen.getByRole('region', { name: 'Monatsbilanz bis heute' });
     // From three counted days on, every average is rated (D-215): verdict, value, scale; tap for meaning and tip.
     const values = within(monthCard).getByRole('list', { name: 'Werte im Überblick' });

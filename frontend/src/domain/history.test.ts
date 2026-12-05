@@ -47,7 +47,7 @@ describe('history (6.1)', () => {
 
   it('rates days: running today, "/" without entries, otherwise kcal vs. target', () => {
     expect(dayStatus(day('2026-10-20', 1200, 90, { isToday: true }), 5)).toBe('running');
-    expect(dayStatus(day('2026-10-19', 0, 0), 5)).toBe('empty');
+    expect(dayStatus(day('2026-10-19', 0, 0), 5)).toBe('excluded');
     expect(dayStatus(day('2026-10-18', 2100, 150), 5)).toBe('ok');
     expect(dayStatus(day('2026-10-18', 2101, 150), 5)).toBe('high');
     expect(dayStatus(day('2026-10-18', 1899, 150), 5)).toBe('low');
