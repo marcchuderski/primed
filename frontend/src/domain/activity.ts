@@ -83,10 +83,15 @@ export function weekSentence(s: ActivitySummary): string | null {
   if (s.active >= 6) {
     return 'Viel Belastung diese Woche. Achte auf Kohlenhydrate und Schlaf.';
   }
-  if (s.rest === 0 && s.active > 0) {
+  // Only from 5 tracked days on, so a Monday with one training is no warning (D-229).
+  if (s.rest === 0 && s.active > 0 && s.tracked >= 5) {
     return 'Keine Ruhetage in dieser Woche. Ein Tag Pause hilft der Erholung.';
   }
-  return `${String(s.active)} Aktivitätstage und ${String(s.rest)} Ruhetage. Gut verteilt.`;
+  return `${plural(s.active, 'Aktivitätstag', 'Aktivitätstage')} und ${plural(s.rest, 'Ruhetag', 'Ruhetage')}. Gut verteilt.`;
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${String(n)} ${n === 1 ? one : many}`;
 }
 
 /** Sentence for the month: average per week and the spread (D-225). */

@@ -298,6 +298,7 @@ export function HistoryScreen({
             dates={dateRange(range.from, range.to)}
             days={days}
             today={history.today}
+            planned={planned}
           />
           {view === 'year' && (
             <section className={styles['card']} aria-label="Monate im Vergleich">

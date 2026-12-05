@@ -57,7 +57,7 @@ describe('activitySummary (D-225)', () => {
     expect(weekSentence({ active: 6, rest: 1, flex: 0, tracked: 7, notCounted: 0 })).toMatch(
       /Viel Belastung/,
     );
-    expect(weekSentence({ active: 3, rest: 0, flex: 0, tracked: 3, notCounted: 0 })).toMatch(
+    expect(weekSentence({ active: 5, rest: 0, flex: 0, tracked: 5, notCounted: 0 })).toMatch(
       /Keine Ruhetage/,
     );
     expect(weekSentence({ active: 0, rest: 0, flex: 0, tracked: 0, notCounted: 7 })).toBeNull();
@@ -74,5 +74,16 @@ describe('activitySummary (D-225)', () => {
       ]),
     ).toBe('Aktivste Phase: September mit Ø 3,0 pro Woche. Ruhigste: Oktober.');
     expect(yearSentence([{ month: '2026-09', active: 12, tracked: 28 }])).toBeNull();
+  });
+
+  it('uses singular and waits for 5 tracked days before the missing rest day hint (D-229)', () => {
+    const base = { flex: 0, notCounted: 0 };
+    expect(weekSentence({ ...base, active: 1, rest: 1, tracked: 2 })).toBe(
+      '1 Aktivitätstag und 1 Ruhetag. Gut verteilt.',
+    );
+    expect(weekSentence({ ...base, active: 1, rest: 0, tracked: 1 })).toBe(
+      '1 Aktivitätstag und 0 Ruhetage. Gut verteilt.',
+    );
+    expect(weekSentence({ ...base, active: 5, rest: 0, tracked: 5 })).toContain('Keine Ruhetage');
   });
 });
