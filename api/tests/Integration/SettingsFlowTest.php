@@ -207,6 +207,11 @@ final class SettingsFlowTest extends ApiTestCase
             'timeMin' => 600,
             'shake' => 'big_milk_low',
         ], 'freund');
+        // Body weight history (D-217) must go with the account as well.
+        self::assertSame(200, $this->call('PATCH', '/api/v1/settings', ['bodyWeightKg' => 81.5], 'freund')->status);
+        $weights = $this->pdo->prepare('SELECT COUNT(*) FROM body_weights WHERE user_id = ?');
+        $weights->execute([$freundId]);
+        self::assertSame(1, (int) $weights->fetchColumn());
 
         $wrong = $this->call('POST', '/api/v1/account/delete', ['password' => 'falsch'], 'freund');
         self::assertSame(422, $wrong->status);
@@ -217,7 +222,9 @@ final class SettingsFlowTest extends ApiTestCase
         self::assertStringContainsString('Max-Age=0', (string) $response->header('Set-Cookie'));
         self::assertSame(401, $this->call('GET', '/api/v1/auth/me', null, 'freund')->status);
 
-        foreach (['users', 'foods', 'entries', 'day_types', 'week_template', 'user_settings', 'sessions'] as $table) {
+        foreach ([
+            'users', 'foods', 'entries', 'day_types', 'week_template', 'user_settings', 'sessions', 'body_weights',
+        ] as $table) {
             $column = $table === 'users' ? 'username' : 'user_id';
             $value = $table === 'users' ? 'freund' : $freundId;
             $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM {$table} WHERE {$column} = ?");
