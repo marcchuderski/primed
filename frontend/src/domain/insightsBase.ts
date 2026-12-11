@@ -1,6 +1,7 @@
 /** Types, reference ranges and small helpers shared by the rating rows and "Das Wichtigste" (D-215). */
 import { checkpointFor, intensityOf, type Intensity } from './checkpoint.ts';
 import { type EnergyBalance } from './energy.ts';
+import type { CompareTopic } from './insightCompare.ts';
 import type { ProcessingSummary } from './processing.ts';
 import { isoWeekday, type HistoryDay } from './history.ts';
 import { toLogicalMinute } from './time.ts';
@@ -164,6 +165,8 @@ export interface FocusInput {
   energy: EnergyBalance | null;
   /** Degree of processing of the period (17.4); null without data or when switched off. */
   processing: ProcessingSummary | null;
+  /** One sentence about the clearest change against the previous period (17.10), or null. */
+  comparison?: { topic: CompareTopic; text: string } | null;
   /** Rates one month on its own (the year counts months without findings); passed in to avoid an import cycle. */
   rateMonth: (days: HistoryDay[]) => Insights | null;
 }

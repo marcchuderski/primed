@@ -25,6 +25,7 @@ import {
 } from './insightsBase.ts';
 import { carbsRow, energyRow, fatRow, kcalRow, preworkoutRow, proteinRow, sugarRow } from './insightRows.ts';
 import { buildFocus } from './insightFocus.ts';
+import { compareSentence } from './insightCompare.ts';
 import type { ProcessingSummary } from './processing.ts';
 
 export {
@@ -69,6 +70,8 @@ export function buildInsights(
   year: number,
   /** Degree of processing of the period for "Das Wichtigste" (17.4); leave out when switched off. */
   processing: ProcessingSummary | null = null,
+  /** The previous period for one comparison sentence (17.10); `than` like "als im November". */
+  previous: { days: readonly HistoryDay[]; than: string } | null = null,
 ): Insights | null {
   const days = allDays.filter(rates);
   if (days.length < MIN_DAYS) {
@@ -136,6 +139,16 @@ export function buildInsights(
     allDays,
     energy,
     processing,
+    comparison:
+      previous === null
+        ? null
+        : compareSentence(
+            allDays,
+            previous.days,
+            previous.than,
+            s.tolerancePct,
+            directionOf(s.bodyWeightKg, s.goalWeightKg ?? null) === 'gain',
+          ),
     rateMonth: (ds) => buildInsights(ds, s, 'month', year),
   });
   return { focus, rows };

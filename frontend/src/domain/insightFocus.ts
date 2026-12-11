@@ -23,6 +23,7 @@ import {
 } from './insightsBase.ts';
 import { energyHeadline, energyShort } from './insightRows.ts';
 import { yearPatterns, monthPatterns } from './insightPatterns.ts';
+import type { CompareTopic } from './insightCompare.ts';
 
 interface Block {
   key: InsightKey | null;
@@ -363,14 +364,21 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
   const first = kept[0];
   const sentences = [...kept.map((b) => b.sentence), ...patterns].slice(0, room);
   // Strengths (D-249): without findings the first one is in the headline, then the next one is the sentence.
-  const good = strengths(input, new Set(ranked.map((b) => b.key)));
+  const good = strengths(input, new Set(ranked.map((b) => b.key)), input.comparison?.topic ?? null);
   const praise = first === undefined ? good[1] : good[0];
   // The week stays concrete with its finding; without one it gets a verdict like month and year (D-249).
   const headline =
     period === 'week' && first !== undefined
       ? first.headline
       : periodHeadline(period, input, first, good[0]?.short ?? 'alle Werte im Bereich');
-  const all = [...sentences, ...end, ...(praise === undefined ? [] : [praise.sentence])];
+  // The comparison with the previous period comes after the findings and before the good thing (17.10).
+  const compared = input.comparison?.text ?? null;
+  const all = [
+    ...sentences,
+    ...end,
+    ...(compared === null ? [] : [compared]),
+    ...(praise === undefined ? [] : [praise.sentence]),
+  ];
   return {
     headline,
     sentences: all.length === 0 ? ['Alle Werte liegen im empfohlenen Bereich.'] : all,
@@ -432,21 +440,35 @@ const STRENGTH_SHARE = 0.8;
  * Good things of a period, strongest first (D-249): Primed-Tage, protein, low processing, energy balance in line
  * with the goal, pre-workout. Topics with a finding are left out.
  */
-function strengths(input: FocusInput, findings: Set<InsightKey | null>): Strength[] {
+function strengths(
+  input: FocusInput,
+  findings: Set<InsightKey | null>,
+  compared: CompareTopic | null,
+): Strength[] {
   const { facts, s, allDays, processing, energy } = input;
   const out: Strength[] = [];
   const gaining = directionOf(s.bodyWeightKg, s.goalWeightKg ?? null) === 'gain';
   const sum = summarize([...allDays], s.tolerancePct, gaining);
   const rated = sum.rated.days;
   // Month and year show the Primed-Tage as a tile right below, so only the week names them (no doubles).
-  if (input.period === 'week' && rated > 0 && sum.primed / rated >= PRIMED_NAME_SHARE) {
+  if (
+    compared !== 'primed' &&
+    input.period === 'week' &&
+    rated > 0 &&
+    sum.primed / rated >= PRIMED_NAME_SHARE
+  ) {
     out.push({
       short: `${String(sum.primed)} von ${String(rated)} Tagen Primed`,
       sentence: `Gut lief: ${String(sum.primed)} von ${String(rated)} Tagen waren Primed-Tage, Kalorien und Protein haben gepasst.`,
     });
   }
   const proteinHit = facts.filter((f) => f.day.eaten.protein >= f.day.targets.protein).length;
-  if (!findings.has('protein') && facts.length > 0 && proteinHit / facts.length >= STRENGTH_SHARE) {
+  if (
+    compared !== 'protein' &&
+    !findings.has('protein') &&
+    facts.length > 0 &&
+    proteinHit / facts.length >= STRENGTH_SHARE
+  ) {
     out.push({
       short: 'Protein fast immer erreicht',
       // Without body weight the protein row counts these days itself, so no number then.
@@ -456,7 +478,12 @@ function strengths(input: FocusInput, findings: Set<InsightKey | null>): Strengt
           : `Gut lief das Protein: an ${String(proteinHit)} von ${String(facts.length)} Tagen erreicht.`,
     });
   }
-  if (processing !== null && processing.level === 'low' && processing.coveragePct >= MIN_COVERAGE_PCT) {
+  if (
+    compared !== 'processing' &&
+    processing !== null &&
+    processing.level === 'low' &&
+    processing.coveragePct >= MIN_COVERAGE_PCT
+  ) {
     out.push({
       short: 'wenig Hochverarbeitetes',
       // The share itself is in the row (no doubles).

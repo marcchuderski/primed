@@ -63,6 +63,15 @@ function shift(view: View, anchor: string, step: -1 | 1): string {
   return `${String(Number(anchor.slice(0, 4)) + step)}-01-01`;
 }
 
+/** End of the comparison sentence (17.10): "als in der Vorwoche", "als im November", "als 2025". */
+function thanPrevious(view: View, from: string): string {
+  return view === 'week'
+    ? 'als in der Vorwoche'
+    : view === 'month'
+      ? `als im ${monthName(from)}`
+      : `als ${from.slice(0, 4)}`;
+}
+
 /** Screens 13–15: history by week, month and year (BRIEFING §11). */
 export function HistoryScreen({
   onOpenDay = () => undefined,
@@ -145,27 +154,31 @@ export function HistoryScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key covers the range
   }, [key, attempt]);
 
-  // Previous month for the activity comparison in Monat (D-225); a second request, nothing else uses it.
-  const prevFrom = view === 'month' && anchor !== null ? monthStart(shiftMonth(anchor, -1)) : null;
-  const [prevMonth, setPrevMonth] = useState<{ from: string; days: History['days'] } | null>(null);
+  // The previous period: the month's activity comparison (D-225) and the comparison sentence in "Das Wichtigste"
+  // (17.10). A second request; without it both leave the comparison out.
+  const prevRange = anchor === null ? null : period(view, shift(view, anchor, -1));
+  const prevKey = prevRange === null ? '' : `${prevRange.from}_${prevRange.to}`;
+  const [prevPeriod, setPrevPeriod] = useState<{ key: string; days: History['days'] } | null>(null);
   useEffect(() => {
-    if (prevFrom === null) {
+    if (prevRange === null) {
       return;
     }
     let cancelled = false;
-    fetchHistory(prevFrom, monthEnd(prevFrom))
+    fetchHistory(prevRange.from, prevRange.to)
       .then((h) => {
         if (!cancelled) {
-          setPrevMonth({ from: prevFrom, days: h.days });
+          setPrevPeriod({ key: `${prevRange.from}_${prevRange.to}`, days: h.days });
         }
       })
       .catch(() => {
-        // Without it the month sentence leaves the comparison out.
+        // Without it the comparisons are left out.
       });
     return () => {
       cancelled = true;
     };
-  }, [prevFrom]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key covers the range
+  }, [prevKey]);
+  const previousDays = prevPeriod?.key === prevKey ? prevPeriod.days : null;
 
   const history = data?.key === key ? data.history : null;
   const tolerance = settings?.tolerancePct ?? 5;
@@ -181,10 +194,10 @@ export function HistoryScreen({
   // Activity of the period for "Das Wichtigste" and the month's comparison (D-225, D-232).
   const comparison = useMemo(
     () =>
-      view !== 'month' || history === null || prevMonth?.from !== prevFrom
+      view !== 'month' || history === null || previousDays === null
         ? null
-        : compareMonths(history.days, prevMonth.days, key.slice(0, 7), history.today),
-    [view, history, prevMonth, prevFrom, key],
+        : compareMonths(history.days, previousDays, key.slice(0, 7), history.today),
+    [view, history, previousDays, key],
   );
   // The simple activity line under "Das Wichtigste" (12.34): counts only, the rest is in the activity card.
   const focusActivity = useMemo(() => activitySummary(history?.days ?? []), [history]);
@@ -213,8 +226,12 @@ export function HistoryScreen({
             view,
             Number(history.today.slice(0, 4)),
             settings.processingEnabled ? processing : null,
+            previousDays === null || prevRange === null
+              ? null
+              : { days: previousDays, than: thanPrevious(view, prevRange.from) },
           ),
-    [settings, history, view, processing],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- prevRange follows prevKey
+    [settings, history, view, processing, previousDays, prevKey],
   );
 
   const segment = (

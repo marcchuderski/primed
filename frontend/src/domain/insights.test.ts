@@ -569,6 +569,41 @@ describe('finer levels of the rows (17.8, D-250)', () => {
   });
 });
 
+describe('comparison with the previous period (17.10, D-250)', () => {
+  const prevWeek = () => goodWeek().map((d) => ({ ...d, date: d.date.replace('2026-10-1', '2026-10-0') }));
+
+  it('names the clearest change in one sentence before the good thing', () => {
+    // The week before had 110 g protein a day, so no Primed-Tag.
+    const before = prevWeek().map((d) => ({ ...d, eaten: { ...d.eaten, protein: 110 } }));
+    const r = buildInsights(goodWeek(), withWeight, 'week', 2026, null, {
+      days: before,
+      than: 'als in der Vorwoche',
+    });
+    const s = r?.focus.sentences ?? [];
+    // The Primed-Tage changed most (0 % → 100 %); the good thing after it praises something else.
+    const i = s.indexOf('Mehr Primed-Tage als in der Vorwoche: 100 % statt 0 % der bewerteten Tage.');
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(s.slice(i + 1).every((x) => x.startsWith('Gut lief'))).toBe(true);
+    expect(s.join(' ')).not.toContain('waren Primed-Tage');
+  });
+
+  it('stays quiet without a clear change or with too few days before', () => {
+    const same = buildInsights(goodWeek(), withWeight, 'week', 2026, null, {
+      days: prevWeek(),
+      than: 'als in der Vorwoche',
+    });
+    expect(same?.focus.sentences.join(' ')).not.toContain('Vorwoche');
+    const few = prevWeek()
+      .slice(0, 2)
+      .map((d) => ({ ...d, eaten: { ...d.eaten, protein: 60 } }));
+    const r = buildInsights(goodWeek(), withWeight, 'week', 2026, null, {
+      days: few,
+      than: 'als in der Vorwoche',
+    });
+    expect(r?.focus.sentences.join(' ')).not.toContain('Vorwoche');
+  });
+});
+
 describe('processingRow (17.2)', () => {
   const summary = {
     totalKcal: 2000,

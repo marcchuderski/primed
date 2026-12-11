@@ -69,7 +69,8 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(screen.getByText('19.–25. Oktober')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Bereit für heute.');
     await waitFor(() => {
-      expect(ranges()).toEqual(['2026-10-19..2026-10-25']);
+      // The week and its previous week for the comparison in "Das Wichtigste" (17.10).
+      expect(ranges()).toEqual(['2026-10-19..2026-10-25', '2026-10-12..2026-10-18']);
     });
     expect(screen.getByRole('button', { name: 'Nächste Woche' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Nächste Woche' }));
