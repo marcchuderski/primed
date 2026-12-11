@@ -36,7 +36,9 @@ if (!(host.endsWith('.ddev.site') || host === 'localhost' || host === '127.0.0.1
   process.exit(1);
 }
 if (!USER || !PASSWORD) {
-  console.error('PRIMED_DEMO_USER und PRIMED_DEMO_PASSWORD fehlen (.env.local, siehe docs/DEPLOYMENT.md „Lokal“).');
+  console.error(
+    'PRIMED_DEMO_USER und PRIMED_DEMO_PASSWORD fehlen (.env.local, siehe docs/DEPLOYMENT.md „Lokal“).',
+  );
   process.exit(1);
 }
 const ROOT = join(HERE, '..', '..');
@@ -45,7 +47,9 @@ const args = process.argv.slice(2);
 const drafts = args.filter((a) => a.endsWith('.html'));
 const views = args.filter((a) => !a.endsWith('.html'));
 // Drafts only from design/proposals, so the tool never opens other files.
-const badDraft = drafts.find((d) => !resolve(ROOT, d).startsWith(DRAFTS + '/') || !existsSync(resolve(ROOT, d)));
+const badDraft = drafts.find(
+  (d) => !resolve(ROOT, d).startsWith(DRAFTS + '/') || !existsSync(resolve(ROOT, d)),
+);
 if (badDraft !== undefined) {
   console.error(`Entwurf nicht gefunden oder nicht unter design/proposals: ${badDraft}`);
   process.exit(1);
