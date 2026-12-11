@@ -62,9 +62,10 @@ export function dayStatus(day: HistoryDay, tolerancePct: number, gaining = false
     return 'excluded';
   }
   const rating = rateKcal(day.eaten.kcal, day.targets.kcal, tolerancePct, gaining);
-  // Primed-Tag (D-224): kcal not over the band and protein reached from target minus tolerance.
+  // Primed-Tag (D-224): kcal not over the band and protein reached from target minus tolerance. With the goal
+  // "aufbauen" a day under target ("zu wenig") counts as well when the protein is reached (D-233, 12.29).
   if (
-    rating === 'ok' &&
+    rating !== 'high' &&
     day.targets.protein > 0 &&
     day.eaten.protein >= day.targets.protein * (1 - tolerancePct / 100)
   ) {

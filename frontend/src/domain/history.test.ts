@@ -33,6 +33,10 @@ describe('history (6.1)', () => {
   it('leaves excluded days out of status, sums and averages (D-180)', () => {
     const excluded = day('2026-10-18', 4000, 60, { statsExcluded: true });
     expect(dayStatus(excluded, 5)).toBe('excluded');
+    // Goal "aufbauen" (12.29): under target with protein reached is a Primed-Tag, without protein "zu wenig".
+    expect(dayStatus(day('2026-10-16', 1500, 150), 5, true)).toBe('primed');
+    expect(dayStatus(day('2026-10-16', 1500, 100), 5, true)).toBe('low');
+    expect(dayStatus(day('2026-10-16', 2500, 150), 5, true)).toBe('high');
     expect(dayStatus(day('2026-10-17', 0, 0, { statsExcluded: true }), 5)).toBe('excluded');
     expect(dayStatus(day('2026-10-20', 900, 50, { isToday: true, statsExcluded: true }), 5)).toBe('running');
 
