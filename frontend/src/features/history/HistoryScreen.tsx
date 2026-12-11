@@ -21,6 +21,7 @@ import {
 } from '../../domain/history.ts';
 import { berlinLogicalDate } from '../../domain/time.ts';
 import { ActivityCard } from './ActivityCard.tsx';
+import { activitySummary, compareMonths, comparisonShort, perWeek } from '../../domain/activity.ts';
 import { BalanceCard } from './BalanceCard.tsx';
 import { FocusCard, FocusPlaceholder } from './Insights.tsx';
 import { buildInsights, focusPending } from '../../domain/insights.ts';
@@ -176,6 +177,27 @@ export function HistoryScreen({
     [history, tolerance, gaining],
   );
   const processing = useMemo(() => summarizeProcessing(history?.days ?? []), [history]);
+  // Activity of the period for "Das Wichtigste" and the month's comparison (D-225, D-232).
+  const comparison = useMemo(
+    () =>
+      view !== 'month' || history === null || prevMonth?.from !== prevFrom
+        ? null
+        : compareMonths(history.days, prevMonth.days, key.slice(0, 7), history.today),
+    [view, history, prevMonth, prevFrom, key],
+  );
+  const focusActivity = useMemo(() => {
+    const s = activitySummary(history?.days ?? []);
+    const avg = perWeek(s.active, s.tracked);
+    const more =
+      view === 'month'
+        ? comparison === null
+          ? null
+          : comparisonShort(comparison)
+        : view === 'year' && avg !== null
+          ? `Ø ${avg.toFixed(1).replace('.', ',')} Aktivitätstage pro Woche`
+          : null;
+    return { active: s.active, rest: s.rest, flex: s.flex, more };
+  }, [history, view, comparison]);
   // Rating of the period (D-215); null below three counted days.
   const insights = useMemo(
     () =>
@@ -307,7 +329,7 @@ export function HistoryScreen({
           {focusPending(history.days, view) ? (
             <FocusPlaceholder />
           ) : (
-            insights !== null && <FocusCard focus={insights.focus} />
+            insights !== null && <FocusCard focus={insights.focus} activity={focusActivity} />
           )}
           <BalanceCard
             key={key}
@@ -323,7 +345,7 @@ export function HistoryScreen({
             days={days}
             today={history.today}
             planned={planned}
-            previous={prevMonth !== null && prevMonth.from === prevFrom ? prevMonth.days : undefined}
+            comparison={comparison}
           />
           {view === 'year' && (
             <section className={styles['card']} aria-label="Monate im Vergleich">

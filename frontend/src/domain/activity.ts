@@ -140,9 +140,10 @@ export function compareMonths(
   return { diff, prevName: monthName(previousMonth(month)), running };
 }
 
-/** Short form for "Das Wichtigste" (12.17): "3 mehr als im Oktober". */
+/** Short form for "Das Wichtigste" (12.17): "3 mehr als im Oktober", while the month runs "bisher 3 mehr …". */
 export function comparisonShort(c: MonthComparison): string {
-  return `${String(Math.abs(c.diff))} ${c.diff > 0 ? 'mehr' : 'weniger'} als im ${c.prevName}`;
+  const text = `${String(Math.abs(c.diff))} ${c.diff > 0 ? 'mehr' : 'weniger'} als im ${c.prevName}`;
+  return c.running ? `bisher ${text}` : text;
 }
 
 /**

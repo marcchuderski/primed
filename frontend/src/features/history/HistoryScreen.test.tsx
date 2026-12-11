@@ -263,6 +263,30 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(values).toHaveTextContent('Überwiegend sitzend');
   });
 
+  it('holds "Das Wichtigste" of a young week back, the month gets an activity line (D-230, 12.17)', async () => {
+    const training = { dayTypeName: 'Normal · Basketball', isTraining: true };
+    const september = ['2026-09-02', '2026-09-04', '2026-09-08'].map((d) => day(d, 2000, 150, training));
+    fetchMock.mockImplementation((input) => {
+      const url = new URL(urlOf(input), 'https://primed.test');
+      if (url.pathname.endsWith('/settings')) return respond({ settings: testSettings });
+      const from = url.searchParams.get('from') ?? '';
+      const to = url.searchParams.get('to') ?? '';
+      const all = [...september, ...october];
+      return respond({ today: '2026-10-20', days: all.filter((d) => d.date >= from && d.date <= to) });
+    });
+    render(<HistoryScreen />);
+    // KW 43: only Monday is tracked so far (today does not count).
+    const placeholder = await screen.findByRole('region', { name: 'Das Wichtigste' });
+    expect(placeholder).toHaveTextContent('Trag weiter ein.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Monat' }));
+    // October up to the 19th: 1 activity day; September up to the 19th: 3.
+    await waitFor(() => {
+      expect(screen.getByText('bisher 2 weniger als im September')).toBeInTheDocument();
+    });
+    expect(ranges()).toContain('2026-09-01..2026-09-30');
+  });
+
   it('shows the year as balance, then the bars, then the month list (D-209)', async () => {
     render(<HistoryScreen />);
     await screen.findByText('KW 43');

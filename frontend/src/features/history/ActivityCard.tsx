@@ -3,7 +3,6 @@ import { formatInt } from '../../domain/format.ts';
 import type { HistoryDay } from '../../domain/history.ts';
 import {
   activeByWeek,
-  compareMonths,
   activitySummary,
   monthSentence,
   monthSeries,
@@ -12,6 +11,7 @@ import {
   sharePct,
   weekSentence,
   yearSentence,
+  type MonthComparison,
 } from '../../domain/activity.ts';
 import { formatWeekday } from '../../domain/pastDay.ts';
 import styles from './ActivityCard.module.css';
@@ -28,7 +28,7 @@ export function ActivityCard({
   days,
   today,
   planned,
-  previous,
+  comparison = null,
 }: {
   scope: 'week' | 'month' | 'year';
   /** Dates of the period in order (the week strip uses them). */
@@ -37,8 +37,8 @@ export function ActivityCard({
   today: string;
   /** Planned training per ISO weekday from the week template, for days not reached yet (D-225). */
   planned?: Map<number, boolean>;
-  /** Days of the previous month, for the month's comparison (D-225); absent while loading or on failure. */
-  previous?: HistoryDay[] | undefined;
+  /** Month against the previous month (D-232); null while loading, on failure or below the threshold. */
+  comparison?: MonthComparison | null;
 }) {
   const list = dates.flatMap((d) => {
     const day = days.get(d);
@@ -50,11 +50,7 @@ export function ActivityCard({
     scope === 'week'
       ? weekSentence(s)
       : scope === 'month'
-        ? monthSentence(
-            s,
-            activeByWeek(list),
-            previous === undefined ? null : compareMonths(list, previous, dates[0]?.slice(0, 7) ?? '', today),
-          )
+        ? monthSentence(s, activeByWeek(list), comparison)
         : yearSentence(monthSeries(list));
 
   return (

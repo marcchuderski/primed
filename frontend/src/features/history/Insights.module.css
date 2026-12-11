@@ -29,6 +29,35 @@
   line-height: 1.5;
 }
 
+.activity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  font-size: 15px;
+}
+
+.activity span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.activity svg {
+  color: var(--text-muted);
+}
+
+.activity b {
+  font-weight: 700;
+}
+
+.activity .activityMore {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
 .focusMuted {
   color: var(--text-muted);
 }

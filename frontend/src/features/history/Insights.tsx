@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Hamburger, Moon, PersonRunning } from 'lucide-react';
 import { useId, useState } from 'react';
 import {
   FOCUS_PLACEHOLDER,
@@ -10,7 +10,16 @@ import {
 import styles from './Insights.module.css';
 
 /** "Das Wichtigste" (D-215): the one thing that matters most in this period, then up to four sentences. */
-export function FocusCard({ focus }: { focus: Insights['focus'] }) {
+/** The activity line under "Das Wichtigste" (D-225, draft gesamt.html `.xact`). */
+export interface FocusActivity {
+  active: number;
+  rest: number;
+  flex: number;
+  /** Month: comparison with the previous month; year: average per week; week: null. */
+  more: string | null;
+}
+
+export function FocusCard({ focus, activity }: { focus: Insights['focus']; activity?: FocusActivity }) {
   return (
     <section className={styles['focus']} aria-labelledby="focus-title">
       <span className={styles['focusLabel']}>Das Wichtigste</span>
@@ -22,6 +31,23 @@ export function FocusCard({ focus }: { focus: Insights['focus'] }) {
           {sentence}
         </p>
       ))}
+      {activity !== undefined && (
+        <p className={styles['activity']}>
+          <span>
+            <PersonRunning size={16} strokeWidth={2.2} aria-hidden="true" />
+            <b>{activity.active}</b> Aktivität
+          </span>
+          <span>
+            <Moon size={14} strokeWidth={2.2} aria-hidden="true" />
+            <b>{activity.rest}</b> {activity.rest === 1 ? 'Ruhetag' : 'Ruhetage'}
+          </span>
+          <span>
+            <Hamburger size={14} strokeWidth={2.2} aria-hidden="true" />
+            <b>{activity.flex}</b> {activity.flex === 1 ? 'Gönnertag' : 'Gönnertage'}
+          </span>
+          {activity.more !== null && <span className={styles['activityMore']}>{activity.more}</span>}
+        </p>
+      )}
     </section>
   );
 }
