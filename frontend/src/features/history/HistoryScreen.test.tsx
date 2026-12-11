@@ -292,7 +292,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     const row = await screen.findByRole('button', { name: /^Heute, / });
     expect(row.querySelector('i')).not.toBeNull();
 
-    const flexToday = october.map((d) => (d.isToday === true ? { ...d, flexDay: true } : d));
+    const flexToday = october.map((d) => (d.isToday ? { ...d, flexDay: true } : d));
     fetchMock.mockImplementation((input) => {
       const url = new URL(urlOf(input), 'https://primed.test');
       if (url.pathname.endsWith('/settings')) return respond({ settings: testSettings });
