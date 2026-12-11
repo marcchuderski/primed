@@ -292,3 +292,5 @@ Alle ursprünglich offenen Punkte wurden am 17.10.2026 mit dem Nutzer geklärt u
 12. **Primed-Tag bei „aufbauen“:** zählt ein Tag unter Soll − Toleranz mit erreichtem Protein als Primed-Tag? D-224 sagt „kcal höchstens Soll + Toleranz“, bei „aufbauen“ ist das Defizit aber „zu wenig“. Umgesetzt: kein Primed-Tag.
 13. **Tagesart-Chip auf Heute:** `Dumbbell` wie bisher oder `PersonRunning` wie im Entwurf `heute2.html`?
 14. **Heute als Gönnertag oder nicht gezählt in der Woche:** Strich als Füllstand (läuft) oder grauer Rahmen?
+15. **Aktivitätskarte (12.26):** Was zählt als „Kalendertag“ (bis gestern oder der ganze Zeitraum, heute dabei)? Gilt die neue Darstellung auch für die Woche? Bleibt im Jahr die Zeile „Ø … pro Woche“? Symbole für Kalendertage, erfasst, nicht erfasst.
+16. **Reihenfolge der Versionen:** Phase 15 (Teilmenge bei Gerichten) und 16 (Aufräumen) vor oder nach Phase 13 und 14?
