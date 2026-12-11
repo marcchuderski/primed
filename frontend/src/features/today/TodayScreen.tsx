@@ -1,31 +1,10 @@
-import {
-  ArrowDown,
-  Check,
-  ChevronDown,
-  CircleSlash2,
-  Hamburger,
-  History,
-  Lock,
-  Moon,
-  PersonRunning,
-  Plus,
-  WandSparkles,
-} from 'lucide-react';
-import { Fragment, useEffect, useId, useState } from 'react';
+import { ArrowDown, ChevronDown, History, Lock, Moon, PersonRunning, Plus, WandSparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { fetchDay, fetchSettings, fetchToday, type Day, type Settings } from '../../api/days.ts';
 import { Button } from '../../components/Button/Button.tsx';
 import { Footer } from '../../components/Footer/Footer.tsx';
 import { LoadError } from '../../components/LoadError/LoadError.tsx';
-import { MacroBar } from '../../components/MacroBar/MacroBar.tsx';
-import { Bone, Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
-import {
-  checkpointFor,
-  checkpointSummary,
-  eatenUntil,
-  markerPercent,
-  type Checkpoint,
-} from '../../domain/checkpoint.ts';
-import { formatInt } from '../../domain/format.ts';
+import { checkpointFor, eatenUntil } from '../../domain/checkpoint.ts';
 import { greetingLine } from '../../domain/greeting.ts';
 import {
   EDIT_WINDOW_DAYS,
@@ -34,10 +13,10 @@ import {
   kcalDeviationPct,
   pastDayDefaultTime,
 } from '../../domain/pastDay.ts';
-import { rateKcal, type KcalRating } from '../../domain/rating.ts';
+import { rateKcal } from '../../domain/rating.ts';
 import { fatReference, sumMacros } from '../../domain/targets.ts';
 import { berlinLogicalDate, berlinWallMinute, formatClock, toLogicalMinute } from '../../domain/time.ts';
-import { dayMarks, type DayMarks } from '../../domain/dayMarks.ts';
+import { dayMarks } from '../../domain/dayMarks.ts';
 import { directionOf } from '../../domain/energy.ts';
 import type { EntryMacros } from '../../domain/types.ts';
 import { deleteEntry, fetchEntries, updateEntry, type Entry } from '../../api/entries.ts';
@@ -49,11 +28,11 @@ import { QuantitySheet } from '../entries/QuantitySheet.tsx';
 import { AddFlow } from '../add/AddFlow.tsx';
 import { SuggestionsSheet } from '../suggestions/SuggestionsSheet.tsx';
 import { DayPickerSheet } from './DayPickerSheet.tsx';
+import { MacroCard } from './MacroCard.tsx';
+import { TodaySkeleton } from './TodaySkeleton.tsx';
 import { DayTypeSheet } from './DayTypeSheet.tsx';
 import { useNow } from './useNow.ts';
 import styles from './TodayScreen.module.css';
-
-type BarKey = 'kcal' | 'protein' | 'carbs';
 
 /** How long a new entry and the protein delta stay highlighted (D-206). */
 const FRESH_MS = 1500;
@@ -69,8 +48,6 @@ interface TodayData {
 function toEntryMacros(entries: readonly Entry[], dayBoundaryMin: number): EntryMacros[] {
   return entries.map((e) => ({ ...e.nutrients, logicalMinute: toLogicalMinute(e.timeMin, dayBoundaryMin) }));
 }
-
-const RATING_LABEL: Record<KcalRating, string> = { ok: 'passt', low: 'zu wenig', high: 'über Soll' };
 
 /**
  * Screen 03 "Heute" (DESIGN.md §6, BRIEFING §4/§4a) for today or a past day (D-178): `date` null shows today.
@@ -548,290 +525,5 @@ export function TodayScreen({
         />
       )}
     </div>
-  );
-}
-
-function MacroCard({
-  day,
-  checkpoint,
-  entries,
-  eaten,
-  rating,
-  now,
-  proteinDelta,
-  marks,
-}: {
-  day: Day;
-  checkpoint: Checkpoint | null;
-  entries: EntryMacros[];
-  eaten: ReturnType<typeof sumMacros>;
-  /** Current minute on the scale of the checkpoint time (see greeting.ts). */
-  now: number;
-  /** Protein of the entries just added, shown briefly next to the value (D-206). */
-  proteinDelta: number | null;
-  /** Past days: the rating as in the history (kcal ±tolerance), shown in the head of the card. */
-  rating: { status: KcalRating; deviation: number | null } | null;
-  /** Status symbols next to the bars (D-227). */
-  marks: DayMarks;
-}) {
-  const [open, setOpen] = useState<BarKey | null>(null);
-  const popoverId = useId();
-
-  useEffect(() => {
-    if (open === null) {
-      return;
-    }
-    const close = (event: KeyboardEvent | PointerEvent) => {
-      if (event instanceof KeyboardEvent && event.key !== 'Escape') {
-        return;
-      }
-      if (event instanceof PointerEvent && (event.target as Element | null)?.closest('[data-macro-bar]')) {
-        return;
-      }
-      setOpen(null);
-    };
-    document.addEventListener('keydown', close);
-    document.addEventListener('pointerdown', close);
-    return () => {
-      document.removeEventListener('keydown', close);
-      document.removeEventListener('pointerdown', close);
-    };
-  }, [open]);
-
-  const until = checkpoint === null ? null : eatenUntil(entries, checkpoint.time);
-  const summary = checkpoint === null || until === null ? null : checkpointSummary(checkpoint, until, now);
-  const fatRef = fatReference(day.targets);
-
-  const bars: {
-    key: BarKey;
-    label: string;
-    unit: string;
-    target: number;
-    eaten: number;
-    variant: 'main' | 'protein';
-  }[] = [
-    {
-      key: 'kcal',
-      label: 'Kalorien',
-      unit: '',
-      target: day.targets.kcal,
-      eaten: eaten.kcal,
-      variant: 'main',
-    },
-    {
-      key: 'protein',
-      label: 'Protein',
-      unit: 'g',
-      target: day.targets.protein,
-      eaten: eaten.protein,
-      variant: 'protein',
-    },
-    {
-      key: 'carbs',
-      label: 'Kohlenhydrate',
-      unit: 'g',
-      target: day.targets.carbs,
-      eaten: eaten.carbs,
-      variant: 'main',
-    },
-  ];
-
-  return (
-    <div className={styles['card']}>
-      {day.statsExcluded || (!day.isToday && entries.length === 0) ? (
-        // Left out of the statistics (D-180), also on the running day, or a finished day without entries (D-228).
-        <div className={styles['ratingHead']}>
-          <span className={styles['ratingLabel']}>Tagesbilanz</span>
-          <span className={`${styles['rating'] ?? ''} ${styles['excluded'] ?? ''}`}>
-            <CircleSlash2 size={14} strokeWidth={2.6} aria-hidden="true" />
-            {day.statsExcluded ? 'nicht mitgezählt' : 'nicht gezählt'}
-          </span>
-        </div>
-      ) : day.flexDay === true ? (
-        // Gönnertag (D-216): targets and bars stay, the pill replaces the rating.
-        <div className={styles['ratingHead']}>
-          <span className={styles['ratingLabel']}>Tagesbilanz</span>
-          <span className={`${styles['rating'] ?? ''} ${styles['flex'] ?? ''}`}>
-            <Hamburger size={14} strokeWidth={2.4} aria-hidden="true" />
-            Gönnertag
-          </span>
-        </div>
-      ) : (
-        rating !== null && (
-          <div className={styles['ratingHead']}>
-            <span className={styles['ratingLabel']}>Tagesbilanz</span>
-            <span className={`${styles['rating'] ?? ''} ${styles[rating.status] ?? ''}`}>
-              {rating.status === 'ok' ? (
-                <Check size={14} strokeWidth={3} aria-hidden="true" />
-              ) : (
-                <span aria-hidden="true">{rating.status === 'low' ? '↓' : '↑'}</span>
-              )}
-              {RATING_LABEL[rating.status]}
-              {rating.deviation !== null && (
-                <span className={styles['ratingPct']}>
-                  {rating.deviation > 0 ? '+' : rating.deviation < 0 ? '−' : '±'}
-                  {Math.abs(rating.deviation)} %
-                </span>
-              )}
-            </span>
-          </div>
-        )
-      )}
-      {bars.map((bar) => (
-        <div key={bar.key} className={styles['barWrap']} data-macro-bar>
-          <MacroBar
-            label={bar.label}
-            eaten={bar.eaten}
-            target={bar.target}
-            unit={bar.unit}
-            variant={bar.variant}
-            mark={marks.marks[bar.key] ?? null}
-            markRoom={marks.show}
-            markerPct={checkpoint === null ? null : markerPercent(checkpoint[bar.key], bar.target)}
-            delta={bar.key === 'protein' && proteinDelta !== null ? `+${formatInt(proteinDelta)} g` : null}
-            expanded={open === bar.key}
-            controls={popoverId}
-            onToggle={() => {
-              setOpen((current) => (current === bar.key ? null : bar.key));
-            }}
-          />
-          {open === bar.key && (
-            <div id={popoverId} className={styles['popover']} role="status">
-              <BarDetails
-                bar={bar}
-                checkpoint={checkpoint}
-                until={until}
-                title={day.isToday ? 'Heute' : formatShortDay(day.date)}
-              />
-            </div>
-          )}
-        </div>
-      ))}
-
-      <div className={styles['smallBars']}>
-        <MacroBar
-          label="Fett"
-          eaten={eaten.fat}
-          target={fatRef}
-          unit="g"
-          variant="small"
-          approximate
-          mark={marks.marks.fat ?? null}
-          markRoom={marks.show}
-        />
-        <MacroBar
-          label="Zucker"
-          eaten={eaten.sugar}
-          target={day.targets.sugar}
-          unit="g"
-          variant="small"
-          approximate
-          mark={marks.marks.sugar ?? null}
-          markRoom={marks.show}
-        />
-      </div>
-
-      {summary !== null && (
-        // Result instead of instructions (D-205); the mark doubles as the legend for the markers.
-        <p className={styles['legend']}>
-          <span className={styles['legendMark']} aria-hidden="true" />
-          <span className={styles['legendTexts']}>
-            <span>{summary.head}</span>
-            <span className={`${styles['legendValues'] ?? ''} num`}>
-              {summary.parts.map((part, i) => (
-                <Fragment key={part.key}>
-                  {i > 0 && ' · '}
-                  <span className={part.accent ? styles['legendProtein'] : styles['legendValue']}>
-                    {part.text}
-                  </span>
-                </Fragment>
-              ))}
-            </span>
-          </span>
-        </p>
-      )}
-    </div>
-  );
-}
-
-function BarDetails({
-  bar,
-  checkpoint,
-  until,
-  title,
-}: {
-  bar: { key: BarKey; unit: string; target: number; eaten: number };
-  checkpoint: Checkpoint | null;
-  until: ReturnType<typeof sumMacros> | null;
-  title: string;
-}) {
-  const unit = bar.unit === '' ? 'kcal' : bar.unit;
-  if (checkpoint === null || until === null) {
-    const open = bar.target - bar.eaten;
-    return (
-      <>
-        <span className={styles['popTitle']}>{title}</span>
-        <span className={`${styles['popMain'] ?? ''} num`}>
-          {formatInt(bar.eaten)} von {formatInt(bar.target)} {unit} ·{' '}
-          <strong>{open >= 0 ? `noch ${formatInt(open)}` : `${formatInt(-open)} drüber`}</strong>
-        </span>
-      </>
-    );
-  }
-  const goal = checkpoint[bar.key];
-  const eatenUntilCp = until[bar.key];
-  const open = goal - eatenUntilCp;
-  return (
-    <>
-      <span className={styles['popTitle']}>Bis {formatClock(checkpoint.time)} · Pre-Workout</span>
-      <span className={`${styles['popMain'] ?? ''} num`}>
-        {formatInt(eatenUntilCp)} von {formatInt(goal)} {unit} ·{' '}
-        <strong>{open > 0 ? `noch ${formatInt(open)}` : 'erreicht'}</strong>
-      </span>
-      <span className={`${styles['popSub'] ?? ''} num`}>
-        Gesamt heute: {formatInt(bar.target)} {unit}
-      </span>
-    </>
-  );
-}
-
-/** Loading state in the final layout (D-157): bones at the size of the values, headings shown at once. */
-function TodaySkeleton() {
-  return (
-    <Loading className={styles['screen']}>
-      <div className={styles['intro']}>
-        <Bone width="58%" height={34} />
-        <span className={styles['boneLine']}>
-          <Bone width="86%" height={15} />
-        </span>
-      </div>
-      <div className={styles['chips']}>
-        <Bone width={96} height={36} radius="pill" />
-        <Bone width={168} height={36} radius="pill" />
-      </div>
-      <div className={styles['card']}>
-        {['34%', '28%', '46%'].map((label) => (
-          <span key={label} className={styles['boneBar']}>
-            <span className={styles['boneHead']}>
-              <Bone width={label} height={15} />
-              <Bone width="22%" height={15} />
-            </span>
-            <Bone height={12} radius="pill" />
-          </span>
-        ))}
-        <span className={styles['boneSmall']}>
-          <Bone height={6} radius="pill" />
-          <Bone height={6} radius="pill" />
-        </span>
-      </div>
-      <section className={styles['section']}>
-        <h2 className={styles['sectionTitle']}>Einträge</h2>
-        <SkeletonRows count={3} />
-      </section>
-      <div className={styles['actionBar']}>
-        <Bone width={140} height={52} />
-        <Bone height={52} />
-      </div>
-    </Loading>
   );
 }
