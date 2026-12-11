@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Primed\Controller;
 
 use Primed\Container;
+use Primed\Dish\DishService;
 use Primed\Entry\Entry;
 use Primed\Entry\EntryService;
 use Primed\Food\ShakeService;
@@ -74,12 +75,20 @@ final class EntryController
     {
         $user = $this->c->authenticator()->require($request)->user;
         $input = Input::fromRequest($request);
-        $entry = $this->c->entries()->createDishPortion(
+        // Portions or grams (dish split by weight, D-246), exactly one of them.
+        if ($input->has('portions') === $input->has('grams')) {
+            throw Input::invalid('Bitte gib Portionen oder Gramm an.');
+        }
+        $byWeight = $input->has('grams');
+        $entry = $this->c->entries()->createDishEntry(
             $user->id,
             $input->text('date', 10, 10, 'Datum'),
             $input->int('timeMin', 0, 1439, 'Uhrzeit'),
             $input->int('dishId', 1, PHP_INT_MAX, 'Gericht'),
-            $input->number('portions', 0.5, 50, 'Portionen'),
+            $byWeight ? 'g' : 'portion',
+            $byWeight
+                ? $input->number('grams', 1, DishService::MAX_WEIGHT_G, 'Gramm')
+                : $input->number('portions', 0.5, 50, 'Portionen'),
         );
 
         return Response::json(['entry' => $entry->toPublic()], 201);

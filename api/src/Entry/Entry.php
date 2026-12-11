@@ -28,6 +28,8 @@ final class Entry
         public readonly ?float $pieceWeight = null,
         /** @var array{min: float, proc: float, upf: float, sport: float} kcal by processing (D-190) */
         public readonly array $processing = ['min' => 0.0, 'proc' => 0.0, 'upf' => 0.0, 'sport' => 0.0],
+        /** Part of the whole dish (kind dish, D-246), null otherwise. */
+        public readonly ?float $dishShare = null,
     ) {
     }
 

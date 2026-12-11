@@ -12,10 +12,14 @@ use Primed\Support\Row;
 
 final class DishRepository
 {
-    private const SELECT = 'SELECT d.id, d.name, d.cooked_on, d.portions_total, d.kcal, d.protein, d.carbs, d.sugar,
-            d.fat, d.proc_min, d.proc_proc, d.proc_upf, d.proc_sport, d.discarded_at, d.based_on_dish_id,
-            COALESCE((SELECT SUM(e.amount) FROM entries e
-                       WHERE e.dish_id = d.id AND e.user_id = d.user_id AND e.kind = \'dish\'), 0) AS eaten
+    private const SELECT = 'SELECT d.id, d.name, d.cooked_on, d.split, d.portions_total, d.weight_g, d.removed_share,
+            d.kcal, d.protein, d.carbs, d.sugar, d.fat, d.proc_min, d.proc_proc, d.proc_upf, d.proc_sport,
+            d.discarded_at, d.based_on_dish_id,
+            COALESCE((SELECT SUM(e.dish_share) FROM entries e
+                       WHERE e.dish_id = d.id AND e.user_id = d.user_id AND e.kind = \'dish\'), 0) AS eaten,
+            (SELECT e.amount FROM entries e
+              WHERE e.dish_id = d.id AND e.user_id = d.user_id AND e.kind = \'dish\' AND e.unit = \'g\'
+              ORDER BY e.date DESC, e.time_min DESC, e.id DESC LIMIT 1) AS last_grams
           FROM dishes d';
 
     public function __construct(private readonly PDO $pdo)
@@ -60,7 +64,7 @@ final class DishRepository
         int $userId,
         string $name,
         string $cookedOn,
-        float $portions,
+        DishSplit $split,
         array $totals,
         array $processing,
         array $ingredients,
@@ -68,14 +72,17 @@ final class DishRepository
         DateTimeImmutable $now,
     ): int {
         $this->pdo->prepare(
-            'INSERT INTO dishes (user_id, name, cooked_on, portions_total, kcal, protein, carbs, sugar, fat,
-                                 proc_min, proc_proc, proc_upf, proc_sport, based_on_dish_id, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO dishes (user_id, name, cooked_on, split, portions_total, weight_g, kcal, protein, carbs, sugar,
+                                 fat, proc_min, proc_proc, proc_upf, proc_sport, based_on_dish_id, created_at,
+                                 updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )->execute([
             $userId,
             $name,
             $cookedOn,
-            $portions,
+            $split->split,
+            $split->portionsTotal,
+            $split->weightG,
             $totals['kcal'],
             $totals['protein'],
             $totals['carbs'],
@@ -104,19 +111,24 @@ final class DishRepository
         int $userId,
         int $id,
         string $name,
-        float $portions,
+        DishSplit $split,
+        float $removedShare,
         array $totals,
         array $processing,
         array $ingredients,
         DateTimeImmutable $now,
     ): void {
         $this->pdo->prepare(
-            'UPDATE dishes SET name = ?, portions_total = ?, kcal = ?, protein = ?, carbs = ?, sugar = ?, fat = ?,
-                    proc_min = ?, proc_proc = ?, proc_upf = ?, proc_sport = ?, updated_at = ?
+            'UPDATE dishes SET name = ?, split = ?, portions_total = ?, weight_g = ?, removed_share = ?, kcal = ?,
+                    protein = ?, carbs = ?, sugar = ?, fat = ?, proc_min = ?, proc_proc = ?, proc_upf = ?,
+                    proc_sport = ?, updated_at = ?
               WHERE user_id = ? AND id = ?',
         )->execute([
             $name,
-            $portions,
+            $split->split,
+            $split->portionsTotal,
+            $split->weightG,
+            round($removedShare, 8),
             $totals['kcal'],
             $totals['protein'],
             $totals['carbs'],
@@ -226,13 +238,17 @@ final class DishRepository
             Row::int($row, 'id'),
             Row::string($row, 'name'),
             Row::string($row, 'cooked_on'),
-            Row::float($row, 'portions_total'),
+            Row::string($row, 'split') === 'weight' ? 'weight' : 'portions',
+            ($row['portions_total'] ?? null) === null ? null : Row::float($row, 'portions_total'),
+            ($row['weight_g'] ?? null) === null ? null : Row::float($row, 'weight_g'),
             Row::float($row, 'eaten'),
             self::nutrients($row),
             ($row['discarded_at'] ?? null) !== null,
             ($row['based_on_dish_id'] ?? null) === null ? null : Row::int($row, 'based_on_dish_id'),
             $ingredients,
             Processing::fromRow($row),
+            ($row['last_grams'] ?? null) === null ? null : Row::float($row, 'last_grams'),
+            Row::float($row, 'removed_share'),
         );
     }
 }

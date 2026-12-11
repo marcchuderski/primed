@@ -104,12 +104,23 @@ final class EntryService
         return $this->entries->find($userId, $id) ?? throw HttpException::notFound();
     }
 
-    /** Logs portions of a meal prep dish (0.5 steps, not more than left). */
-    public function createDishPortion(int $userId, string $date, int $timeMin, int $dishId, float $portions): Entry
-    {
+    /**
+     * Logs part of a meal prep dish: portions (half steps) or grams for a dish split by weight (D-246);
+     * never more than is left.
+     *
+     * @param 'portion'|'g' $unit
+     */
+    public function createDishEntry(
+        int $userId,
+        string $date,
+        int $timeMin,
+        int $dishId,
+        string $unit,
+        float $amount,
+    ): Entry {
         $this->days->editableDay($userId, $date);
         self::assertTime($timeMin);
-        $result = $this->dishes->portions($userId, $dishId, $portions);
+        $result = $this->dishes->take($userId, $dishId, $unit, $amount);
         $id = $this->entries->create(
             $userId,
             $date,
@@ -118,12 +129,13 @@ final class EntryService
             null,
             $dishId,
             $result['dish']->name,
-            $portions,
-            'portion',
-            $portions,
+            $result['amount'],
+            $unit,
+            $result['amount'],
             $result['nutrients'],
             $result['processing'],
             $this->clock->now(),
+            $result['share'],
         );
 
         return $this->entries->find($userId, $id) ?? throw HttpException::notFound();
@@ -140,13 +152,16 @@ final class EntryService
         self::assertTime($timeMin);
         $amount ??= $entry->amount;
         $unit ??= $entry->unit;
+        $dishShare = null;
         if ($entry->kind === 'dish') {
-            if ($unit !== 'portion' || $entry->dishId === null) {
-                throw Input::invalid('Gerichte werden in Portionen eingetragen.');
+            // A dish entry keeps its unit; its share of the dish scales with the amount (D-246).
+            if ($unit !== $entry->unit || $entry->dishId === null || ($unit !== 'portion' && $unit !== 'g')) {
+                throw Input::invalid('Die Einheit kann bei diesem Eintrag nicht geändert werden.');
             }
-            if ($amount !== $entry->amount) {
-                $this->dishes->portions($userId, $entry->dishId, $amount, $entry->amount);
-            }
+            DishService::assertEntryAmount($unit, $amount);
+            $oldShare = $entry->dishShare ?? 0.0;
+            $dishShare = $oldShare * ($amount / $entry->amount);
+            $this->dishes->assertShareAvailable($userId, $entry->dishId, $dishShare, $oldShare);
         }
 
         if ($unit === $entry->unit) {
@@ -173,6 +188,7 @@ final class EntryService
             $nutrients,
             $processing,
             $now,
+            $dishShare,
         );
 
         return $this->entries->find($userId, $id) ?? throw HttpException::notFound();

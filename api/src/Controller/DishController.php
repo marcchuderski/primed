@@ -6,6 +6,7 @@ namespace Primed\Controller;
 
 use Primed\Container;
 use Primed\Dish\Dish;
+use Primed\Dish\DishService;
 use Primed\Http\Input;
 use Primed\Http\Request;
 use Primed\Http\Response;
@@ -50,10 +51,12 @@ final class DishController
     {
         $user = $this->c->authenticator()->require($request)->user;
         $input = Input::fromRequest($request);
+        [$split, $amount] = self::split($input, 'portions', 'weightG');
         $dish = $this->c->dishes()->create(
             $user->id,
             $input->text('name', 1, 120, 'Name'),
-            $input->number('portions', 0.5, 50, 'Portionen'),
+            $split,
+            $amount,
             self::ingredients($input),
             $input->has('basedOnDishId') && !$input->isNull('basedOnDishId')
                 ? $input->int('basedOnDishId', 1, PHP_INT_MAX, 'Vorlage')
@@ -72,11 +75,14 @@ final class DishController
         $id = DayTypeController::id($params);
         $this->c->dishes()->get($user->id, $id); // 404 before validation
         $input = Input::fromRequest($request);
+        // Editing describes what is left (D-246): portions left or the weight of the rest.
+        [$split, $left] = self::split($input, 'portionsLeft', 'weightLeftG');
         $dish = $this->c->dishes()->update(
             $user->id,
             $id,
             $input->text('name', 1, 120, 'Name'),
-            $input->number('portions', 0.5, 50, 'Portionen'),
+            $split,
+            $left,
             self::ingredients($input),
         );
 
@@ -92,6 +98,28 @@ final class DishController
         $dish = $this->c->dishes()->discard($user->id, DayTypeController::id($params));
 
         return Response::json(['dish' => $dish->toPublic()]);
+    }
+
+    /**
+     * Split (portions or weight, D-246) and the matching amount field; the other one must be missing.
+     *
+     * @return array{0: 'portions'|'weight', 1: float}
+     */
+    private static function split(Input $input, string $portionsField, string $weightField): array
+    {
+        $split = $input->has('split') ? $input->enum('split', ['portions', 'weight'], 'Aufteilen') : 'portions';
+        if ($split === 'weight') {
+            if ($input->has($portionsField)) {
+                throw Input::invalid('Ein Gericht nach Gewicht hat keine Portionen.');
+            }
+
+            return ['weight', $input->number($weightField, 1, DishService::MAX_WEIGHT_G, 'Gewicht')];
+        }
+        if ($input->has($weightField)) {
+            throw Input::invalid('Ein Gericht in Portionen hat kein Gewicht.');
+        }
+
+        return ['portions', $input->number($portionsField, 0.5, 50, 'Portionen')];
     }
 
     /**

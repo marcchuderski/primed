@@ -14,7 +14,7 @@ final class EntryRepository
 {
     private const COLUMNS = 'e.id, e.date, e.time_min, e.kind, e.food_id, e.dish_id, e.name_snapshot, e.amount, e.unit,
         e.quantity, e.kcal, e.protein, e.carbs, e.sugar, e.fat, e.proc_min, e.proc_proc, e.proc_upf, e.proc_sport,
-        f.basis, f.package_amount,
+        e.dish_share, f.basis, f.package_amount,
         f.piece_weight';
     private const FROM = ' FROM entries e LEFT JOIN foods f ON f.id = e.food_id AND f.user_id = e.user_id ';
 
@@ -157,12 +157,13 @@ final class EntryRepository
         array $n,
         array $p,
         DateTimeImmutable $now,
+        ?float $dishShare = null,
     ): int {
         $this->pdo->prepare(
-            'INSERT INTO entries (user_id, date, time_min, kind, food_id, dish_id, name_snapshot, amount, unit,
-                                  quantity, kcal, protein, carbs, sugar, fat, proc_min, proc_proc, proc_upf,
+            'INSERT INTO entries (user_id, date, time_min, kind, food_id, dish_id, dish_share, name_snapshot, amount,
+                                  unit, quantity, kcal, protein, carbs, sugar, fat, proc_min, proc_proc, proc_upf,
                                   proc_sport, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )->execute([
             $userId,
             $date,
@@ -170,6 +171,7 @@ final class EntryRepository
             $kind,
             $foodId,
             $dishId,
+            $dishShare === null ? null : round($dishShare, 8),
             $name,
             $amount,
             $unit,
@@ -204,10 +206,12 @@ final class EntryRepository
         array $n,
         array $p,
         DateTimeImmutable $now,
+        ?float $dishShare = null,
     ): void {
         $this->pdo->prepare(
             'UPDATE entries SET time_min = ?, amount = ?, unit = ?, quantity = ?, kcal = ?, protein = ?, carbs = ?,
-                    sugar = ?, fat = ?, proc_min = ?, proc_proc = ?, proc_upf = ?, proc_sport = ?, updated_at = ?
+                    sugar = ?, fat = ?, proc_min = ?, proc_proc = ?, proc_upf = ?, proc_sport = ?,
+                    dish_share = COALESCE(?, dish_share), updated_at = ?
               WHERE user_id = ? AND id = ?',
         )->execute([
             $timeMin,
@@ -223,6 +227,7 @@ final class EntryRepository
             $p['proc'],
             $p['upf'],
             $p['sport'],
+            $dishShare === null ? null : round($dishShare, 8),
             Db::dateTime($now),
             $userId,
             $id,
@@ -261,6 +266,7 @@ final class EntryRepository
             Row::nullableFloat($row, 'package_amount'),
             Row::nullableFloat($row, 'piece_weight'),
             Processing::fromRow($row),
+            Row::nullableFloat($row, 'dish_share'),
         );
     }
 }

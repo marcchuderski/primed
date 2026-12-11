@@ -96,11 +96,11 @@ final class ProcessingRefresh
 
         $dishEntries = $this->pdo->prepare(
             "UPDATE entries e JOIN dishes d ON d.id = e.dish_id AND d.user_id = e.user_id
-                SET e.proc_min = ROUND(d.proc_min * e.amount / d.portions_total, 1),
-                    e.proc_proc = ROUND(d.proc_proc * e.amount / d.portions_total, 1),
-                    e.proc_upf = ROUND(d.proc_upf * e.amount / d.portions_total, 1),
-                    e.proc_sport = ROUND(d.proc_sport * e.amount / d.portions_total, 1)
-              WHERE e.user_id = ? AND e.kind = 'dish' AND d.portions_total > 0
+                SET e.proc_min = ROUND(d.proc_min * e.dish_share, 1),
+                    e.proc_proc = ROUND(d.proc_proc * e.dish_share, 1),
+                    e.proc_upf = ROUND(d.proc_upf * e.dish_share, 1),
+                    e.proc_sport = ROUND(d.proc_sport * e.dish_share, 1)
+              WHERE e.user_id = ? AND e.kind = 'dish' AND e.dish_share IS NOT NULL
                 AND e.dish_id IN (SELECT di.dish_id FROM dish_ingredients di WHERE di.food_id = ?)",
         );
         $dishEntries->execute([$userId, $foodId]);
