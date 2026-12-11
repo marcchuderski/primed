@@ -91,12 +91,20 @@
   .g-notes { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--divider); }
   .g-notes p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
   .g-notes b { font-weight: 600; color: var(--text); }
+  .g-variant { margin-top: 0; border-radius: 0; padding-top: 24px; }
+  .g-vrow { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--divider); }
+  .g-vrow:first-of-type { border-top: 0; }
+  .g-vtitle { font: 600 12px var(--font-text); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+  .g-vgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .g-vgrid span { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text-muted); }
+  .g-vgrid strong { font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .g-vgrid .g-p strong { color: var(--accent-text); }
 </style>
 </head>
 <body class="page">
 <header>
   <h1>Gerichte nach Gewicht (15.1)</h1>
-  <span class="badge trade">Zur Freigabe: Entwurf, Datenmodell, Fragen F1–F5</span>
+  <span class="badge trade">Zur Freigabe: Werte als Tabelle (A) oder zwei Zeilen (B)</span>
   <p class="lead">Ein Gericht wird entweder wie bisher in Portionen geteilt oder <b>nach Gewicht</b> gegessen: Du wiegst das fertige Gericht einmal, beim Eintragen gibst du die entnommene Menge in g an. Statt der Portions-Kacheln zeigt ein Balken den Rest. Der Wechsel geht auch nachträglich. Zahlen erfunden.</p>
 </header>
 
@@ -157,7 +165,7 @@
 <div class="g-grip"></div>
 <div class="g-sheetHead"><h2>Nudelsalat</h2><span class="g-x"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
 <div class="g-amount"><i>−</i><b>300<em>g</em></b><i>+</i></div>
-<div class="g-chips"><span>200 g</span><span class="on">300 g</span><span>400 g</span><span>Rest</span></div>
+<div class="g-chips"><span>100 g</span><span>200 g</span><span class="on">300 g</span><span>Rest</span></div>
 <div class="g-split">
   <div class="g-table" style="grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px"><span class="g-th" style="text-align:left">kcal</span><span class="g-th g-p" style="text-align:left">Protein</span><span class="g-th" style="text-align:left">KH</span><span class="g-th" style="text-align:left">Fett</span><span class="g-num" style="text-align:left">546</span><span class="g-num g-p" style="text-align:left">21 g</span><span class="g-num" style="text-align:left">63 g</span><span class="g-num" style="text-align:left">21 g</span></div>
   <div class="g-rest"><div class="r"><span>Danach übrig</span><b>940 von 1.850 g</b></div><div class="g-bar"><i style="width:51%"></i></div></div>
@@ -204,15 +212,28 @@
     <li>API: <code>POST /entries/dish</code> nimmt <code>portions</code> <i>oder</i> <code>grams</code>; Gerichte liefern zusätzlich <code>split</code>, <code>weightG</code>, <code>weightLeftG</code>, <code>per100g</code>.</li>
   </ol>
 
-  <h2>Fragen zur Freigabe</h2>
+  <h2>Entschieden (D-246)</h2>
   <ol>
-    <li><b>F1 Name:</b> „Portionen | Nach Gewicht“ (Empfehlung) oder „Portionieren | Gesamtmasse“ wie in der Roadmap?</li>
-    <li><b>F2 Gewicht beim Anlegen:</b> (a) leeres Pflichtfeld, du wiegst immer (genau, ein Schritt mehr; Empfehlung, Zutatensumme als Hinweis), oder (b) mit der Zutatensumme vorbelegt (schneller, aber nach dem Kochen oft deutlich daneben: Nudeln nehmen Wasser auf, Fleisch verliert).</li>
-    <li><b>F3 Ändern nach dem ersten Eintrag:</b> heute stellt der Stepper die <i>Gesamtzahl</i> der Portionen ein. Vorschlag: sobald etwas eingetragen ist, stellt er den <i>Rest</i> ein (wie beim Wechsel). Vorteil: „2 Portionen verschenkt“ heißt einfach Rest von 3 auf 1, und die Werte pro Portion bleiben richtig (heute werden sie beim Verringern größer). Nachteil: Verhalten ändert sich gegenüber jetzt.</li>
-    <li><b>F4 Mehr als der Rest:</b> Vorschlag gesperrt, „Rest“ als Schnellwahl. Alternative: mehr erlauben und auf den Rest begrenzen (bequemer, verdeckt aber falsches Startgewicht).</li>
-    <li><b>F5 Vorbelegung beim ersten Eintrag:</b> 300 g oder lieber ein Viertel des Gerichts?</li>
+    <li><b>F1:</b> „Portionen | Nach Gewicht“, Portionen bleibt Standard.</li>
+    <li><b>F2:</b> „Fertig gewogen“ ist ein leeres Pflichtfeld, die Zutatensumme steht nur zum Vergleich daneben.</li>
+    <li><b>F3:</b> sobald etwas eingetragen ist, stellt der Editor den Rest ein (übrige Portionen bzw. „Rest wiegt“).</li>
+    <li><b>F4:</b> mehr als der Rest geht nicht, „Rest“ als Schnellwahl.</li>
+    <li><b>F5:</b> beim ersten Eintrag 100 g vorbelegt, danach die zuletzt entnommene Menge (im Entwurf 300 g). Schnellwahl 100 · 200 · 300 g · Rest.</li>
   </ol>
 </section>
+<template id="aW" data-label="A · Tabelle, nach Gewicht"><div class="g-sheet g-variant"><div class="g-section"><p class="g-label">Aufteilen</p><div class="g-split"><div class="g-seg"><span>Portionen</span><span class="on">Nach Gewicht</span></div><div class="g-main"><span class="t"><b>Fertig gewogen</b><span>Zutaten: 1.250 g</span></span><span class="g-in"><b>1.850</b><span>g</span></span></div><div class="g-table"><span class="g-th"></span><span class="g-th">Gesamt</span><span class="g-th">pro 100 g</span><span class="g-lab">kcal</span><span class="g-num">3.370</span><span class="g-num">182</span><span class="g-lab g-p">Protein</span><span class="g-num g-p">131 g</span><span class="g-num g-p">7 g</span><span class="g-lab">KH</span><span class="g-num">391 g</span><span class="g-num">21 g</span><span class="g-lab">Fett</span><span class="g-num">130 g</span><span class="g-num">7 g</span></div></div></div><div class="g-btn">Zu den Gerichten · 1.850 g</div></div></template>
+<template id="bW" data-label="B · Zwei Zeilen, nach Gewicht"><div class="g-sheet g-variant"><div class="g-section"><p class="g-label">Aufteilen</p><div class="g-split"><div class="g-seg"><span>Portionen</span><span class="on">Nach Gewicht</span></div><div class="g-main"><span class="t"><b>Fertig gewogen</b><span>Zutaten: 1.250 g</span></span><span class="g-in"><b>1.850</b><span>g</span></span></div><div class="g-vrow"><span class="g-vtitle">Gesamt</span><div class="g-vgrid"><span><strong>3.370</strong>kcal</span><span class="g-p"><strong>131 g</strong>Protein</span><span><strong>391 g</strong>KH</span><span><strong>130 g</strong>Fett</span></div></div><div class="g-vrow"><span class="g-vtitle">pro 100 g</span><div class="g-vgrid"><span><strong>182</strong>kcal</span><span class="g-p"><strong>7 g</strong>Protein</span><span><strong>21 g</strong>KH</span><span><strong>7 g</strong>Fett</span></div></div></div></div><div class="g-btn">Zu den Gerichten · 1.850 g</div></div></template>
+<template id="aP" data-label="A · Tabelle, Portionen"><div class="g-sheet g-variant"><div class="g-section"><p class="g-label">Aufteilen</p><div class="g-split"><div class="g-seg"><span class="on">Portionen</span><span>Nach Gewicht</span></div><div class="g-main"><span class="t"><b>Portionen</b><span>in Schritten von 0,5</span></span><span class="g-step"><i>−</i><b>4</b><i>+</i></span></div><div class="g-table"><span class="g-th"></span><span class="g-th">Gesamt</span><span class="g-th">pro Portion</span><span class="g-lab">kcal</span><span class="g-num">2.448</span><span class="g-num">612</span><span class="g-lab g-p">Protein</span><span class="g-num g-p">192 g</span><span class="g-num g-p">48 g</span><span class="g-lab">KH</span><span class="g-num">220 g</span><span class="g-num">55 g</span><span class="g-lab">Fett</span><span class="g-num">76 g</span><span class="g-num">19 g</span></div></div></div><div class="g-btn">Zu den Gerichten · 4 Portionen</div></div></template>
+<template id="bP" data-label="B · Zwei Zeilen, Portionen"><div class="g-sheet g-variant"><div class="g-section"><p class="g-label">Aufteilen</p><div class="g-split"><div class="g-seg"><span class="on">Portionen</span><span>Nach Gewicht</span></div><div class="g-main"><span class="t"><b>Portionen</b><span>in Schritten von 0,5</span></span><span class="g-step"><i>−</i><b>4</b><i>+</i></span></div><div class="g-vrow"><span class="g-vtitle">Gesamt</span><div class="g-vgrid"><span><strong>2.448</strong>kcal</span><span class="g-p"><strong>192 g</strong>Protein</span><span><strong>220 g</strong>KH</span><span><strong>76 g</strong>Fett</span></div></div><div class="g-vrow"><span class="g-vtitle">pro Portion</span><div class="g-vgrid"><span><strong>612</strong>kcal</span><span class="g-p"><strong>48 g</strong>Protein</span><span><strong>55 g</strong>KH</span><span><strong>19 g</strong>Fett</span></div></div></div></div><div class="g-btn">Zu den Gerichten · 4 Portionen</div></div></template>
+<section class="notes">
+  <h2>Werte: Tabelle (A) oder zwei Zeilen (B)?</h2>
+  <ol>
+    <li><b>Beide Arten rechnen gleich:</b> „Gesamt“ und „pro 100 g“ bzw. „pro Portion“ ändern sich sofort mit dem Gewicht, der Portionszahl und den Zutaten. Beim Wechsel nach dem ersten Eintrag steht statt „Gesamt“ „Rest“.</li>
+    <li><b>A Tabelle:</b> Makros untereinander, zwei Spalten. Gesamt und pro 100 g stehen direkt nebeneinander, gut zum Vergleichen; etwas höher.</li>
+    <li><b>B Zwei Zeilen:</b> je eine Zeile „Gesamt“ und „pro 100 g“ mit den vier Makros nebeneinander wie auf der Gerichte-Karte. Flacher und vertraut aus der Liste; der Vergleich eines Makros geht über zwei Zeilen.</li>
+  </ol>
+</section>
+<div class="frames" data-screen="aW,bW,aP,bP"></div>
 <script src="../verlauf-zusammenfassung/mock.js"></script>
 </body>
 </html>
