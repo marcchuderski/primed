@@ -226,7 +226,7 @@ Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile a
 
 | ID | Item | Status |
 |---|---|---|
-| 14.1 | Diagnose: Leseabfrage auf dem Server (größte NOVA-4-Quellen, kcal ohne NOVA-Gruppe, Abdeckung); Nutzer empfindet den Anteil als zu hoch | in Arbeit (Abfrage `scripts/sql/nova-diagnose.sql`, wartet auf Ergebnis vom Server) |
+| 14.1 | Diagnose: Leseabfrage auf dem Server (größte NOVA-4-Quellen, kcal ohne NOVA-Gruppe, Abdeckung); Nutzer empfindet den Anteil als zu hoch | fertig (Abfrage `scripts/sql/nova-diagnose.sql`; Ergebnis 11.12.2026, 49 Tage: NOVA-4-Anteil 54,6 %, Abdeckung 66 %. Ursache 1: OFF-Produkte zu 77,6 % NOVA 4 (Pommes, Tiefkühlpizza, Toast/Abpackbrot, Proteindrinks/-joghurts, Riegel) – nach NOVA-Definition meist korrekt, einzelne fraglich (Hähnchenbrustfilet). Ursache 2: eigene Produkte haben nie eine NOVA-Gruppe (0 kcal bekannt) – Döner, Pizza, KFC, Kuchen fehlen deshalb ganz; Gerichte nur teilweise erfasst. KI-Eintrag Dürüm als NOVA 4. Kein Rechenfehler gefunden) |
 | 14.2 | Je nach Diagnose: E1 NOVA-Gruppe bei eigenen Produkten von Hand setzen (hebt Teil von D-190 auf), E2 „Woher kommt der Anteil?“ (größte NOVA-4-Quellen in der Karte); Grundlage bleibt der kcal-Anteil | geplant (Entscheidungen offen) |
 
 ## Phase 15 – Gerichte: Portionen oder Teilmenge (Version 2.6.0)
