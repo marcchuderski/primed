@@ -5,7 +5,6 @@ import {
   activeByWeek,
   calendarSummary,
   compareMonths,
-  comparisonShort,
   monthSentence,
   previousMonth,
   perWeek,
@@ -113,10 +112,6 @@ describe('activitySummary (D-225)', () => {
     // Finished month: the whole previous month; a difference of 1 is not mentioned.
     expect(compareMonths(nov.slice(0, 3), nov, '2026-12', '2027-01-05')).toBeNull();
     expect(compareMonths(nov, [], '2026-12', '2027-01-05')).toBeNull();
-    expect(comparisonShort({ diff: 3, prevName: 'Oktober', running: false })).toBe('3 mehr als im Oktober');
-    expect(comparisonShort({ diff: -2, prevName: 'November', running: true })).toBe(
-      'bisher 2 weniger als im November',
-    );
     expect(previousMonth('2026-01')).toBe('2025-12');
   });
 

@@ -53,11 +53,6 @@
   font-weight: 700;
 }
 
-.activity .activityMore {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
 .focusMuted {
   color: var(--text-muted);
 }

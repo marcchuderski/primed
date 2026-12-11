@@ -15,8 +15,6 @@ export interface FocusActivity {
   active: number;
   rest: number;
   flex: number;
-  /** Month: comparison with the previous month; year: average per week; week: null. */
-  more: string | null;
 }
 
 export function FocusCard({ focus, activity }: { focus: Insights['focus']; activity?: FocusActivity }) {
@@ -45,7 +43,6 @@ export function FocusCard({ focus, activity }: { focus: Insights['focus']; activ
             <Hamburger size={14} strokeWidth={2.2} aria-hidden="true" />
             <b>{activity.flex}</b> {activity.flex === 1 ? 'Gönnertag' : 'Gönnertage'}
           </span>
-          {activity.more !== null && <span className={styles['activityMore']}>{activity.more}</span>}
         </p>
       )}
     </section>

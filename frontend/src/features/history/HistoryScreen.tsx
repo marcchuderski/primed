@@ -21,8 +21,8 @@ import {
 } from '../../domain/history.ts';
 import { berlinLogicalDate } from '../../domain/time.ts';
 import { ActivityCard } from './ActivityCard.tsx';
-import { activitySummary, compareMonths, comparisonShort, perWeek } from '../../domain/activity.ts';
-import { BalanceCard } from './BalanceCard.tsx';
+import { activitySummary, compareMonths } from '../../domain/activity.ts';
+import { BalanceCard, DayTiles } from './BalanceCard.tsx';
 import { FocusCard, FocusPlaceholder } from './Insights.tsx';
 import { buildInsights, focusPending } from '../../domain/insights.ts';
 import { ProcessingCard } from './ProcessingCard.tsx';
@@ -185,19 +185,8 @@ export function HistoryScreen({
         : compareMonths(history.days, prevMonth.days, key.slice(0, 7), history.today),
     [view, history, prevMonth, prevFrom, key],
   );
-  const focusActivity = useMemo(() => {
-    const s = activitySummary(history?.days ?? []);
-    const avg = perWeek(s.active, s.tracked);
-    const more =
-      view === 'month'
-        ? comparison === null
-          ? null
-          : comparisonShort(comparison)
-        : view === 'year' && avg !== null
-          ? `Ø ${avg.toFixed(1).replace('.', ',')} Aktivitätstage pro Woche`
-          : null;
-    return { active: s.active, rest: s.rest, flex: s.flex, more };
-  }, [history, view, comparison]);
+  // The simple activity line under "Das Wichtigste" (12.34): counts only, the rest is in the activity card.
+  const focusActivity = useMemo(() => activitySummary(history?.days ?? []), [history]);
   // Rating of the period (D-215); null below three counted days.
   const insights = useMemo(
     () =>
@@ -337,7 +326,6 @@ export function HistoryScreen({
             title={title}
             summary={summary}
             proteinTarget={proteinTarget}
-            tiles={view !== 'week'}
           />
           <ActivityCard
             scope={view}
@@ -349,6 +337,8 @@ export function HistoryScreen({
           />
           {view === 'year' && (
             <section className={styles['card']} aria-label="Monate im Vergleich">
+              {/* Days by kcal status next to the months by kcal (12.33). */}
+              <DayTiles summary={summary} />
               <YearBars year={year} months={months} tolerancePct={tolerance} gaining={gaining} />
             </section>
           )}
@@ -365,14 +355,18 @@ export function HistoryScreen({
             />
           )}
           {view === 'month' && (
-            <MonthView
-              dates={dateRange(range.from, range.to)}
-              days={days}
-              tolerancePct={tolerance}
-              gaining={gaining}
-              today={history.today}
-              onOpenDay={onOpenDay}
-            />
+            <section className={styles['card']} aria-label="Tage im Monat">
+              {/* Days by kcal status next to the calendar (12.33). */}
+              <DayTiles summary={summary} />
+              <MonthView
+                dates={dateRange(range.from, range.to)}
+                days={days}
+                tolerancePct={tolerance}
+                gaining={gaining}
+                today={history.today}
+                onOpenDay={onOpenDay}
+              />
+            </section>
           )}
           {view === 'year' && <MonthList months={months} />}
           {/* The colour legend under the calendar and the year, as under the week days (D-225 draft). */}

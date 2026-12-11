@@ -620,6 +620,12 @@ button.dayHead {
   background: var(--surface);
 }
 
+/* Inside the card with the day tiles (12.33) the calendar needs no surface of its own. */
+.card .calendar {
+  padding: 0;
+  background: none;
+}
+
 .weekday {
   font-size: 12px;
   font-weight: 600;
@@ -899,25 +905,4 @@ button.dayHead {
   font-size: 12px;
   line-height: 1.4;
   color: var(--text-muted);
-}
-
-/* Gönnertage and days left out under the big figures (D-216). */
-.special {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.special span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.special strong {
-  font-weight: 600;
-  color: var(--text);
 }

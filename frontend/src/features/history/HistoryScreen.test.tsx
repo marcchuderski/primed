@@ -245,9 +245,9 @@ describe('HistoryScreen (6.2–6.4)', () => {
     await screen.findByText('KW 43');
     await userEvent.click(screen.getByRole('button', { name: 'Vorherige Woche' }));
     const week = await screen.findByRole('region', { name: 'Wochenbilanz' });
-    // The Gönnertag counts in the balance (+1.500 kcal over its target) and gets its own line.
-    expect(week).toHaveTextContent('1 Gönnertag');
-    expect(week).toHaveTextContent('Ø +1.500 kcal über Soll');
+    // Gönnertage are counted in the activity card, not again in the balance (12.34).
+    expect(week).not.toHaveTextContent('Gönnertag');
+    expect(screen.getByRole('region', { name: 'Aktivität' })).toHaveTextContent('1Gönnertag');
 
     await userEvent.click(screen.getByRole('button', { name: 'Monat' }));
     const month = await screen.findByRole('region', { name: 'Monatsbilanz bis heute' });
@@ -280,9 +280,11 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(placeholder).toHaveTextContent('Trag weiter ein.');
 
     await userEvent.click(screen.getByRole('button', { name: 'Monat' }));
-    // October up to the 19th: 1 activity day; September up to the 19th: 3.
+    // October up to the 19th: 1 activity day; September up to the 19th: 3 (sentence of the activity card, D-232).
     await waitFor(() => {
-      expect(screen.getByText('bisher 2 weniger als im September')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Aktivität' })).toHaveTextContent(
+        'Bisher 2 Aktivitätstage weniger als im September zur gleichen Zeit.',
+      );
     });
     expect(ranges()).toContain('2026-09-01..2026-09-30');
   });
@@ -320,16 +322,18 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // Tiles as absolute day counts (D-209): 3 of 4 counted days within the range (deficit counts as passt, D-224), 1 above.
     // Tiles of the draft (D-225, 12.18): Primed-Tage, the other fitting days, over target; no "zu wenig" tile
     // without the goal "aufbauen".
-    expect(card).toHaveTextContent('2Primed-Tage');
-    expect(card).toHaveTextContent('1im Rahmen o. darunter');
-    expect(card).toHaveTextContent('1über Soll');
-    expect(card).not.toHaveTextContent('zu wenig');
+    // The tiles sit with the month bars (12.33).
+    const chart = screen.getByRole('region', { name: 'Monate im Vergleich' });
+    expect(chart).toHaveTextContent('2Primed-Tage');
+    expect(chart).toHaveTextContent('1im Rahmen o. darunter');
+    expect(chart).toHaveTextContent('1über Soll');
+    expect(chart).not.toHaveTextContent('zu wenig');
+    expect(card).not.toHaveTextContent('Primed-Tage');
     expect(card).not.toHaveTextContent('Ø Protein / 0'); // 12.23
     expect(card).not.toHaveTextContent(/\d+ % ✓ im Rahmen/);
     expect(within(card).getByRole('list', { name: 'Werte im Überblick' })).toBeInTheDocument(); // D-215
     // No sentence about the months, the tiles and the bars say it (D-209).
     expect(card).not.toHaveTextContent('Soll:');
-    const chart = screen.getByRole('region', { name: 'Monate im Vergleich' });
     expect(within(chart).getByRole('img', { name: 'Monatsbilanzen als Balken' })).toBeInTheDocument();
     expect(card.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('Oktober')).toBeInTheDocument();
