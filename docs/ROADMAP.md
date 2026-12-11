@@ -251,7 +251,7 @@ Wünsche vom 11.12.2026, vor Phase 13 (D-248).
 | 17.5 | Verlauf Jahr: Strich-Legende entfernen (nur noch unter dem Monatskalender) | fertig |
 | 17.7 | Fehler KI-Foto: Gewicht bei „Ich gebe an“ ließ sich nicht sichtbar eintippen; die Eingabefeld-Optik des Formulars (Rahmen, Innenabstand) lag auch auf der Zahl des Steppers, getippte Ziffern waren abgeschnitten (seit 12.27) | fertig (Regel nur noch für die eigenen Felder, im Browser mit Touch-Emulation geprüft) |
 | 17.8 | Bewertungszeilen feiner: Vor dem Training 4 Stufen, Protein 4 Stufen mit Untergrenze 1,6 g/kg beim Ziel „abnehmen“, Kohlenhydrate 4, Zucker 4, Fett 5 Stufen, Tipp je Stufe, Erklärungen nach Ziel (D-250) | fertig (Stufen in `insightRows.ts`, Grenzen in `insightsBase.ts`; Protein-Band 1,6–2,4 g/kg beim Abnehmen, Kalorien-Zeile mit Satz nach Ziel; Farben unverändert ok/low/high) |
-| 17.9 | Aktivitätskarte: Woche in Stufen (ruhig 1–2, ausgewogen 3–4, hoch 5, sehr viel ab 6), Hinweis ab 4 Trainingstagen am Stück, feinere Stufen in Monat und Jahr (D-250) | geplant |
+| 17.9 | Aktivitätskarte: Woche in Stufen (ruhig 1–2, ausgewogen 3–4, hoch 5, sehr viel ab 6), Hinweis ab 4 Trainingstagen am Stück, feinere Stufen in Monat und Jahr (D-250) | fertig (`longestStreak`, Stufen erst ab 5 erfassten Tagen, davor „Bisher …“; Monat und Jahr: Schnitt mit Stufe sehr aktiv ab 5, aktiv ab 3,5, ausgewogen ab 2, sonst eher ruhig, dazu „Längste Serie“ ab 4 Tagen am Stück) |
 | 17.10 | „Das Wichtigste“: ein Satz zum Vergleich mit dem Vorzeitraum, nur bei deutlicher Änderung; Woche und Jahr laden den Vorzeitraum dafür nach (D-250) | geplant |
 | 17.6 | Tests, Security Audit, Doku, Changelog, Release 2.7.0 | geplant |
 

@@ -51,10 +51,10 @@ export function ActivityCard({
   const share = (n: number) => sharePct(n, cal.calendar);
   const sentence =
     scope === 'week'
-      ? weekSentence(s)
+      ? weekSentence(s, list)
       : scope === 'month'
-        ? monthSentence(s, activeByWeek(list), comparison)
-        : yearSentence(monthSeries(list));
+        ? monthSentence(s, activeByWeek(list), comparison, list)
+        : yearSentence(monthSeries(list), list);
 
   return (
     <section className={styles['card']} aria-labelledby="activity-title">

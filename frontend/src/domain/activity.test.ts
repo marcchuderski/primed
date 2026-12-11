@@ -5,6 +5,7 @@ import {
   activeByWeek,
   calendarSummary,
   compareMonths,
+  longestStreak,
   monthSentence,
   previousMonth,
   perWeek,
@@ -99,7 +100,7 @@ describe('activitySummary (D-225)', () => {
 
   it('writes the week sentence by the rules, and nothing without tracked days', () => {
     expect(weekSentence({ active: 6, rest: 1, flex: 0, tracked: 7, notCounted: 0 })).toMatch(
-      /Viel Belastung/,
+      /Sehr viel Belastung/,
     );
     expect(weekSentence({ active: 5, rest: 0, flex: 0, tracked: 5, notCounted: 0 })).toMatch(
       /Keine Ruhetage/,
@@ -121,13 +122,13 @@ describe('activitySummary (D-225)', () => {
     expect(monthSentence(s, [], { diff: -2, prevName: 'November', running: true })).toBe(
       'Bisher 2 Aktivitätstage weniger als im November zur gleichen Zeit.',
     );
-    expect(monthSentence(s, [], null)).toBe('Im Schnitt 3,5 Aktivitätstage pro Woche.');
+    expect(monthSentence(s, [], null)).toBe('Im Schnitt 3,5 Aktivitätstage pro Woche, aktiv.');
     // A difference of one day between the weeks is not worth a sentence.
     const close = [
       { label: '49', active: 2, tracked: 6 },
       { label: '50', active: 3, tracked: 4 },
     ];
-    expect(monthSentence(s, close, null)).toBe('Im Schnitt 3,5 Aktivitätstage pro Woche.');
+    expect(monthSentence(s, close, null)).toBe('Im Schnitt 3,5 Aktivitätstage pro Woche, aktiv.');
     expect(monthSentence({ ...s, active: 0, rest: 0, flex: 0, tracked: 0 }, [], null)).toBeNull();
   });
 
@@ -172,19 +173,56 @@ describe('activitySummary (D-225)', () => {
       yearPhases([m('2026-05', 20), m('2026-06', 4, 3), m('2026-07', 20), m('2026-08', 8)])?.active,
     ).toBeNull();
     expect(yearSentence([m('2026-01', 12), m('2026-02', 12)])).toBe(
-      'Gleichmäßig übers Jahr, ohne längere aktive oder ruhige Phase. Im Schnitt 3,0 Aktivitätstage pro Woche.',
+      'Gleichmäßig übers Jahr, ohne längere aktive oder ruhige Phase. Im Schnitt 3,0 Aktivitätstage pro Woche, ausgewogen.',
     );
     expect(yearSentence([m('2026-09', 12)])).toBeNull();
   });
 
   it('uses singular and waits for 5 tracked days before the missing rest day hint (D-229)', () => {
     const base = { flex: 0, notCounted: 0 };
+    // Below 5 tracked days only the counts, no level (D-250).
     expect(weekSentence({ ...base, active: 1, rest: 1, tracked: 2 })).toBe(
-      '1 Aktivitätstag und 1 Ruhetag. Gut verteilt.',
+      'Bisher 1 Aktivitätstag und 1 Ruhetag.',
     );
     expect(weekSentence({ ...base, active: 1, rest: 0, tracked: 1 })).toBe(
-      '1 Aktivitätstag und 0 Ruhetage. Gut verteilt.',
+      'Bisher 1 Aktivitätstag und 0 Ruhetage.',
     );
     expect(weekSentence({ ...base, active: 5, rest: 0, tracked: 5 })).toContain('Keine Ruhetage');
+  });
+
+  it('grades the week by its activity days from 5 tracked days on (D-250)', () => {
+    const base = { flex: 0, notCounted: 0 };
+    expect(weekSentence({ ...base, active: 5, rest: 2, tracked: 7 })).toMatch(
+      /^Hohe Belastung mit 5 Aktivitätstage/,
+    );
+    expect(weekSentence({ ...base, active: 3, rest: 4, tracked: 7 })).toBe(
+      '3 Aktivitätstage und 4 Ruhetage. Ausgewogen verteilt.',
+    );
+    expect(weekSentence({ ...base, active: 1, rest: 5, tracked: 6 })).toMatch(
+      /^Ruhige Woche mit 1 Aktivitätstag/,
+    );
+    expect(weekSentence({ ...base, active: 0, rest: 5, tracked: 5 })).toBe(
+      'Ruhige Woche ohne Training, 5 Ruhetage.',
+    );
+  });
+
+  it('points to a rest day after 4 training days in a row (D-250)', () => {
+    const days = [
+      day('2026-12-07', { isTraining: true }),
+      day('2026-12-08', { isTraining: true }),
+      day('2026-12-09', { isTraining: true }),
+      day('2026-12-10', { isTraining: true }),
+      day('2026-12-11'),
+    ];
+    expect(longestStreak(days)).toBe(4);
+    expect(weekSentence(activitySummary(days), days)).toBe(
+      '4 Trainingstage am Stück. Plan danach einen Ruhetag ein, damit dein Körper sich erholt.',
+    );
+    // A Gönnertag breaks the streak.
+    const broken = days.map((d) => (d.date === '2026-12-09' ? { ...d, flexDay: true } : d));
+    expect(longestStreak(broken)).toBe(2);
+    expect(monthSentence(activitySummary(days), [], null, days)).toContain(
+      'Längste Serie: 4 Trainingstage am Stück.',
+    );
   });
 });

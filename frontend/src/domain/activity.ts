@@ -1,5 +1,5 @@
 import { formatFixed1 } from './format.ts';
-import { counts, isoWeek, monthName, type HistoryDay } from './history.ts';
+import { addDays, counts, isoWeek, monthName, type HistoryDay } from './history.ts';
 
 /**
  * Activity in a period (D-225): training days ("Aktivität"), rest days, Gönnertage. Only days that count take part
@@ -91,19 +91,67 @@ export function monthSeries(days: HistoryDay[]): { month: string; active: number
   return [...map.entries()].map(([month, v]) => ({ month, ...v }));
 }
 
-/** Sentence for the week (D-225 rules); null when nothing is tracked. */
-export function weekSentence(s: ActivitySummary): string | null {
+/** Training days in a row from which the card points to a rest day (D-250). */
+export const STREAK_NOTE = 4;
+/** Tracked days of a week from which it gets a level such as "Ruhige Woche" (as for the rest-day note, D-229). */
+const WEEK_LEVEL_DAYS = 5;
+
+/** Longest run of training days on consecutive dates (counted, no Gönnertage, D-250). */
+export function longestStreak(days: readonly HistoryDay[]): number {
+  const training = new Set(
+    days.filter((d) => counts(d) && d.flexDay !== true && d.isTraining).map((d) => d.date),
+  );
+  let best = 0;
+  for (const date of training) {
+    if (training.has(addDays(date, -1))) {
+      continue;
+    }
+    let n = 1;
+    while (training.has(addDays(date, n))) {
+      n++;
+    }
+    best = Math.max(best, n);
+  }
+  return best;
+}
+
+/**
+ * Sentence for the week (D-225, levels D-250): very much load from 6 activity days, a streak of 4 training days, no
+ * rest day; then high (5), balanced (3–4) or quiet (0–2). Levels only from 5 tracked days on, so a Monday with one
+ * training is no verdict (D-229). Null when nothing is tracked.
+ */
+export function weekSentence(s: ActivitySummary, days: readonly HistoryDay[] = []): string | null {
   if (s.tracked === 0) {
     return null;
   }
   if (s.active >= 6) {
-    return 'Viel Belastung diese Woche. Achte auf Kohlenhydrate und Schlaf.';
+    return 'Sehr viel Belastung diese Woche. Achte auf Kohlenhydrate und Schlaf.';
   }
-  // Only from 5 tracked days on, so a Monday with one training is no warning (D-229).
-  if (s.rest === 0 && s.active > 0 && s.tracked >= 5) {
+  const streak = longestStreak(days);
+  if (streak >= STREAK_NOTE) {
+    return `${String(streak)} Trainingstage am Stück. Plan danach einen Ruhetag ein, damit dein Körper sich erholt.`;
+  }
+  if (s.rest === 0 && s.active > 0 && s.tracked >= WEEK_LEVEL_DAYS) {
     return 'Keine Ruhetage in dieser Woche. Ein Tag Pause hilft der Erholung.';
   }
-  return `${plural(s.active, 'Aktivitätstag', 'Aktivitätstage')} und ${plural(s.rest, 'Ruhetag', 'Ruhetage')}. Gut verteilt.`;
+  const counted = `${plural(s.active, 'Aktivitätstag', 'Aktivitätstage')} und ${plural(s.rest, 'Ruhetag', 'Ruhetage')}`;
+  if (s.tracked < WEEK_LEVEL_DAYS) {
+    return `Bisher ${counted}.`;
+  }
+  if (s.active === 5) {
+    return `Hohe Belastung mit ${counted}. Die Pause dazwischen hilft, Kohlenhydrate an den Trainingstagen auch.`;
+  }
+  if (s.active >= 3) {
+    return `${counted}. Ausgewogen verteilt.`;
+  }
+  return s.active === 0
+    ? `Ruhige Woche ohne Training, ${plural(s.rest, 'Ruhetag', 'Ruhetage')}.`
+    : `Ruhige Woche mit ${counted}. Gut zum Erholen.`;
+}
+
+/** Level of an average per week for month and year (D-250). */
+function loadLevel(avg: number): string {
+  return avg >= 5 ? 'sehr aktiv' : avg >= 3.5 ? 'aktiv' : avg >= 2 ? 'ausgewogen' : 'eher ruhig';
 }
 
 function plural(n: number, one: string, many: string): string {
@@ -161,6 +209,7 @@ export function monthSentence(
   s: ActivitySummary,
   weeks: { label: string; active: number; tracked: number }[],
   comparison: MonthComparison | null,
+  days: readonly HistoryDay[] = [],
 ): string | null {
   const avg = perWeek(s.active, s.tracked);
   if (avg === null) {
@@ -182,7 +231,13 @@ export function monthSentence(
       );
     }
   }
-  return parts.length > 0 ? parts.join(' ') : `Im Schnitt ${formatFixed1(avg)} Aktivitätstage pro Woche.`;
+  const streak = longestStreak(days);
+  if (streak >= STREAK_NOTE) {
+    parts.push(`Längste Serie: ${String(streak)} Trainingstage am Stück.`);
+  }
+  return parts.length > 0
+    ? parts.join(' ')
+    : `Im Schnitt ${formatFixed1(avg)} Aktivitätstage pro Woche, ${loadLevel(avg)}.`;
 }
 
 export interface Phase {
@@ -258,7 +313,10 @@ export function yearPhases(series: { month: string; active: number; tracked: num
 }
 
 /** Sentence for the year from its phases (D-225); null with fewer than two months of tracking. */
-export function yearSentence(series: { month: string; active: number; tracked: number }[]): string | null {
+export function yearSentence(
+  series: { month: string; active: number; tracked: number }[],
+  days: readonly HistoryDay[] = [],
+): string | null {
   const p = yearPhases(series);
   if (p === null) {
     return null;
@@ -271,9 +329,13 @@ export function yearSentence(series: { month: string; active: number; tracked: n
   if (p.quiet !== null) {
     parts.push(`Ruhigste Phase: ${span(p.quiet)} mit Ø ${formatFixed1(p.quiet.avg)}.`);
   }
-  return parts.length > 0
+  const streak = longestStreak(days);
+  if (streak >= STREAK_NOTE) {
+    parts.push(`Längste Serie: ${String(streak)} Trainingstage am Stück.`);
+  }
+  return parts.length > 0 && (p.active !== null || p.quiet !== null)
     ? parts.join(' ')
-    : `Gleichmäßig übers Jahr, ohne längere aktive oder ruhige Phase. Im Schnitt ${formatFixed1(p.avg)} Aktivitätstage pro Woche.`;
+    : `Gleichmäßig übers Jahr, ohne längere aktive oder ruhige Phase. Im Schnitt ${formatFixed1(p.avg)} Aktivitätstage pro Woche, ${loadLevel(p.avg)}.${parts.length > 0 ? ` ${parts.join(' ')}` : ''}`;
 }
 
 function sumOf<K extends 'active' | 'tracked'>(xs: Record<K, number>[], key: K): number {
