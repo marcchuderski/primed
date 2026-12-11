@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-11 – Version 2.7.0: Nacharbeit Verlauf und Gerichte (Phase 17)
-- Keine Migration, keine neuen Endpunkte oder Abhängigkeiten. Paket per `scripts/build-release.sh`.
+- Paket `release-2.7.0-15a247f` gebaut (`scripts/build-release.sh`), noch nicht live. Keine Migration, keine neuen Endpunkte oder Abhängigkeiten.
 - 17.1: Suche im Gerichte-Archiv („Nochmal kochen“), Filter im Speicher ohne Regex, `maxLength` 60.
 - 17.2: Verarbeitung als letzte Akkordeon-Zeile der Bilanz (`processingRow`, Details in `ProcessingDetails.tsx`); eigene Karte entfernt.
 - 17.3: Aktivität zählt Kalendertage ab dem ersten erfassten Tag statt ab 1. Januar bzw. Monatsanfang.
