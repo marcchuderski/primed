@@ -247,7 +247,7 @@ Wünsche vom 11.12.2026, vor Phase 13 (D-248).
 | 17.1 | Gerichte: Suche im Archiv („Nochmal kochen“), filtert die Liste nach Namen | fertig |
 | 17.2 | Verlauf: Verarbeitung als letztes Akkordeon in der Bilanzkarte statt eigener Karte (Aussage, Tipp, Quellen, Erklärung klein am Ende) | fertig (`processingRow` in `insightRows.ts`, Stufe `mid` für „mittel“ in Ocker wie D-190; Zeile erscheint auch unter 3 bewerteten Tagen; Farbpunkte der Anteile vor der Zahl, damit „hochverarbeitet“ ins Akkordeon passt) |
 | 17.3 | Aktivitätskarte Monat und Jahr: Kalendertage erst ab dem Kontostart statt ab dem 1. des Zeitraums | fertig |
-| 17.4 | „Das Wichtigste“ nach Relevanz statt fester Reihenfolge: Bedeutung × Ausmaß, Monat und Jahr als Gesamturteil, Verarbeitung als Thema, „Vor dem Training“ in Monat und Jahr erst ab der Hälfte der Trainings; Texte vorher per Aufnahme freigeben (D-249) | geplant |
+| 17.4 | „Das Wichtigste“ nach Relevanz statt fester Reihenfolge: Bedeutung × Ausmaß, Monat und Jahr als Gesamturteil, Verarbeitung als Thema, „Vor dem Training“ in Monat und Jahr erst ab der Hälfte der Trainings; Texte vorher per Aufnahme freigeben (D-249) | in Arbeit (umgesetzt und getestet, Texte warten auf Freigabe) |
 | 17.5 | Verlauf Jahr: Strich-Legende entfernen (nur noch unter dem Monatskalender) | fertig |
 | 17.7 | Fehler KI-Foto: Gewicht bei „Ich gebe an“ ließ sich nicht sichtbar eintippen; die Eingabefeld-Optik des Formulars (Rahmen, Innenabstand) lag auch auf der Zahl des Steppers, getippte Ziffern waren abgeschnitten (seit 12.27) | fertig (Regel nur noch für die eigenen Felder, im Browser mit Touch-Emulation geprüft) |
 | 17.6 | Tests, Security Audit, Doku, Changelog, Release 2.7.0 | geplant |

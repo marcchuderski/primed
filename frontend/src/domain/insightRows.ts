@@ -357,6 +357,18 @@ export function energyHeadline(e: EnergyBalance): string {
   return 'Waage und Rechnung gehen auseinander.';
 }
 
+/** The energy headline as a phrase after "Solider Monat, aber …" (D-249). */
+export function energyShort(e: EnergyBalance): string {
+  const { verdict } = energyVerdict(e);
+  if (verdict === 'Zunahme statt Abnahme' || verdict === 'Abnahme statt Aufbau') {
+    return 'die Energiebilanz passt nicht zu deinem Ziel';
+  }
+  if (e.pctPerWeek < -1) {
+    return 'du nimmst sehr schnell ab';
+  }
+  return 'Waage und Rechnung gehen auseinander';
+}
+
 /** Upper end of the processing scale; higher shares sit at its end. */
 const PROCESSING_SCALE_MAX = 60;
 

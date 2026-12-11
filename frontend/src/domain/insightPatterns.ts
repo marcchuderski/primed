@@ -96,7 +96,8 @@ function trainingRestYear(facts: DayFacts[]): string | null {
   return `Übers Jahr lagen Trainingstage im Schnitt ${side(avg(tr.map((f) => f.kcalDev)))}, Ruhetage ${side(avg(rs.map((f) => f.kcalDev)))}.`;
 }
 
-export function yearPatterns(input: FocusInput, trainingRestSaid: boolean): string[] {
+/** `carbsSaid`: the pre-workout and turning-point sentences only when carbs are among the findings (D-249). */
+export function yearPatterns(input: FocusInput, trainingRestSaid: boolean, carbsSaid: boolean): string[] {
   const { s, allDays } = input;
   const byMonth = new Map<string, HistoryDay[]>();
   for (const d of allDays.filter(rates)) {
@@ -121,9 +122,12 @@ export function yearPatterns(input: FocusInput, trainingRestSaid: boolean): stri
         ) === true
       );
     }).length;
-    out.push(
-      `In ${String(fine)} von ${String(months.length)} Monaten lagen Vorbereitung, Kohlenhydrate, Zucker und Fett im empfohlenen Bereich.`,
-    );
+    // "In 0 von …" says nothing (D-249).
+    if (fine > 0) {
+      out.push(
+        `In ${String(fine)} von ${String(months.length)} Monaten lagen Vorbereitung, Kohlenhydrate, Zucker und Fett im empfohlenen Bereich.`,
+      );
+    }
     const quota = months
       .map(([m, ds]) => {
         const f = ds.map((d) => factsOf(d, s)).filter((x) => x.preworkoutReached !== null);
@@ -131,7 +135,7 @@ export function yearPatterns(input: FocusInput, trainingRestSaid: boolean): stri
         return { m, hit, total: f.length, q: f.length === 0 ? null : hit / f.length };
       })
       .filter((x) => x.q !== null);
-    if (quota.length >= 2) {
+    if (carbsSaid && quota.length >= 2) {
       const sorted = [...quota].sort((a, b) => (b.q ?? 0) - (a.q ?? 0));
       const best = sorted[0];
       const worst = sorted[sorted.length - 1];
@@ -141,7 +145,7 @@ export function yearPatterns(input: FocusInput, trainingRestSaid: boolean): stri
         );
       }
     }
-    const turn = turningPoint(months, s);
+    const turn = carbsSaid ? turningPoint(months, s) : null;
     if (turn !== null) {
       out.push(turn);
     }

@@ -25,6 +25,7 @@ import {
 } from './insightsBase.ts';
 import { carbsRow, energyRow, fatRow, kcalRow, preworkoutRow, proteinRow, sugarRow } from './insightRows.ts';
 import { buildFocus } from './insightFocus.ts';
+import type { ProcessingSummary } from './processing.ts';
 
 export {
   CARB_RANGE,
@@ -66,6 +67,8 @@ export function buildInsights(
   s: InsightSettings,
   period: Period,
   year: number,
+  /** Degree of processing of the period for "Das Wichtigste" (17.4); leave out when switched off. */
+  processing: ProcessingSummary | null = null,
 ): Insights | null {
   const days = allDays.filter(rates);
   if (days.length < MIN_DAYS) {
@@ -137,6 +140,7 @@ export function buildInsights(
     kcalPerDay: (eaten.kcal - target.kcal) / n,
     allDays,
     energy,
+    processing,
     rateMonth: (ds) => buildInsights(ds, s, 'month', year),
   });
   return { focus, rows };

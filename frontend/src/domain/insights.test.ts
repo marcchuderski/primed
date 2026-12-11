@@ -414,6 +414,69 @@ describe('buildInsights', () => {
   });
 });
 
+describe('"Das Wichtigste" by relevance (17.4, D-249)', () => {
+  /** A month of alternating training and rest days, 1st to `n`th. */
+  const monthDays = (n: number, pick: (i: number) => DayOpts = () => ({})) =>
+    Array.from({ length: n }, (_, i) => {
+      const date = `2026-11-${String(i + 1).padStart(2, '0')}`;
+      return i % 2 === 0 ? training(date, pick(i)) : rest(date, pick(i));
+    });
+  const highUpf = {
+    totalKcal: 60000,
+    ratedKcal: 58000,
+    sportKcal: 0,
+    minPct: 25,
+    procPct: 20,
+    upfPct: 55,
+    coveragePct: 95,
+    level: 'high' as const,
+  };
+
+  it('keeps pre-workout carbs out of a month when only a quarter of the sessions missed them', () => {
+    // 4 of 15 training days miss the checkpoint: the row says it, the summary does not.
+    const days = monthDays(30, (i) => (i % 8 === 0 ? { carbsBefore: 100 } : {}));
+    const r = buildInsights(days, withWeight, 'month', 2026);
+    expect(row(r, 'preworkout')?.tone).toBe('low');
+    expect(r?.focus.key).not.toBe('preworkout');
+    expect(r?.focus.headline).toBe('Starker Monat: 30 von 30 Tagen Primed.');
+    expect(r?.focus.sentences.join(' ')).not.toContain('Checkpoint');
+  });
+
+  it('still names pre-workout carbs in a month when half of the sessions missed them', () => {
+    const days = monthDays(16, (i) => (i % 4 === 0 ? { carbsBefore: 100 } : {}));
+    const r = buildInsights(days, withWeight, 'month', 2026);
+    expect(r?.focus.headline).toBe('Starker Monat, aber vor dem Training fehlen oft Kohlenhydrate.');
+  });
+
+  it('leads with a high processed share over a carb finding', () => {
+    const days = monthDays(16, (i) => (i % 4 === 0 ? { carbsBefore: 100 } : {}));
+    const r = buildInsights(days, withWeight, 'month', 2026, highUpf);
+    expect(r?.focus.key).toBe('processing');
+    expect(r?.focus.headline).toBe('Starker Monat, aber viel Hochverarbeitetes.');
+    expect(r?.focus.sentences[0]).toContain('55 % deiner Kalorien kamen aus hochverarbeiteten');
+    // The carb finding follows as the second sentence.
+    expect(r?.focus.sentences[1]).toContain('Checkpoint');
+  });
+
+  it('ranks missing protein above sugar in the week', () => {
+    const week = goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, protein: 70, sugar: 110 } }));
+    const r = buildInsights(week, withWeight, 'week', 2026);
+    expect(r?.focus.key).toBe('protein');
+    expect(r?.focus.headline).toBe('Protein fehlt.');
+  });
+
+  it('calls a period with many days off the target "durchwachsen"', () => {
+    const days = monthDays(10, () => ({ kcal: 3300 }));
+    const r = buildInsights(days, settings, 'month', 2026);
+    expect(r?.focus.headline).toMatch(/^Durchwachsener Monat: /);
+  });
+
+  it('ignores the processed share with too little data', () => {
+    const r = buildInsights(monthDays(10), withWeight, 'month', 2026, { ...highUpf, coveragePct: 30 });
+    expect(r?.focus.key).toBeNull();
+  });
+});
+
 describe('processingRow (17.2)', () => {
   const summary = {
     totalKcal: 2000,

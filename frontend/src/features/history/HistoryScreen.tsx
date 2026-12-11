@@ -212,8 +212,9 @@ export function HistoryScreen({
             },
             view,
             Number(history.today.slice(0, 4)),
+            settings.processingEnabled ? processing : null,
           ),
-    [settings, history, view],
+    [settings, history, view, processing],
   );
 
   const segment = (
