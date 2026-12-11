@@ -262,6 +262,7 @@ export function AiPhotoSheet(props: AiPhotoSheetProps) {
                         max={3000}
                         step={10}
                         unit="g"
+                        editable
                         onChange={setOwnWeight}
                       />
                     </div>

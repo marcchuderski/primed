@@ -197,7 +197,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.24 | Nacharbeit Tag wählen: Statusspalte nie leer, auch wenn ein Tag nicht geladen ist (D-223) | fertig |
 | 12.25 | „Das Wichtigste“ der Woche erst ab 4 erfassten Tagen, vorher ein Platzhalter („Trag weiter ein …“); Hinweis auf Gönnertag-Häufung erst ab 7 erfassten Tagen; Statistiken und Bilanz bleiben unverändert (D-230) | in Arbeit (umgesetzt, optisch noch nicht geprüft) |
 | 12.26 | Nacharbeit Aktivitätskarte Monat und Jahr: Fließtext „Anteil an …“ durch eine zweite Zeile aus Symbol, Label und Zahl ersetzen; oben Kalendertage, erfasst, nicht erfasst; darunter wie bisher Aktivität, Ruhe, Gönner; groß die absolute Zahl, rechts daneben deutlich kleiner der Anteil, unten bündig zur Zahl; `PersonRunning` optisch so groß wie die anderen Symbole | geplant (Fragen offen, BRIEFING §16 Punkt 15) |
-| 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus | geplant |
+| 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus (D-231) | in Arbeit (umgesetzt, optisch noch nicht geprüft) |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.4.0)
 
