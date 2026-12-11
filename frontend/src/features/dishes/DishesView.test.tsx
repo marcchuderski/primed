@@ -173,6 +173,18 @@ describe('Dishes UI', () => {
     });
   });
 
+  it('searches the archive by name (17.1)', async () => {
+    render(<DishesView />);
+    await userEvent.click(await screen.findByRole('button', { name: /Archiv/ }));
+    const search = await screen.findByRole('searchbox', { name: 'Gericht suchen' });
+    await userEvent.type(search, 'cur');
+    expect(screen.getByText('Curry')).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'Lasagne');
+    expect(screen.queryByText('Curry')).not.toBeInTheDocument();
+    expect(screen.getByText('Kein Gericht gefunden.')).toBeInTheDocument();
+  });
+
   it('discards the rest only after confirmation', async () => {
     render(<DishesView />);
     await userEvent.click(await screen.findByRole('button', { name: /Chili, 2,5 von 4/ }));

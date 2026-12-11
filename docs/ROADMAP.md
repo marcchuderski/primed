@@ -244,7 +244,7 @@ Wünsche vom 11.12.2026, vor Phase 13 (D-248).
 
 | ID | Item | Status |
 |---|---|---|
-| 17.1 | Gerichte: Suche im Archiv („Nochmal kochen“), filtert die Liste nach Namen | geplant |
+| 17.1 | Gerichte: Suche im Archiv („Nochmal kochen“), filtert die Liste nach Namen | fertig |
 | 17.2 | Verlauf: Verarbeitung als letztes Akkordeon in der Bilanzkarte statt eigener Karte (Aussage, Tipp, Quellen, Erklärung klein am Ende) | geplant |
 | 17.3 | Aktivitätskarte Monat und Jahr: Kalendertage erst ab dem Kontostart statt ab dem 1. des Zeitraums | geplant |
 | 17.4 | „Das Wichtigste“ nach Relevanz statt fester Reihenfolge: Bedeutung × Ausmaß, Monat und Jahr als Gesamturteil, Verarbeitung als Thema, „Vor dem Training“ in Monat und Jahr erst ab der Hälfte der Trainings; Texte vorher per Aufnahme freigeben (D-249) | geplant |

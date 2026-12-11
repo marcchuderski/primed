@@ -1,4 +1,4 @@
-import { ChevronRight, ChefHat } from 'lucide-react';
+import { ChevronRight, ChefHat, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { discardDish, fetchDish, fetchDishes, type Dish } from '../../api/dishes.ts';
 import { Button } from '../../components/Button/Button.tsx';
@@ -9,6 +9,7 @@ import { formatDecimal, formatInt } from '../../domain/format.ts';
 import { cookedText, leftText, unitText, unitValues } from './dishModel.ts';
 import { DishEditorSheet } from './DishEditorSheet.tsx';
 import styles from './DishesView.module.css';
+import searchStyles from '../add/AddSheet.module.css';
 import { LoadError } from '../../components/LoadError/LoadError.tsx';
 
 function PortionDots({ dish }: { dish: Dish }) {
@@ -40,6 +41,7 @@ export function DishesView() {
   const [dishes, setDishes] = useState<Dish[] | null>(null);
   const [archive, setArchive] = useState<Dish[] | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [editor, setEditor] = useState<Editor | null>(null);
   const [discarding, setDiscarding] = useState<Dish | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +76,10 @@ export function DishesView() {
         setError(e instanceof Error ? e.message : 'Gericht konnte nicht geladen werden.');
       });
   }
+
+  // Archive search (17.1): the API returns the whole archive, so the list is filtered here by name.
+  const needle = query.trim().toLocaleLowerCase('de');
+  const hits = (archive ?? []).filter((d) => d.name.toLocaleLowerCase('de').includes(needle));
 
   return (
     <>
@@ -164,6 +170,7 @@ export function DishesView() {
         className={styles['archiveLink']}
         aria-haspopup="dialog"
         onClick={() => {
+          setQuery('');
           setArchiveOpen(true);
         }}
       >
@@ -191,7 +198,26 @@ export function DishesView() {
         {archive !== null && archive.length === 0 && (
           <p className={styles['empty']}>Noch nichts im Archiv.</p>
         )}
-        {(archive ?? []).map((dish) => (
+        {archive !== null && archive.length > 0 && (
+          <label className={`${searchStyles['search'] ?? ''} ${styles['archiveSearch'] ?? ''}`}>
+            <Search size={18} strokeWidth={2.2} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Gericht suchen …"
+              aria-label="Gericht suchen"
+              autoComplete="off"
+              maxLength={60}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+              }}
+            />
+          </label>
+        )}
+        {archive !== null && archive.length > 0 && hits.length === 0 && (
+          <p className={styles['empty']}>Kein Gericht gefunden.</p>
+        )}
+        {hits.map((dish) => (
           <div key={dish.id} className={styles['archiveItem']}>
             <span className={styles['archiveTexts']}>
               <strong>{dish.name}</strong>

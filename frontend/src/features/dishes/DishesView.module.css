@@ -142,6 +142,11 @@
   font-size: 14px;
 }
 
+.archiveSearch {
+  flex: none;
+  margin-bottom: 4px;
+}
+
 .archiveItem {
   display: flex;
   justify-content: space-between;
