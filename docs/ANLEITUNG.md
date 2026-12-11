@@ -51,7 +51,7 @@ Danach einfach das Primed-Icon antippen. Ohne Internet zeigt die App „Keine Ve
 - Schlägt vor, was jetzt sinnvoll ist (z. B. großer oder kleiner Shake, proteinreiche Mahlzeit), anhand fester Regeln aus deinen offenen Werten und der Trainingszeit. Ohne KI.
 
 **Essen**
-- **Gerichte**: Meal Prep einmal mit Zutaten und Portionen anlegen, dann portionsweise eintragen. Aufgegessene Gerichte landen im Archiv und lassen sich „Nochmal kochen“.
+- **Gerichte**: Meal Prep einmal mit Zutaten anlegen und in Portionen teilen, dann portionsweise eintragen. Für Gerichte wie Nudelsalat „Nach Gewicht“ wählen: das fertige Gericht ohne Topf wiegen und beim Essen die entnommenen Gramm eintragen („Rest“ nimmt alles Übrige). Hast du etwas verschenkt oder ungewogen gegessen, stell im Gericht einfach ein, was noch übrig ist. Aufgegessene Gerichte landen im Archiv und lassen sich „Nochmal kochen“.
 - **Bibliothek**: deine Produkte, Richtwerte für Unverpacktes (z. B. Brötchen) und Zutaten, mit Suche und Filtern.
 
 **Verlauf**

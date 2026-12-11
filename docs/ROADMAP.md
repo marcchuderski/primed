@@ -232,11 +232,11 @@ Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile a
 | 14.4 | Eigene Produkte nachtragen: Export `scripts/sql/nova-own-foods.sql`, Zuordnung als JSON, `bin/nova-set.php` setzt die Gruppen und rechnet neu (D-244) | fertig (49 eigene Produkte am 11.12.2026 per SQL in phpMyAdmin gesetzt, Vorschläge von Claude, vom Nutzer freigegeben; danach 49 Tage: Abdeckung 66 → 96,1 %, NOVA-4-Anteil 54,6 → 60,9 %; offen bleiben 4.275 kcal aus 7 Gerichten mit Zutaten ohne Gruppe) |
 | 14.5 | Verlauf Jahr: Karte mit Monatsbilanz-Balken entfernen (Nutzerwunsch, D-245) | fertig |
 
-## Phase 15 – Gerichte: Portionen oder Teilmenge (Version 2.6.0)
+## Phase 15 – Gerichte: Portionen oder Teilmenge (Version 2.6.0, fertig)
 
 | ID | Item | Status |
 |---|---|---|
-| 15.1 | Gericht wahlweise „portionieren“ (wie bisher) oder „Gesamtmasse“ (z. B. Nudelsalat: beim Eintragen die entnommene Menge in g angeben); statt der Portions-Kacheln ein Balken für den Rest; Wechsel auch nachträglich (Rest portionieren oder Rest als Teilmasse entnehmen). Entwurf, Datenmodell und Migration vorher abstimmen | in Arbeit (Entwurf `design/proposals/gerichte-gewicht/` vorgelegt, Fragen F1–F5 offen) |
+| 15.1 | Gericht wahlweise „portionieren“ (wie bisher) oder „Gesamtmasse“ (z. B. Nudelsalat: beim Eintragen die entnommene Menge in g angeben); statt der Portions-Kacheln ein Balken für den Rest; Wechsel auch nachträglich (Rest portionieren oder Rest als Teilmasse entnehmen). Entwurf, Datenmodell und Migration vorher abstimmen | fertig (D-246, D-247; Migration 028; „Portionen | Nach Gewicht“ im Editor mit zwei Wertezeilen, Eintragen in g mit „Rest“, nach dem ersten Eintrag stellt der Editor den Rest ein) |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.7.0)
 

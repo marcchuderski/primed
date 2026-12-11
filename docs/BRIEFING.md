@@ -26,7 +26,7 @@ Nutzer: der Betreiber und einzelne Freunde. Jeder User hat eigene, getrennte Dat
 | Checkpoint | Zwischenziel „bis X Uhr Y % gegessen“, abgeleitet aus der Trainingszeit |
 | Eintrag | Ein gegessenes Lebensmittel bzw. eine Portion mit Menge und Uhrzeit |
 | Bibliothek | Wiederverwendbare Lebensmittel (Markenprodukte, Richtwerte, Zutaten) |
-| Gerichte | Meal-Prep-Gerichte mit verbleibenden Portionen (früher „Vorrat“, D-118); aufgegessene im Archiv |
+| Gerichte | Meal-Prep-Gerichte mit verbleibenden Portionen oder verbleibendem Gewicht (früher „Vorrat“, D-118, D-246); aufgegessene im Archiv |
 | Richtwert | Standard-Nährwert für Unverpacktes (z. B. Bäckerbrötchen), sichtbar markiert |
 | Im Rahmen | kcal-Ist innerhalb ±5 % des kcal-Solls |
 
@@ -143,6 +143,8 @@ Oben auf „Heute“: „Hey, [Display-Name].“ als Überschrift, darunter ein 
 - **Neues Gericht:** Name, Zutaten (Scan, Suche, Richtwert; Standard „ganze Packung“), Live-Summe.
 - **Zutat-Menge** (Screen 17): gleicher Einheiten-Umschalter wie beim Essen (g · ml · EL · TL · Packung), z. B. Öl „2 EL = 30 g“; Button „Zur Zutatenliste hinzufügen“. Zutaten speichern Menge + Einheit wie eingegeben und die umgerechnete Menge.
 - **Portionen:** gleichmäßige Aufteilung durch N, Werte pro Portion werden sofort angezeigt.
+- **Nach Gewicht (D-246):** statt Portionen „Nach Gewicht“ wählen und das fertige Gericht ohne Topf wiegen (Pflichtfeld, die Zutatensumme steht nur zum Vergleich daneben). Eingetragen wird die entnommene Menge in g (beim ersten Mal 100 g, danach die zuletzt entnommene Menge; Schnellwahl 100 · 200 · 300 g · „Rest“, nie mehr als übrig). In der Liste zeigt ein Balken den Rest, die Werte gelten pro 100 g. Der Editor zeigt in zwei Zeilen „Gesamt“ (bzw. „Rest“) und „pro 100 g“ bzw. „pro Portion“.
+- **Rest einstellen (D-246, D-247):** Sobald etwas eingetragen ist, stellt der Editor den Rest ein (übrige Portionen bzw. „Rest wiegt“). Weniger als berechnet heißt: der Unterschied ist weg (z. B. verschenkt), die Werte pro Portion/100 g bleiben. Mehr übrig oder ein Wechsel der Art verteilt den Rest neu („Rest portionieren“, „Rest wiegen“). Einträge behalten ihre Werte.
 - **Speichern** legt das Gericht unter **Gerichte** an, mit Zähler („3 von 4“). Der Zähler ergibt sich immer aus den eingetragenen Portionen.
 - Tap auf ein Gericht im Schnell-Eintrag öffnet die Menge (Standard 1 Portion, Schritte 0,5) mit Uhrzeit; Zähler sinkt entsprechend. **Halbe Portionen** sind möglich (Schritte von 0,5, z. B. „2,5 von 4“). Der Zähler fällt nie unter 0.
 - Wird ein Gericht-Eintrag gelöscht oder geändert, wird der Zähler korrigiert; ein archiviertes Gericht kehrt dabei bei Bedarf zu den Gerichten zurück.
@@ -294,4 +296,4 @@ Alle ursprünglich offenen Punkte wurden am 17.10.2026 mit dem Nutzer geklärt u
 14. ~~Heute als Gönnertag oder nicht gezählt in der Woche~~ – grauer Rahmen (D-233). Frage war: Strich als Füllstand (läuft) oder grauer Rahmen?
 15. ~~Aktivitätskarte (12.26)~~ – Kalendertage bis gestern, zwei Zeilen in Monat und Jahr, Woche unverändert (D-233). Frage war: Was zählt als „Kalendertag“ (bis gestern oder der ganze Zeitraum, heute dabei)? Gilt die neue Darstellung auch für die Woche? Bleibt im Jahr die Zeile „Ø … pro Woche“? Symbole für Kalendertage, erfasst, nicht erfasst.
 16. ~~Reihenfolge der Versionen~~ – Phase 15 und 16 nach Phase 13 und 14 (D-233). Frage war: Phase 15 (Teilmenge bei Gerichten) und 16 (Aufräumen) vor oder nach Phase 13 und 14?
-17. ~~Gerichte nach Gewicht (Phase 15)~~ – F1–F5 entschieden (D-246); offen nur noch die Darstellung der Werte (Tabelle oder zwei Zeilen).
+17. ~~Gerichte nach Gewicht (Phase 15)~~ – F1–F5 entschieden (D-246), Werte in zwei Zeilen (Variante B).

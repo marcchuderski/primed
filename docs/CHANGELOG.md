@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-11 – Version 2.6.0: Gerichte nach Gewicht (Phase 15)
+- 15.1: Gericht wahlweise „Portionen“ oder „Nach Gewicht“ (D-246, D-247). Nach Gewicht: Feld „Fertig gewogen“ (Pflicht, Zutatensumme zum Vergleich), Eintragen in g mit Schnellwahl 100 · 200 · 300 g · „Rest“, nie mehr als übrig, „Danach übrig“ mit Balken; beim ersten Mal 100 g, danach die zuletzt entnommene Menge. Liste: „1.240 von 1.850 g“ mit Balken, Werte pro 100 g; Hinzufügen-Sheet und Vorschläge kennen Gewichts-Gerichte.
+- Editor: Block „Aufteilen“ mit Segment, einer großen Eingabe und zwei Wertezeilen „Gesamt“/„Rest“ und „pro Portion“/„pro 100 g“ (Variante B, Entwurf `design/proposals/gerichte-gewicht/`); Erklärungen am Ende. Nach dem ersten Eintrag stellt der Editor den Rest ein: weniger zählt als weg (Werte pro Portion bleiben), mehr oder ein Wechsel der Art verteilt neu.
+- API: Migration `028_dish_weight.sql` (`dishes.split`, `weight_g`, `removed_share`, `portions_total` als DECIMAL(9,4) NULL, `entries.dish_share` mit Übernahme der bisherigen Einträge); `POST /dishes` mit `split` + `portions`/`weightG`, `PUT /dishes/{id}` mit `portionsLeft`/`weightLeftG`, `POST /entries/dish` mit `portions` oder `grams`. Verarbeitung von Gericht-Einträgen rechnet über den Anteil.
+- Behoben: Mengenfeld las Zahlen ab 1.000 nach −/+ oder Schnellwahl falsch („1.240“ als 1,24), jetzt `formatInput` ohne Tausenderpunkt.
+- Security Audit: Rescaling eines winzigen Rests begrenzt (422 statt 500). Werkzeug `npm run shots -- gerichte` (mit `OPEN=<Name>` der Editor).
+- Tests: PHPUnit 284, Vitest 422, Typecheck, ESLint, Prettier, PHPStan, PHPCS, Build grün; `npm audit`, `composer audit` 0.
+
 ## 2026-12-11 – Version 2.5.0: Verarbeitung (Phase 14)
 - Ergebnis 14.4: 49 eigene Produkte nachgetragen, Abdeckung 66 → 96,1 %, NOVA-4-Anteil 54,6 → 60,9 % (wie erwartet: die fehlenden Produkte waren überwiegend hochverarbeitet).
 - Keine Migration. Paket per `scripts/build-release.sh`.

@@ -216,9 +216,9 @@ Das Skript (`frontend/tools/screens.js`) läuft nur gegen DDEV oder localhost un
 | 07 | Produkt anlegen | Basis-Wahl, Stepper-Liste |
 | 08 | Tagesart | Tagesart, Trainingszeit, Dauer |
 | 09 | Vorschläge | regelbasiert |
-| 10 | Essen · Gerichte | Portionen, Archiv mit „Nochmal kochen“ |
+| 10 | Essen · Gerichte | Portionen oder Rest in g mit Balken (D-246), Archiv mit „Nochmal kochen“ |
 | 11 | Essen · Bibliothek | Produkte, Filter |
-| 12 | Meal Prep | Gericht anlegen, Portionen |
+| 12 | Meal Prep | Gericht anlegen; Block „Aufteilen“: Segment Portionen · Nach Gewicht, darunter die eine Eingabe groß mit Akzentrahmen (Portionen-Stepper bzw. „Fertig gewogen“/„Rest wiegt“ in g), dann zwei Wertezeilen „Gesamt“/„Rest“ und „pro Portion“/„pro 100 g“; Erklärungen am Ende (Entwurf `design/proposals/gerichte-gewicht/`, D-246) |
 | 13–15 | Verlauf | Woche, Monat, Jahr |
 | 16 | Menü | Profil, Darstellung, Einstellungen |
 | 19 | Tagesarten & Sollwerte | Protein-Standard, Tagesarten-Liste, „Neue Tagesart“, Hilfe |
