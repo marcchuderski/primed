@@ -202,7 +202,9 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.30 | Tagesart-Chip auf Heute mit `PersonRunning` statt `Dumbbell` wie im Entwurf `heute2.html` (BRIEFING §16 Punkt 13, D-233) | fertig |
 | 12.31 | Woche: heute als Gönnertag oder nicht gezählt mit grauem Rahmen statt Füllstand (BRIEFING §16 Punkt 14, D-233) | fertig (gleicher grauer Rahmen wie Gönnertage, per Test geprüft) |
 | 12.32 | Bilanzkarte und Zeile „Kalorien“: Einordnung gegen das Soll („im Soll“, „leicht unter Soll“, „über Soll“ …) statt „Defizit“/„Überschuss“; diese Wörter nur noch in der Energiebilanz gegen den Verbrauch (D-238) | fertig |
-| 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus (D-231) | in Arbeit (umgesetzt, optisch noch nicht geprüft) |
+| 12.33 | Jahr: Kacheln (Primed-Tage, im Rahmen o. darunter, über Soll) und Monatsbalken gehören zusammen, nicht in getrennten Karten (Wunsch vom 11.12.) | geplant (Entwurf zur Freigabe) |
+| 12.34 | „Das Wichtigste“ und Jahresbilanz: Durchschnitte und Zusatzzeilen (Ø Aktivitätstage, Ø Protein, Gönnertage mit Ø, nicht mitgezählt) sinnvoll gruppieren, Doppelungen mit der Aktivitätskarte prüfen (Wunsch vom 11.12.) | geplant (Entwurf zur Freigabe) |
+| 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus (D-231) | fertig (per Test geprüft; Aufnahme braucht die KI-Freigabe für `demo` in der lokalen `.env`) |
 
 Reihenfolge nach Phase 12 (D-237): 16 → 14 → 15 → 13. Die Nummern bleiben, damit Verweise stimmen.
 
