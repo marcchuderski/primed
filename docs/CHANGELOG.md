@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-11 – Version 2.6.0: Gerichte nach Gewicht (Phase 15)
+- Live seit 2026-12-11 (Paket `release-2.6.0-b8becad`), mit den Migrationen 026, 027 und 028; damit sind auch 2.3.0 bis 2.5.0 live.
 - 15.1: Gericht wahlweise „Portionen“ oder „Nach Gewicht“ (D-246, D-247). Nach Gewicht: Feld „Fertig gewogen“ (Pflicht, Zutatensumme zum Vergleich), Eintragen in g mit Schnellwahl 100 · 200 · 300 g · „Rest“, nie mehr als übrig, „Danach übrig“ mit Balken; beim ersten Mal 100 g, danach die zuletzt entnommene Menge. Liste: „1.240 von 1.850 g“ mit Balken, Werte pro 100 g; Hinzufügen-Sheet und Vorschläge kennen Gewichts-Gerichte.
 - Editor: Block „Aufteilen“ mit Segment, einer großen Eingabe und zwei Wertezeilen „Gesamt“/„Rest“ und „pro Portion“/„pro 100 g“ (Variante B, Entwurf `design/proposals/gerichte-gewicht/`); Erklärungen am Ende. Nach dem ersten Eintrag stellt der Editor den Rest ein: weniger zählt als weg (Werte pro Portion bleiben), mehr oder ein Wechsel der Art verteilt neu.
 - API: Migration `028_dish_weight.sql` (`dishes.split`, `weight_g`, `removed_share`, `portions_total` als DECIMAL(9,4) NULL, `entries.dish_share` mit Übernahme der bisherigen Einträge); `POST /dishes` mit `split` + `portions`/`weightG`, `PUT /dishes/{id}` mit `portionsLeft`/`weightLeftG`, `POST /entries/dish` mit `portions` oder `grams`. Verarbeitung von Gericht-Einträgen rechnet über den Anteil.
@@ -10,7 +11,7 @@
 
 ## 2026-12-11 – Version 2.5.0: Verarbeitung (Phase 14)
 - Ergebnis 14.4: 49 eigene Produkte nachgetragen, Abdeckung 66 → 96,1 %, NOVA-4-Anteil 54,6 → 60,9 % (wie erwartet: die fehlenden Produkte waren überwiegend hochverarbeitet).
-- Keine Migration. Paket per `scripts/build-release.sh`. Live seit 2026-12-11, zusammen mit den Migrationen 026 und 027.
+- Keine Migration. Paket per `scripts/build-release.sh`.
 - 14.3: Verarbeitungs-Karte zeigt „Woher die X % kommen“: die drei größten hochverarbeiteten Quellen des Zeitraums mit ihrem Anteil an den bewerteten kcal (die Anteile ergeben zusammen höchstens die X %). `GET /v1/history` liefert dafür je Tag `upfSources` (Name, NOVA-4-kcal); gezählt werden dieselben Tage wie beim Anteil. Hinweistexte nennen die eigene Angabe im Produkt (D-244). Tests: PHPUnit 280, Vitest 406.
 - 14.2: Produktformular mit Feld „Verarbeitung“ (unbekannt, gering, mittel, hoch; NOVA 1, 2–3, 4) und einer Zeile Erklärung zur Auswahl, auch zum Korrigieren von Open-Food-Facts- und KI-Werten. Eine geänderte Gruppe (oder der Wechsel zu/von Supplements) rechnet die Verarbeitung aller früheren Einträge, der Gerichte mit dem Produkt und deren Einträge neu; die Nährwerte bleiben Schnappschuss (D-244). Neu: `api/src/Food/ProcessingRefresh.php`; Werkzeug `npm run shots -- produkt`. Tests: PHPUnit 277, Vitest 405.
 - 14.4: CLI `bin/nova-set.php <datei.json> [--apply]` setzt NOVA-Gruppen eigener Produkte aus einer geprüften Liste und rechnet die Vergangenheit neu; ohne `--apply` nur Probelauf, Name muss zur ID passen, fremde IDs werden übersprungen. Liegt im Release-Paket.
