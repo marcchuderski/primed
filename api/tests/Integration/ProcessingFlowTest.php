@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Primed\Tests\Integration;
 
+use Primed\Food\NovaImport;
 use Primed\Food\ProcessingBackfill;
 use Primed\Food\ProcessingRefresh;
 
@@ -214,6 +215,64 @@ final class ProcessingFlowTest extends ApiTestCase
                 + ['novaGroup' => $value]);
             self::assertSame(422, $response->status, (string) json_encode($value));
         }
+    }
+
+    public function testNovaImportChecksNamesAndRunsDryFirst(): void
+    {
+        $doener = $this->createFood('Döner', 'meals', null);
+        $cake = $this->createFood('Zupfkuchen', 'snacks', null);
+        $this->entry(['foodId' => $doener, 'amount' => 100, 'unit' => 'g']);
+        $input = NovaImport::parse((string) json_encode(['userId' => $this->userIdOf('marcch'), 'foods' => [
+            ['id' => $doener, 'name' => 'Döner', 'nova' => 4],
+            ['id' => $cake, 'name' => 'Apfelkuchen', 'nova' => 4],
+            ['id' => 999999, 'name' => 'Gibt es nicht', 'nova' => 1],
+        ]]));
+        $import = new NovaImport($this->pdo, new ProcessingRefresh($this->pdo));
+        $lines = [];
+        $log = static function (string $line) use (&$lines): void {
+            $lines[] = $line;
+        };
+
+        $dry = $import->apply($input['userId'], $input['foods'], true, $log);
+        self::assertSame(['changed' => 1, 'unchanged' => 0, 'skipped' => 2], $dry);
+        self::assertSame(0.0, $this->processingOf('2026-10-20')['upf']);
+        self::assertContains('#' . $doener . ' Döner: unbekannt → NOVA 4', $lines);
+
+        $import->apply($input['userId'], $input['foods'], false, $log);
+        self::assertSame(500.0, $this->processingOf('2026-10-20')['upf']);
+        $again = $import->apply($input['userId'], $input['foods'], false, $log);
+        self::assertSame(['changed' => 0, 'unchanged' => 1, 'skipped' => 2], $again);
+
+        // Another user's id list touches nothing of ours.
+        $foreign = [['id' => $doener, 'name' => 'Döner', 'nova' => 1]];
+        $other = $import->apply($this->userIdOf('freund'), $foreign, false, $log);
+        self::assertSame(1, $other['skipped']);
+        self::assertSame(500.0, $this->processingOf('2026-10-20')['upf']);
+    }
+
+    public function testNovaImportRejectsBadFiles(): void
+    {
+        $bad = [
+            'kein json',
+            '{"foods": []}',
+            '{"userId": 1, "foods": {"a": 1}}',
+            '{"userId": 1, "foods": [{"id": 1, "name": "X", "nova": 5}]}',
+            '{"userId": 1, "foods": [{"id": 1, "name": "X", "nova": "4"}]}',
+            '{"userId": 1, "foods": [{"id": 1, "nova": 4}]}',
+            '{"userId": 1, "foods": [{"id": 1, "name": "X"}]}',
+        ];
+        foreach ($bad as $json) {
+            try {
+                NovaImport::parse($json);
+                self::fail('accepted: ' . $json);
+            } catch (\InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+        self::assertSame(
+            ['userId' => 1, 'foods' => [['id' => 2, 'name' => 'X', 'nova' => null]]],
+            NovaImport::parse('{"userId": 1, "foods": [{"id": 2, "name": "X", "nova": null}]}'),
+        );
     }
 
     private function userIdOf(string $username): int
