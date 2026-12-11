@@ -11,6 +11,16 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.4.0',
+    date: '2026-12-11',
+    changes: [
+      'Körperdaten aufgeräumt: drei Gruppen, keine Schalter mehr, ein leeres Feld heißt keine Angabe',
+      'Größe und Geburtsjahr lassen sich eintippen wie das Gewicht',
+      'Shakes aufgeräumt: Flüssigkeiten als Liste mit ihren Kalorien, Vorschläge nach Protein, Kalorien und Uhrzeit sortiert',
+      'Erklärungen stehen gesammelt am Ende der Seite',
+    ],
+  },
+  {
     version: '2.3.0',
     date: '2026-12-11',
     changes: [
