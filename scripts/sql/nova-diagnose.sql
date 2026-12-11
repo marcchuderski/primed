@@ -6,6 +6,21 @@
 SET @uid = (SELECT id FROM users WHERE username = 'dein-username');
 SET @days = 90;
 
+-- 0) Check: which user was found, and how many entries they have in the period.
+--    If user_id is NULL, the username above does not match; the list below shows the names in the database.
+SELECT
+    @uid                                                                 AS user_id,
+    (SELECT COUNT(*) FROM entries WHERE user_id = @uid)                  AS eintraege_gesamt,
+    (SELECT COUNT(*) FROM entries WHERE user_id = @uid
+        AND date >= CURDATE() - INTERVAL @days DAY)                      AS eintraege_zeitraum,
+    (SELECT MIN(date) FROM entries WHERE user_id = @uid)                 AS erster_tag,
+    (SELECT MAX(date) FROM entries WHERE user_id = @uid)                 AS letzter_tag;
+
+SELECT u.id, u.username, COUNT(e.id) AS eintraege
+FROM users u
+LEFT JOIN entries e ON e.user_id = u.id
+GROUP BY u.id, u.username;
+
 -- 1) Overview of the period: kcal by group, unknown kcal, NOVA-4 share and coverage.
 SELECT
     COUNT(DISTINCT e.date)                                               AS tage,
