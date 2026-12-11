@@ -250,6 +250,9 @@ Wünsche vom 11.12.2026, vor Phase 13 (D-248).
 | 17.4 | „Das Wichtigste“ nach Relevanz statt fester Reihenfolge: Bedeutung × Ausmaß, Monat und Jahr als Gesamturteil, Verarbeitung als Thema, „Vor dem Training“ in Monat und Jahr erst ab der Hälfte der Trainings; Texte vorher per Aufnahme freigeben (D-249) | fertig (Aufbau mit dem Nutzer abgestimmt: fünf Stufen, „Start in den Monat“, ein Absatz je Thema ohne Doppelungen und Verweise, ein positiver Satz; Texte im Demo-Konto geprüft) |
 | 17.5 | Verlauf Jahr: Strich-Legende entfernen (nur noch unter dem Monatskalender) | fertig |
 | 17.7 | Fehler KI-Foto: Gewicht bei „Ich gebe an“ ließ sich nicht sichtbar eintippen; die Eingabefeld-Optik des Formulars (Rahmen, Innenabstand) lag auch auf der Zahl des Steppers, getippte Ziffern waren abgeschnitten (seit 12.27) | fertig (Regel nur noch für die eigenen Felder, im Browser mit Touch-Emulation geprüft) |
+| 17.8 | Bewertungszeilen feiner: Vor dem Training 4 Stufen, Protein 4 Stufen mit Untergrenze 1,6 g/kg beim Ziel „abnehmen“, Kohlenhydrate 4, Zucker 4, Fett 5 Stufen, Tipp je Stufe, Erklärungen nach Ziel (D-250) | geplant |
+| 17.9 | Aktivitätskarte: Woche in Stufen (ruhig 1–2, ausgewogen 3–4, hoch 5, sehr viel ab 6), Hinweis ab 4 Trainingstagen am Stück, feinere Stufen in Monat und Jahr (D-250) | geplant |
+| 17.10 | „Das Wichtigste“: ein Satz zum Vergleich mit dem Vorzeitraum, nur bei deutlicher Änderung; Woche und Jahr laden den Vorzeitraum dafür nach (D-250) | geplant |
 | 17.6 | Tests, Security Audit, Doku, Changelog, Release 2.7.0 | geplant |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.8.0)
