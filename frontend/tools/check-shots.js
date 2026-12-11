@@ -1,7 +1,8 @@
 // Screenshots for the visual check against the approved drafts (not the reference screens, see screens.js):
 // logs in with the local demo account and saves full-page PNGs of the chosen views to frontend/shots/ (gitignored).
 // Usage (from frontend/): npm run shots -- woche monat jahr        Views: heute gestern ki woche woche-prev monat monat-prev jahr … produkt
-//   koerperdaten shakes hinzufuegen suche (SEARCH=<text>, default Banane)
+//   koerperdaten shakes hinzufuegen suche (SEARCH=<text>, default Banane) gerichte (Essen › Gerichte; OPEN=<Name>
+//   opens the editor of a dish, with hinzufuegen OPEN=<Name> the quantity sheet of a dish)
 // Drafts: npm run shots -- design/proposals/<name>/<file>.html (path from the repo root, desktop width, no login).
 // Options: OPEN=<name> taps the button whose name starts with it (e.g. an accordion) before the shot,
 // THEME=light|dark (default dark), PRIMED_URL (default http://localhost:5173, the Vite dev server).
@@ -44,6 +45,7 @@ const VIEWS = [
   'hinzufuegen',
   'suche',
   'produkt',
+  'gerichte',
 ];
 // Settings pages reached from the menu (16.1, 16.2).
 const PAGES = { koerperdaten: /^Körperdaten/, shakes: /^Shakes/ };
@@ -136,6 +138,9 @@ try {
             .getByRole('searchbox', { name: 'Lebensmittel suchen' })
             .fill(process.env.SEARCH ?? 'Banane');
         }
+      } else if (view === 'gerichte') {
+        await page.getByRole('button', { name: 'Essen', exact: true }).first().click();
+        await page.getByRole('button', { name: /Neues Gericht kochen/ }).waitFor();
       } else if (view in PAGES) {
         await page.getByRole('button', { name: 'Menü', exact: true }).click();
         await page.getByRole('button', { name: PAGES[view] }).click();
