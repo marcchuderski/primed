@@ -18,6 +18,7 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 ## Lokal (DDEV)
 
 - Demo-Konto für Aufnahmen und optische Prüfung: Benutzer `demo`, nur in der lokalen DDEV-Datenbank. Zugangsdaten stehen in `.env.local` im Projektordner (`PRIMED_DEMO_USER`, `PRIMED_DEMO_PASSWORD`, per `.gitignore` ausgeschlossen, nie committen). Aufnahmen: `set -a; source ../.env.local; set +a; npm run screens` in `frontend/` (D-210).
+- Aufnahmen für die optische Prüfung gegen Entwürfe: `npm run shots -- woche monat jahr` in `frontend/` (Ansichten: heute, woche, woche-prev, monat, monat-prev, jahr; `THEME=light` optional), gegen den Vite-Dev-Server, Bilder in `frontend/shots/` (gitignored), Zugangsdaten aus `.env.local` (D-235).
 - Passwort lokal ändern, ohne verdeckte Eingabe: `ddev exec -s web "cd api && php -r '\$a = require \"bin/cli-bootstrap.php\"; \$a->resetPassword(\"demo\", \"<passwort>\");'"`. Auf dem Server immer `bin/user-password.php` verwenden.
 
 ## Erster Deploy-Check (einmalig, vor der Freigabe an Freunde)

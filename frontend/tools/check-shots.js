@@ -1,0 +1,87 @@
+// Screenshots for the visual check against the approved drafts (not the reference screens, see screens.js):
+// logs in with the local demo account and saves full-page PNGs of the chosen views to frontend/shots/ (gitignored).
+// Usage (from frontend/): npm run shots -- woche monat jahr        Views: heute woche woche-prev monat monat-prev jahr
+// Options: THEME=light|dark (default dark), PRIMED_URL (default http://localhost:5173, the Vite dev server).
+// Credentials come from the environment or ../.env.local (PRIMED_DEMO_USER, PRIMED_DEMO_PASSWORD), never the repo.
+// Only local URLs are allowed, so real accounts and data never end up in a screenshot.
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ENV_FILE = join(HERE, '..', '..', '.env.local');
+if (existsSync(ENV_FILE)) {
+  for (const line of readFileSync(ENV_FILE, 'utf8').split('\n')) {
+    const m = /^([A-Z_]+)=(.*)$/.exec(line.trim());
+    if (m && process.env[m[1]] === undefined) {
+      process.env[m[1]] = m[2];
+    }
+  }
+}
+
+const BASE = process.env.PRIMED_URL ?? 'http://localhost:5173';
+const USER = process.env.PRIMED_DEMO_USER;
+const PASSWORD = process.env.PRIMED_DEMO_PASSWORD;
+const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const THEME = process.env.THEME === 'light' ? 'light' : 'dark';
+const OUT = join(HERE, '..', 'shots');
+const VIEWS = ['heute', 'woche', 'woche-prev', 'monat', 'monat-prev', 'jahr'];
+
+const host = new URL(BASE).hostname;
+if (!(host.endsWith('.ddev.site') || host === 'localhost' || host === '127.0.0.1')) {
+  console.error(`Nur lokale Adressen erlaubt (DDEV oder localhost), nicht ${host}.`);
+  process.exit(1);
+}
+if (!USER || !PASSWORD) {
+  console.error('PRIMED_DEMO_USER und PRIMED_DEMO_PASSWORD fehlen (.env.local, siehe docs/DEPLOYMENT.md „Lokal“).');
+  process.exit(1);
+}
+const views = process.argv.slice(2);
+const unknown = views.filter((v) => !VIEWS.includes(v));
+if (views.length === 0 || unknown.length > 0) {
+  console.error(`Ansichten angeben: ${VIEWS.join(' ')}`);
+  process.exit(1);
+}
+
+mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+try {
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    colorScheme: THEME,
+    locale: 'de-DE',
+    timezoneId: 'Europe/Berlin',
+    ignoreHTTPSErrors: host.endsWith('.ddev.site'),
+  });
+  const page = await ctx.newPage();
+  const add = page.getByRole('button', { name: 'Hinzufügen', exact: true });
+  const loginButton = page.getByRole('button', { name: 'Einloggen' });
+  await page.goto(BASE);
+  await add.or(loginButton).first().waitFor();
+  if (await loginButton.isVisible()) {
+    await page.getByLabel('Username').fill(USER);
+    await page.getByLabel('Passwort').fill(PASSWORD);
+    await loginButton.click();
+    await add.waitFor();
+  }
+  for (const view of views) {
+    await page.goto(BASE);
+    await add.waitFor();
+    if (view !== 'heute') {
+      await page.getByRole('button', { name: 'Verlauf', exact: true }).first().click();
+      await page.getByRole('button', { name: 'Woche' }).waitFor();
+      if (view.startsWith('monat')) await page.getByRole('button', { name: 'Monat' }).click();
+      if (view === 'jahr') await page.getByRole('button', { name: 'Jahr' }).click();
+      if (view === 'monat-prev') await page.getByRole('button', { name: /Vorheriger Monat/ }).click();
+      if (view === 'woche-prev') await page.getByRole('button', { name: 'Vorherige Woche' }).click();
+    }
+    await page.waitForTimeout(1500);
+    const file = join(OUT, `${view}-${THEME}.png`);
+    await page.screenshot({ path: file, fullPage: true });
+    console.log(file);
+  }
+} finally {
+  await browser.close();
+}

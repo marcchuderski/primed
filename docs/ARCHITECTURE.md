@@ -48,7 +48,7 @@ Stand: 17.10.2026 · Entwurf vor Implementierung. Wird von Claude Code laufend a
 ├── design/               Design-Richtlinien, Tokens, Kitchen Sink, Screens (PNG-Aufnahmen der App, D-210), Entwürfe, Brand-Assets
 ├── frontend/
 │   ├── public/           Icons, Manifest, Schriften
-│   ├── tools/            Build-Plugins (PWA, Theme-Init), `screens.js` (Referenz-Aufnahmen per Playwright, nur lokal, D-210)
+│   ├── tools/            Build-Plugins (PWA, Theme-Init), `screens.js` (Referenz-Aufnahmen per Playwright, nur lokal, D-210; `check-shots.js` Aufnahmen für die optische Prüfung, D-235)
 │   └── src/
 │       ├── domain/       reine Fachlogik + Tests (Sollwerte, Checkpoints, Shake-Regeln, Bewertung, Bilanzen)
 │       ├── api/          typisierter API-Client (client.ts: fetch, CSRF-Header, ApiError; auth.ts; days.ts mit Laufzeit-Prüfung der Antworten)
