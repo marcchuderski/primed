@@ -1,7 +1,9 @@
 import type { Dish, DishIngredient } from '../../api/dishes.ts';
 import type { Food, FoodType } from '../../api/foods.ts';
 import { nutrientsFor, type PerBasis } from '../../domain/foodAmounts.ts';
-import type { Basis, Unit } from '../../domain/units.ts';
+import { formatDecimal, formatInt } from '../../domain/format.ts';
+import type { DishSplit } from '../../domain/dishSplit.ts';
+import { toQuantity, type Basis, type Unit } from '../../domain/units.ts';
 
 export type FoodUnit = Exclude<Unit, 'portion'>;
 
@@ -115,6 +117,26 @@ export function perPortion(total: PerBasis, portions: number): PerBasis {
   };
 }
 
+/** "3 von 4" or "1.240 von 1.850 g" (D-246). */
+export function leftText(
+  dish: Pick<Dish, 'split' | 'portionsLeft' | 'portionsTotal' | 'weightLeftG' | 'weightG'>,
+): string {
+  return dish.split === 'weight'
+    ? `${formatInt(dish.weightLeftG ?? 0)} von ${formatInt(dish.weightG ?? 0)} g`
+    : // After a later switch the whole dish is rarely a half step (D-246): shown rounded to one.
+      `${formatDecimal(dish.portionsLeft ?? 0)} von ${formatDecimal(Math.round((dish.portionsTotal ?? 0) * 2) / 2)}`;
+}
+
+/** "pro Portion" or "pro 100 g". */
+export function unitText(dish: Pick<Dish, 'split'>): string {
+  return dish.split === 'weight' ? 'pro 100 g' : 'pro Portion';
+}
+
+/** Values of one portion or of 100 g. */
+export function unitValues(dish: Pick<Dish, 'perPortion' | 'per100g'>): PerBasis {
+  return dish.perPortion ?? dish.per100g ?? { kcal: 0, protein: 0, carbs: 0, sugar: 0, fat: 0 };
+}
+
 const cookedDate = new Intl.DateTimeFormat('de-DE', {
   weekday: 'short',
   day: '2-digit',
@@ -130,8 +152,25 @@ export function cookedText(dish: Pick<Dish, 'cookedOn'>): string {
 /** The dish editor as typed, also kept as a draft on the device (D-192). */
 export interface DishForm {
   name: string;
+  /** Portions or by weight (D-246); missing in drafts from before 2.6.0. */
+  split?: DishSplit;
+  /** Whole dish, or what is left once something was eaten (F3). */
   portions: number;
+  /** Grams as typed: the cooked dish, or the rest; empty until weighed (F2). */
+  weight?: string;
   ingredients: EditorIngredient[];
+}
+
+/** Grams of an ingredient (ml counted as g); null for pieces without a weight. */
+export function ingredientGrams(i: EditorIngredient): number | null {
+  if (i.basis === 'per_unit') {
+    return null;
+  }
+  try {
+    return toQuantity(i.basis, i.unit, i.amount, i.packageAmount, i.pieceWeight);
+  } catch {
+    return null;
+  }
 }
 
 const FORM_UNITS: readonly string[] = ['g', 'ml', 'el', 'tl', 'packung', 'stueck'];
@@ -175,6 +214,8 @@ export function isDishForm(data: unknown): data is DishForm {
     typeof d['name'] === 'string' &&
     d['name'].length <= 120 &&
     finite(d['portions']) &&
+    (d['split'] === undefined || d['split'] === 'portions' || d['split'] === 'weight') &&
+    (d['weight'] === undefined || (typeof d['weight'] === 'string' && d['weight'].length <= 8)) &&
     Array.isArray(list) &&
     list.length <= 40 &&
     list.every(isEditorIngredient)

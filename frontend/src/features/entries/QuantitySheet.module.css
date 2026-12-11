@@ -320,3 +320,54 @@
   color: var(--accent-text);
   font: 700 14px var(--font-text);
 }
+
+/* Dishes by weight (D-246): what is left after this entry, inside the card. */
+.rest {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+.restLine {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.restLine span {
+  color: var(--text-muted);
+}
+
+.restBar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bar-track);
+}
+
+.restBar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* Explanations collected at the end: small, muted, set off by a line (DESIGN.md, 12.35). */
+.notes {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.notes b {
+  font-weight: 600;
+  color: var(--text);
+}

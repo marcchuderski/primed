@@ -6,7 +6,8 @@ import { Sheet } from '../../components/Sheet/Sheet.tsx';
 import { selectOnFocus } from '../../components/selectOnFocus.ts';
 import { TimeWheel } from '../../components/Wheel/TimeWheel.tsx';
 import { markerPercent, type Checkpoint } from '../../domain/checkpoint.ts';
-import { formatDecimal, formatInt } from '../../domain/format.ts';
+import { gramChips } from '../../domain/dishSplit.ts';
+import { formatDecimal, formatInput, formatInt } from '../../domain/format.ts';
 import { formatClock, roundUpToQuarterHour, berlinWallMinute, MINUTES_PER_DAY } from '../../domain/time.ts';
 import type { Macros, Targets } from '../../domain/types.ts';
 import {
@@ -36,6 +37,11 @@ export interface QuantityFood {
   nutrientsFor: (amount: number, unit: Unit) => EntryNutrients | null;
   /** Units shown in the switcher; default depends on the basis (dishes: portions only). */
   switcher?: Unit[] | undefined;
+  /**
+   * Dishes by weight (D-246): grams left of the whole dish. Quick picks up to the rest plus "Rest", never more than
+   * is left, and "Danach übrig" with a bar.
+   */
+  rest?: { leftG: number; totalG: number } | undefined;
 }
 
 interface QuantitySheetProps {
@@ -82,32 +88,39 @@ export function QuantitySheet({
   forDay,
 }: QuantitySheetProps) {
   const [unit, setUnit] = useState<Unit>(initial.unit);
-  const [text, setText] = useState(formatDecimal(initial.amount));
+  const [text, setText] = useState(formatInput(initial.amount));
   const [timeMin, setTimeMin] = useState(initial.timeMin);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const rest = food.rest;
   const amount = parseAmount(text);
+  const tooMuch = rest !== undefined && amount !== null && amount > rest.leftG + 0.5;
   const nutrients = amount === null ? null : food.nutrientsFor(amount, unit);
+  const chips = rest === undefined ? quickAmounts(unit) : gramChips(rest.leftG);
   const pieceWeight = food.pieceWeight ?? null;
   const switcher = food.switcher ?? switcherUnits(food.basis, pieceWeight);
   const isEntry = mode !== 'ingredient';
   const base = baseUnit(food.basis);
 
   function setAmount(value: number) {
-    const clamped = Math.min(MAX_AMOUNT, Math.max(minAmount(unit), Math.round(value * 100) / 100));
-    setText(formatDecimal(clamped));
+    const max = rest === undefined ? MAX_AMOUNT : Math.max(minAmount(unit), rest.leftG);
+    const clamped = Math.min(max, Math.max(minAmount(unit), Math.round(value * 100) / 100));
+    setText(formatInput(clamped));
   }
 
   function changeUnit(next: Unit) {
     setUnit(next);
     // One piece, like the prefill of new foods; other units start at their first chip.
-    setText(formatDecimal(next === 'stueck' ? 1 : (quickAmounts(next)[0] ?? 1)));
+    setText(formatInput(next === 'stueck' ? 1 : (quickAmounts(next)[0] ?? 1)));
   }
 
   async function submit() {
     if (amount === null) {
       setError('Bitte gib eine Menge größer 0 ein.');
+      return;
+    }
+    if (tooMuch) {
       return;
     }
     setBusy(true);
@@ -204,7 +217,7 @@ export function QuantitySheet({
         </div>
 
         <div className={styles['chips']} role="group" aria-label="Schnellwahl">
-          {quickAmounts(unit).map((q) => (
+          {chips.map((q) => (
             <button
               key={q}
               type="button"
@@ -217,6 +230,18 @@ export function QuantitySheet({
               {formatDecimal(q)} {unitLabel(unit, q)}
             </button>
           ))}
+          {rest !== undefined && (
+            <button
+              type="button"
+              className={styles['chip']}
+              aria-pressed={amount !== null && Math.abs(amount - rest.leftG) < 0.5}
+              onClick={() => {
+                setText(formatInput(rest.leftG));
+              }}
+            >
+              Rest
+            </button>
+          )}
         </div>
 
         <div className={styles['nutrients']}>
@@ -237,6 +262,24 @@ export function QuantitySheet({
             <span>Fett</span>
           </span>
         </div>
+
+        {rest !== undefined && (
+          <div className={styles['rest']}>
+            <span className={styles['restLine']}>
+              <span>Danach übrig</span>
+              <strong>
+                {formatInt(Math.max(0, rest.leftG - (amount ?? 0)))} von {formatInt(rest.totalG)} g
+              </strong>
+            </span>
+            <span className={styles['restBar']} aria-hidden="true">
+              <span
+                style={{
+                  width: `${String(rest.totalG > 0 ? Math.max(0, Math.min(100, ((rest.leftG - (amount ?? 0)) / rest.totalG) * 100)) : 0)}%`,
+                }}
+              />
+            </span>
+          </div>
+        )}
       </div>
 
       {isEntry && (
@@ -324,12 +367,18 @@ export function QuantitySheet({
         </>
       )}
 
-      {error !== null && (
+      {(error !== null || tooMuch) && (
         <p className={styles['error']} role="alert">
-          {error}
+          {tooMuch ? `Es sind nur noch ${formatInt(rest.leftG)} g übrig.` : error}
         </p>
       )}
-      <Button size="large" block busy={busy} disabled={amount === null} onClick={() => void submit()}>
+      <Button
+        size="large"
+        block
+        busy={busy}
+        disabled={amount === null || tooMuch}
+        onClick={() => void submit()}
+      >
         {mode === 'ingredient'
           ? onDelete === undefined
             ? 'Zur Zutatenliste hinzufügen'
@@ -342,6 +391,12 @@ export function QuantitySheet({
         <button type="button" className={styles['deleteLink']} onClick={onDelete}>
           {mode === 'ingredient' ? 'Zutat entfernen' : 'Eintrag löschen'}
         </button>
+      )}
+      {rest !== undefined && (
+        <p className={styles['notes']}>
+          <b>Menge:</b> antippen und eintippen oder mit − und + in 10-g-Schritten. Mehr als der Rest geht
+          nicht; „Rest“ trägt genau das Übrige ein.
+        </p>
       )}
     </Sheet>
   );

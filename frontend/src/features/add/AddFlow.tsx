@@ -3,7 +3,7 @@ import type { AiStatus, Day } from '../../api/days.ts';
 import type { Checkpoint } from '../../domain/checkpoint.ts';
 import { AiPhotoSheet } from '../ai/AiPhotoSheet.tsx';
 import { createEntry, createShakeEntry, fetchShakes, type Entry, type Shake } from '../../api/entries.ts';
-import { fetchDishes, logDishPortion, type Dish } from '../../api/dishes.ts';
+import { fetchDishes, logDishEntry, type Dish } from '../../api/dishes.ts';
 import {
   adoptReference,
   createFood,
@@ -14,12 +14,12 @@ import {
   type OffProduct,
 } from '../../api/foods.ts';
 import { categoryLabel, displayName } from '../../domain/categories.ts';
-import { formatDecimal } from '../../domain/format.ts';
 import { defaultAmount, nutrientsFor } from '../../domain/foodAmounts.ts';
 import { berlinWallMinute, formatClock, MINUTES_PER_DAY, roundUpToQuarterHour } from '../../domain/time.ts';
 import type { Macros } from '../../domain/types.ts';
 import { allowedUnits, basisLabel } from '../../domain/units.ts';
-import { cookedText } from '../dishes/dishModel.ts';
+import { cookedText, leftText } from '../dishes/dishModel.ts';
+import { defaultGrams } from '../../domain/dishSplit.ts';
 import { DishEditorSheet } from '../dishes/DishEditorSheet.tsx';
 import { QuantitySheet, type QuantityFood } from '../entries/QuantitySheet.tsx';
 import { ProductSheet } from '../foods/ProductSheet.tsx';
@@ -282,27 +282,15 @@ export function AddFlow({
         <QuantitySheet
           open
           mode="add"
-          food={{
-            name: view.dish.name,
-            subtitle: `${cookedText(view.dish)} · ${formatDecimal(view.dish.portionsLeft)} von ${formatDecimal(view.dish.portionsTotal)} übrig`,
-            basis: 'per_unit',
-            packageAmount: null,
-            units: ['portion'],
-            switcher: ['portion'],
-            nutrientsFor: (amount) => {
-              const t = view.dish.totals;
-              const f = amount / view.dish.portionsTotal;
-              const r = (v: number) => Math.round(v * f * 10) / 10;
-              return {
-                kcal: r(t.kcal),
-                protein: r(t.protein),
-                carbs: r(t.carbs),
-                sugar: r(t.sugar),
-                fat: r(t.fat),
-              };
-            },
+          food={dishQuantityFood(view.dish)}
+          initial={{
+            amount:
+              view.dish.split === 'weight'
+                ? defaultGrams(view.dish.lastGrams, view.dish.weightLeftG ?? 0)
+                : Math.min(1, view.dish.portionsLeft ?? 0),
+            unit: view.dish.split === 'weight' ? 'g' : 'portion',
+            timeMin: startTime(),
           }}
-          initial={{ amount: Math.min(1, view.dish.portionsLeft), unit: 'portion', timeMin: startTime() }}
           forDay={forDay}
           targets={day.targets}
           eatenBefore={eatenBefore}
@@ -312,11 +300,12 @@ export function AddFlow({
           }}
           onSubmit={async ({ amount, timeMin }) => {
             onAdded(
-              await logDishPortion({
+              await logDishEntry({
                 date: day.date,
                 timeMin,
                 dishId: view.dish.id,
-                portions: amount,
+                amount,
+                unit: view.dish.split === 'weight' ? 'g' : 'portion',
               }),
             );
           }}
@@ -355,4 +344,34 @@ export function AddFlow({
       )}
     </>
   );
+}
+
+/** The quantity sheet for a dish: portions as before, or grams up to the rest (D-246). */
+function dishQuantityFood(dish: Dish): QuantityFood {
+  const byWeight = dish.split === 'weight';
+  return {
+    name: dish.name,
+    subtitle: `${cookedText(dish)} · ${leftText(dish)} übrig`,
+    basis: byWeight ? 'per_100g' : 'per_unit',
+    packageAmount: null,
+    units: [byWeight ? 'g' : 'portion'],
+    switcher: [byWeight ? 'g' : 'portion'],
+    rest: byWeight ? { leftG: dish.weightLeftG ?? 0, totalG: dish.weightG ?? 0 } : undefined,
+    nutrientsFor: (amount) => {
+      // Exact values per portion / 100 g from the server; the totals shown in the list are rounded.
+      const unit = byWeight ? dish.per100g : dish.perPortion;
+      if (unit === null) {
+        return null;
+      }
+      const f = byWeight ? amount / 100 : amount;
+      const r = (v: number) => Math.round(v * f * 10) / 10;
+      return {
+        kcal: r(unit.kcal),
+        protein: r(unit.protein),
+        carbs: r(unit.carbs),
+        sugar: r(unit.sugar),
+        fat: r(unit.fat),
+      };
+    },
+  };
 }

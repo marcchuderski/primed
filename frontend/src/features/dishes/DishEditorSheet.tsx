@@ -11,7 +11,16 @@ import {
 } from '../../api/foods.ts';
 import { Button } from '../../components/Button/Button.tsx';
 import { Sheet } from '../../components/Sheet/Sheet.tsx';
+import { selectOnFocus } from '../../components/selectOnFocus.ts';
+import {
+  editorRows,
+  ingredientsWeight,
+  MAX_DISH_WEIGHT_G,
+  splitPreview,
+  type DishSplit,
+} from '../../domain/dishSplit.ts';
 import { formatDecimal, formatInt } from '../../domain/format.ts';
+import type { Macros } from '../../domain/types.ts';
 import { allowedUnits, basisLabel, toQuantity, unitLabel } from '../../domain/units.ts';
 import { ScannerSheet } from '../add/ScannerSheet.tsx';
 import { QuantitySheet } from '../entries/QuantitySheet.tsx';
@@ -20,9 +29,9 @@ import {
   dishTotals,
   ingredientFromDish,
   ingredientFromFood,
+  ingredientGrams,
   ingredientNutrients,
   isDishForm,
-  perPortion,
   rekeyIngredients,
   type DishForm,
   type EditorIngredient,
@@ -75,9 +84,24 @@ export function DishEditorSheet({
   onDiscard?: (() => void) | undefined;
   onClose: () => void;
 }) {
-  const [startForm] = useState<DishForm>(() => ({
+  // Once something was eaten, the editor describes what is left (D-246, F3).
+  const eaten = mode === 'edit' && dish !== undefined && dish.leftShare < 1 - 1e-6;
+  const [startForm] = useState<Required<DishForm>>(() => ({
     name: dish?.name ?? '',
-    portions: dish?.portionsTotal ?? 4,
+    split: dish?.split ?? 'portions',
+    portions:
+      dish === undefined
+        ? 4
+        : eaten
+          ? (dish.portionsLeft ?? 1)
+          : mode === 'edit'
+            ? (dish.portionsTotal ?? 4)
+            : Math.round((dish.portionsTotal ?? 4) * 2) / 2 || 4,
+    // Cooking again means weighing again (F2); editing shows the saved weight or rest.
+    weight:
+      mode === 'edit' && dish !== undefined
+        ? formatInt((eaten ? dish.weightLeftG : dish.weightG) ?? 0).replace(/^0$/, '')
+        : '',
     ingredients: (dish?.ingredients ?? [])
       .map(ingredientFromDish)
       .filter((i): i is EditorIngredient => i !== null),
@@ -86,7 +110,9 @@ export function DishEditorSheet({
   const draftKey = dish === undefined || mode === 'new' ? 'dish.new' : `dish.${mode}.${String(dish.id)}`;
   const restored = useRestoredDraft(draftKey, isDishForm);
   const [name, setName] = useState(restored?.name ?? startForm.name);
+  const [split, setSplit] = useState<DishSplit>(restored?.split ?? startForm.split);
   const [portions, setPortions] = useState(restored?.portions ?? startForm.portions);
+  const [weight, setWeight] = useState(restored?.weight ?? startForm.weight);
   const [ingredients, setIngredients] = useState<EditorIngredient[]>(() =>
     restored === null ? startForm.ingredients : rekeyIngredients(restored.ingredients),
   );
@@ -98,13 +124,15 @@ export function DishEditorSheet({
   // comparison, since restored ingredients get new ones.
   const comparable = (form: DishForm) =>
     JSON.stringify({ ...form, ingredients: form.ingredients.map((i) => ({ ...i, key: '' })) });
-  const current: DishForm = { name, portions, ingredients };
+  const current: Required<DishForm> = { name, split, portions, weight, ingredients };
   const dirty = comparable(current) !== comparable(startForm);
   const clearDraft = useDraftSync(draftKey, current, dirty);
 
   function discardDraft() {
     setName(startForm.name);
+    setSplit(startForm.split);
     setPortions(startForm.portions);
+    setWeight(startForm.weight);
     setIngredients(startForm.ingredients);
     setShowRestored(false);
   }
@@ -115,8 +143,19 @@ export function DishEditorSheet({
   }
 
   const totals = dishTotals(ingredients);
-  const portion = perPortion(totals, portions);
-  const eaten = dish === undefined || mode !== 'edit' ? 0 : dish.portionsTotal - dish.portionsLeft;
+  const grams = parseGrams(weight);
+  const input = split === 'weight' ? (grams ?? 0) : portions;
+  const saved =
+    mode === 'edit' && dish !== undefined
+      ? {
+          split: dish.split,
+          whole: (dish.split === 'weight' ? dish.weightG : dish.portionsTotal) ?? 0,
+          left: (dish.split === 'weight' ? dish.weightLeftG : dish.portionsLeft) ?? 0,
+        }
+      : undefined;
+  const preview = splitPreview({ split, input, leftShare: eaten ? dish.leftShare : 1, saved });
+  const rows = editorRows(totals, split, preview);
+  const rawWeight = ingredientsWeight(ingredients.map(ingredientGrams));
 
   function addFood(food: Food) {
     setSub({ kind: 'amount', ingredient: ingredientFromFood(food), isNew: true });
@@ -149,20 +188,33 @@ export function DishEditorSheet({
       setError('Füge mindestens eine Zutat hinzu.');
       return;
     }
+    if (split === 'weight' && grams === null) {
+      setError(eaten ? 'Bitte wieg den Rest.' : 'Bitte wieg das fertige Gericht.');
+      return;
+    }
     setBusy(true);
     setError(null);
-    const draft = {
+    const base = {
       name: name.trim(),
-      portions,
       ingredients: ingredients.map((i) => ({ foodId: i.foodId, amount: i.amount, unit: i.unit })),
     };
+    const g = grams ?? 0;
     try {
-      const saved =
+      const result =
         mode === 'edit' && dish !== undefined
-          ? await updateDish(dish.id, draft)
-          : await createDish({ ...draft, basedOnDishId: mode === 'again' ? (dish?.id ?? null) : null });
+          ? await updateDish(
+              dish.id,
+              split === 'weight'
+                ? { ...base, split, weightLeftG: g }
+                : { ...base, split, portionsLeft: portions },
+            )
+          : await createDish({
+              ...base,
+              ...(split === 'weight' ? { split, weightG: g } : { split, portions }),
+              basedOnDishId: mode === 'again' ? (dish?.id ?? null) : null,
+            });
       clearDraft();
-      onSaved(saved);
+      onSaved(result);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
       setBusy(false);
@@ -170,7 +222,20 @@ export function DishEditorSheet({
   }
 
   const title = mode === 'edit' ? 'Gericht bearbeiten' : 'Neues Gericht';
-  const portionsText = formatDecimal(portions);
+  const amountLabel =
+    split === 'weight'
+      ? grams === null
+        ? null
+        : `${formatInt(grams)} g`
+      : `${formatDecimal(portions)} ${portions === 1 ? 'Portion' : 'Portionen'}`;
+  const buttonLabel =
+    (mode === 'edit' ? 'Speichern' : 'Zu den Gerichten') +
+    (amountLabel === null ? '' : ` · ${amountLabel}${eaten ? ' übrig' : ''}`);
+  const eatenText = !eaten
+    ? null
+    : dish.split === 'weight'
+      ? `${formatInt((dish.weightG ?? 0) - (dish.weightLeftG ?? 0))} von ${formatInt(dish.weightG ?? 0)} g gegessen`
+      : `${formatDecimal(Math.round(((dish.portionsTotal ?? 0) - (dish.portionsLeft ?? 0)) * 2) / 2)} von ${formatDecimal(Math.round((dish.portionsTotal ?? 0) * 2) / 2)} Portionen gegessen`;
 
   return (
     <>
@@ -272,61 +337,99 @@ export function DishEditorSheet({
           </li>
         </ul>
 
-        <div className={styles['summary']}>
-          <div className={styles['total']}>
-            <span>Gesamt</span>
-            <span>
-              {formatInt(totals.kcal)} kcal · {formatInt(totals.protein)} g P · {formatInt(totals.carbs)} g KH
-              · {formatInt(totals.fat)} g F
-            </span>
-          </div>
-          <div className={styles['portionRow']}>
-            <span className={styles['portionKcal']}>
-              <span>Pro Portion</span>
-              <strong>
-                {formatInt(portion.kcal)} <small>kcal</small>
-              </strong>
-            </span>
-            <span className={styles['stepper']}>
+        <section className={styles['split']} aria-label="Aufteilen">
+          <span className={styles['label']}>Aufteilen</span>
+          <div className={styles['splitCard']}>
+            <div className={styles['segment']} role="group" aria-label="Aufteilen">
               <button
                 type="button"
-                className={styles['step']}
-                aria-label="Weniger Portionen"
-                disabled={portions <= Math.max(0.5, eaten)}
+                aria-pressed={split === 'portions'}
                 onClick={() => {
-                  setPortions((p) => Math.max(0.5, eaten, p - 0.5));
+                  setSplit('portions');
                 }}
               >
-                <Minus size={16} strokeWidth={2.2} aria-hidden="true" />
+                Portionen
               </button>
-              <span aria-live="polite">{portionsText} Port.</span>
               <button
                 type="button"
-                className={styles['step']}
-                aria-label="Mehr Portionen"
+                aria-pressed={split === 'weight'}
                 onClick={() => {
-                  setPortions((p) => Math.min(50, p + 0.5));
+                  setSplit('weight');
                 }}
               >
-                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                Nach Gewicht
               </button>
-            </span>
+            </div>
+
+            {split === 'weight' ? (
+              <label className={styles['main']}>
+                <span className={styles['mainTexts']}>
+                  <strong>{eaten ? 'Rest wiegt' : 'Fertig gewogen'}</strong>
+                  {eaten ? (
+                    <span>{eatenText}</span>
+                  ) : (
+                    rawWeight !== null && <span>Zutaten: {formatInt(rawWeight)} g</span>
+                  )}
+                </span>
+                <span className={styles['weightField']}>
+                  <input
+                    className={styles['weightInput']}
+                    inputMode="numeric"
+                    placeholder="–"
+                    aria-label={eaten ? 'Rest in Gramm' : 'Fertiges Gericht in Gramm'}
+                    value={weight}
+                    onFocus={selectOnFocus}
+                    onChange={(e) => {
+                      setWeight(e.target.value.replace(/[^\d.]/g, '').slice(0, 6));
+                    }}
+                  />
+                  <span>g</span>
+                </span>
+              </label>
+            ) : (
+              <div className={styles['main']}>
+                <span className={styles['mainTexts']}>
+                  <strong>{eaten ? 'Übrig' : 'Portionen'}</strong>
+                  <span>{eatenText ?? 'in Schritten von 0,5'}</span>
+                </span>
+                <span className={styles['stepper']}>
+                  <button
+                    type="button"
+                    className={styles['step']}
+                    aria-label="Weniger Portionen"
+                    disabled={portions <= 0.5}
+                    onClick={() => {
+                      setPortions((p) => Math.max(0.5, p - 0.5));
+                    }}
+                  >
+                    <Minus size={16} strokeWidth={2.2} aria-hidden="true" />
+                  </button>
+                  <span className={styles['count']} aria-live="polite">
+                    {formatDecimal(portions)}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles['step']}
+                    aria-label="Mehr Portionen"
+                    disabled={portions >= 50}
+                    onClick={() => {
+                      setPortions((p) => Math.min(50, p + 0.5));
+                    }}
+                  >
+                    <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                  </button>
+                </span>
+              </div>
+            )}
+
+            <ValueRow title={eaten ? 'Rest' : 'Gesamt'} values={rows.amount} empty={input <= 0} />
+            <ValueRow
+              title={split === 'weight' ? 'pro 100 g' : 'pro Portion'}
+              values={rows.unit}
+              empty={input <= 0}
+            />
           </div>
-          <div className={styles['macros']}>
-            <span className={`${styles['macro'] ?? ''} ${styles['p'] ?? ''}`}>
-              <strong>{formatInt(portion.protein)} g</strong>
-              <span>Protein</span>
-            </span>
-            <span className={styles['macro']}>
-              <strong>{formatInt(portion.carbs)} g</strong>
-              <span>KH</span>
-            </span>
-            <span className={styles['macro']}>
-              <strong>{formatInt(portion.fat)} g</strong>
-              <span>Fett</span>
-            </span>
-          </div>
-        </div>
+        </section>
 
         {error !== null && (
           <p className={styles['error']} role="alert">
@@ -334,12 +437,30 @@ export function DishEditorSheet({
           </p>
         )}
         <Button size="large" block busy={busy} onClick={() => void save()}>
-          {mode === 'edit' ? 'Speichern' : 'Zu den Gerichten'} · {portionsText} Portionen
+          {buttonLabel}
         </Button>
         {mode === 'edit' && onDiscard !== undefined && dish?.status === 'active' && (
           <button type="button" className={styles['link']} onClick={onDiscard}>
             Rest entsorgen
           </button>
+        )}
+        {(split === 'weight' || eaten) && (
+          <div className={styles['notes']}>
+            {split === 'weight' && !eaten && (
+              <p>
+                <b>Fertig gewogen:</b> das Gericht nach dem Kochen, ohne Topf. Beim Kochen ändert sich das
+                Gewicht – Nudeln nehmen Wasser auf, Fleisch verliert welches.
+              </p>
+            )}
+            {eaten && (
+              <p>
+                <b>Rest:</b> Ist weniger übrig als berechnet, zählt der Unterschied als weg (z. B.
+                verschenkt); die Werte {split === 'weight' ? 'pro 100 g' : 'pro Portion'} bleiben. Ist mehr
+                übrig oder wechselst du die Art, wird der Rest neu verteilt. Schon eingetragene Einträge
+                bleiben, wie sie sind.
+              </p>
+            )}
+          </div>
         )}
       </Sheet>
 
@@ -449,5 +570,34 @@ export function DishEditorSheet({
         />
       )}
     </>
+  );
+}
+
+function parseGrams(text: string): number | null {
+  const value = Number(text.replace(/\./g, ''));
+  return text !== '' && Number.isFinite(value) && value >= 1 && value <= MAX_DISH_WEIGHT_G ? value : null;
+}
+
+/** One of the two value rows (variant B, D-246): title, then kcal, protein, carbs, fat side by side. */
+function ValueRow({ title, values, empty }: { title: string; values: Macros; empty: boolean }) {
+  const show = (v: number, unit = ' g') => (empty ? '–' : `${formatInt(v)}${unit}`);
+  return (
+    <div className={styles['valueRow']}>
+      <span className={styles['valueTitle']}>{title}</span>
+      <div className={styles['values']}>
+        <span>
+          <strong>{show(values.kcal, '')}</strong>kcal
+        </span>
+        <span className={styles['p']}>
+          <strong>{show(values.protein)}</strong>Protein
+        </span>
+        <span>
+          <strong>{show(values.carbs)}</strong>KH
+        </span>
+        <span>
+          <strong>{show(values.fat)}</strong>Fett
+        </span>
+      </div>
+    </div>
   );
 }

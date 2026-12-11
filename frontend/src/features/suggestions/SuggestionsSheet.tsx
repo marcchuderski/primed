@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Day, Settings } from '../../api/days.ts';
-import { fetchDishes, logDishPortion } from '../../api/dishes.ts';
+import { fetchDishes, logDishEntry } from '../../api/dishes.ts';
 import { createEntry, createShakeEntry, fetchShakes, type Entry } from '../../api/entries.ts';
 import { searchFoods } from '../../api/foods.ts';
 import { Button } from '../../components/Button/Button.tsx';
@@ -125,7 +125,13 @@ export function SuggestionsSheet({
         a.kind === 'shake'
           ? await createShakeEntry({ date: day.date, timeMin, shake: a.shake })
           : a.kind === 'dish'
-            ? await logDishPortion({ date: day.date, timeMin, dishId: a.dishId, portions: a.portions })
+            ? await logDishEntry({
+                date: day.date,
+                timeMin,
+                dishId: a.dishId,
+                amount: a.amount,
+                unit: a.unit,
+              })
             : await createEntry({
                 date: day.date,
                 timeMin,

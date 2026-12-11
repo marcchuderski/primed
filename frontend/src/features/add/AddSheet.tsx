@@ -15,6 +15,7 @@ import { Button } from '../../components/Button/Button.tsx';
 import { Sheet } from '../../components/Sheet/Sheet.tsx';
 import { Bone, Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
 import { formatDecimal, formatInt } from '../../domain/format.ts';
+import { unitValues } from '../dishes/dishModel.ts';
 import { FoodList, OnlineList, ReferenceList } from './FoodLists.tsx';
 import styles from './AddSheet.module.css';
 
@@ -381,21 +382,29 @@ function QuickAdd({
         <section className={styles['section']} aria-label="Gerichte">
           <h3 className={styles['sectionTitle']}>Gerichte</h3>
           <div className={styles['dishes']}>
-            {dishes.map((dish) => (
-              <button
-                key={dish.id}
-                type="button"
-                className={styles['dish']}
-                onClick={() => onPickDish?.(dish)}
-              >
-                <span className={styles['itemName']}>{dish.name}</span>
-                <span className={styles['itemMeta']}>
-                  {formatInt(dish.perPortion.kcal)} kcal ·{' '}
-                  <span className={styles['protein']}>{formatInt(dish.perPortion.protein)} g P</span>
-                </span>
-                <span className={styles['left']}>{formatDecimal(dish.portionsLeft)} übrig</span>
-              </button>
-            ))}
+            {dishes.map((dish) => {
+              const unit = unitValues(dish);
+              return (
+                <button
+                  key={dish.id}
+                  type="button"
+                  className={styles['dish']}
+                  onClick={() => onPickDish?.(dish)}
+                >
+                  <span className={styles['itemName']}>{dish.name}</span>
+                  <span className={styles['itemMeta']}>
+                    {formatInt(unit.kcal)} kcal ·{' '}
+                    <span className={styles['protein']}>{formatInt(unit.protein)} g P</span>
+                    {dish.split === 'weight' ? ' je 100 g' : ''}
+                  </span>
+                  <span className={styles['left']}>
+                    {dish.split === 'weight'
+                      ? `${formatInt(dish.weightLeftG ?? 0)} g übrig`
+                      : `${formatDecimal(dish.portionsLeft ?? 0)} übrig`}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
       )}

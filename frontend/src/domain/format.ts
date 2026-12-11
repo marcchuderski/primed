@@ -1,5 +1,6 @@
 const integer = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 const oneDecimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const inputDecimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2, useGrouping: false });
 
 /** German integer formatting with a real minus sign: 1.092, −210. */
 export function formatInt(value: number): string {
@@ -35,4 +36,12 @@ export function formatRemaining(minutes: number): string {
     return '1 Stunde';
   }
   return `${String(hours)}${half} Stunden`;
+}
+
+/**
+ * A number for a text field: decimal comma, no thousands dot ("1240", "1,5"), so the field reads it back as typed.
+ * formatDecimal would write "1.240", which an input parses as 1,24.
+ */
+export function formatInput(value: number): string {
+  return inputDecimal.format(value);
 }

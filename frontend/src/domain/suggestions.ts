@@ -63,7 +63,7 @@ export function pickShake(shakes: ShakeOption[], size: ShakeSize, pref: ShakePre
   return undefined;
 }
 
-/** Something that can be logged in one tap: a food (with its usual amount) or a dish portion. */
+/** Something that can be logged in one tap: a food (with its usual amount), a dish portion or grams of a dish. */
 export interface Candidate {
   kind: 'food' | 'dish';
   id: number;
@@ -77,7 +77,7 @@ export interface Candidate {
 export type SuggestionAction =
   | { kind: 'shake'; shake: ShakeKind }
   | { kind: 'food'; foodId: number; amount: number; unit: string }
-  | { kind: 'dish'; dishId: number; portions: number };
+  | { kind: 'dish'; dishId: number; amount: number; unit: 'portion' | 'g' };
 
 export interface Suggestion {
   key: string;
@@ -224,7 +224,7 @@ export function pickFoods(candidates: Candidate[], goal: Goal, count: number, ma
 
 function foodAction(c: Candidate): SuggestionAction {
   return c.kind === 'dish'
-    ? { kind: 'dish', dishId: c.id, portions: c.amount }
+    ? { kind: 'dish', dishId: c.id, amount: c.amount, unit: c.unit === 'g' ? 'g' : 'portion' }
     : { kind: 'food', foodId: c.id, amount: c.amount, unit: c.unit };
 }
 

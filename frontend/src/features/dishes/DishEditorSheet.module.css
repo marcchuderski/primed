@@ -131,97 +131,206 @@ li:last-child .row {
   font-size: 14px;
 }
 
-.summary {
+/* "Aufteilen" (D-246, variant B): segment, the one input, then two value rows. */
+.split {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 18px;
-  border-radius: 22px;
+  gap: 8px;
+}
+
+.splitCard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.segment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px;
+  padding: 4px;
+  border-radius: 16px;
   background: var(--tonal);
 }
 
-.total {
+.segment button {
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 14px var(--font-text);
+  cursor: pointer;
+}
+
+.segment button[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.main {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
+  padding: 6px 12px 14px 16px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.mainTexts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mainTexts strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mainTexts span {
   font-size: 13px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.portionRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.portionKcal {
-  display: flex;
-  flex-direction: column;
-}
-
-.portionKcal span {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+/* The one input of the block: prominent, with the accent border. */
+.weightField {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-shrink: 0;
   color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.portionKcal strong {
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+.weightInput {
+  box-sizing: border-box;
+  width: 118px;
+  height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  font: 800 24px var(--font-text);
   font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.weightInput::placeholder {
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
 .stepper {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .step {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: var(--r-pill);
-  background: var(--bg);
+  background: var(--tonal);
   color: var(--text);
   cursor: pointer;
 }
 
-.macros {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+.step:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-.macro {
-  display: flex;
-  flex-direction: column;
+.count {
+  display: inline-flex;
+  justify-content: center;
   align-items: center;
-  gap: 2px;
-}
-
-.macro strong {
-  font-size: 18px;
+  box-sizing: border-box;
+  min-width: 64px;
+  height: 52px;
+  padding: 0 10px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--bg);
+  font: 800 22px var(--font-text);
   font-variant-numeric: tabular-nums;
 }
 
-.macro span {
+.valueRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.main + .valueRow {
+  border-top: 0;
+}
+
+.valueTitle {
+  font: 600 12px var(--font-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.values span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   font-size: 12px;
   color: var(--text-muted);
 }
 
-.macro.p strong {
+.values strong {
+  font-size: 17px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.values .p strong {
   color: var(--accent-text);
+}
+
+/* Explanations collected at the end: small, muted, set off by a line (DESIGN.md, 12.35). */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+.notes p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.notes b {
+  font-weight: 600;
+  color: var(--text);
 }
 
 .link {

@@ -1,4 +1,4 @@
-import { formatDecimal, formatFixed1, formatInt, formatRemaining } from './format.ts';
+import { formatDecimal, formatFixed1, formatInput, formatInt, formatRemaining } from './format.ts';
 import { formatClock, toLogicalMinute } from './time.ts';
 
 describe('formatInt / formatDecimal', () => {
@@ -8,6 +8,14 @@ describe('formatInt / formatDecimal', () => {
     expect(formatInt(24.6)).toBe('25');
     expect(formatDecimal(0.5)).toBe('0,5');
     expect(formatDecimal(16)).toBe('16');
+  });
+});
+
+describe('formatInput', () => {
+  it('writes numbers for text fields without a thousands dot', () => {
+    expect(formatInput(1240)).toBe('1240');
+    expect(formatInput(1.5)).toBe('1,5');
+    expect(formatInput(0.25)).toBe('0,25');
   });
 });
 

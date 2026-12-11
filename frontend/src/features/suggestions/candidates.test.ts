@@ -56,4 +56,22 @@ describe('buildCandidates (D-122)', () => {
       }) as Dish;
     expect(buildCandidates([], [dish(1, 2), dish(2, 0.5)], []).map((c) => c.name)).toEqual(['D1']);
   });
+
+  it('offers dishes by weight with the amount taken last time, at most the rest', () => {
+    const dish = (id: number, left: number, last: number | null) =>
+      ({
+        id,
+        name: `W${String(id)}`,
+        split: 'weight',
+        weightLeftG: left,
+        lastGrams: last,
+        perPortion: null,
+        per100g: { kcal: 200, protein: 10, carbs: 20, sugar: 2, fat: 8 },
+      }) as Dish;
+    const list = buildCandidates([], [dish(1, 1000, 300), dish(2, 80, null), dish(3, 0, 300)], []);
+    expect(list.map((c) => [c.name, c.amount, c.unit, c.amountText, c.nutrients.kcal])).toEqual([
+      ['W1', 300, 'g', '300 g', 600],
+      ['W2', 80, 'g', '80 g', 160],
+    ]);
+  });
 });

@@ -9,11 +9,17 @@ const chili = {
   id: 7,
   name: 'Chili',
   cookedOn: '2026-10-18',
+  split: 'portions',
   portionsTotal: 4,
   portionsLeft: 2.5,
+  weightG: null,
+  weightLeftG: null,
+  leftShare: 0.625,
+  lastGrams: null,
   status: 'active',
   totals: n(2400, 160),
   perPortion: n(600, 40),
+  per100g: null,
   basedOnDishId: null,
   ingredients: [
     {
@@ -28,7 +34,22 @@ const chili = {
     },
   ],
 };
-const archived = { ...chili, id: 6, name: 'Curry', portionsLeft: 0, status: 'archived' };
+const archived = { ...chili, id: 6, name: 'Curry', portionsLeft: 0, leftShare: 0, status: 'archived' };
+const salad = {
+  ...chili,
+  id: 8,
+  name: 'Nudelsalat',
+  split: 'weight',
+  portionsTotal: null,
+  portionsLeft: null,
+  weightG: 1850,
+  weightLeftG: 1240,
+  leftShare: 0.67,
+  lastGrams: null,
+  totals: { kcal: 3370, protein: 131, carbs: 391, sugar: 20, fat: 130 },
+  perPortion: null,
+  per100g: { kcal: 182.2, protein: 7.1, carbs: 21.1, sugar: 1.1, fat: 7 },
+};
 const rice = {
   id: 1,
   type: 'reference',
@@ -59,9 +80,10 @@ describe('Dishes UI', () => {
     fetchMock.mockImplementation((input, init) => {
       const url = urlOf(input);
       const method = init?.method ?? 'GET';
-      if (url.includes('/dishes?status=active')) return respond({ dishes: [chili] });
+      if (url.includes('/dishes?status=active')) return respond({ dishes: [chili, salad] });
       if (url.includes('/dishes?status=archived')) return respond({ dishes: [archived] });
       if (url.endsWith('/dishes/6')) return respond({ dish: archived });
+      if (url.endsWith('/dishes/7') && method === 'PUT') return respond({ dish: chili });
       if (url.endsWith('/dishes/7')) return respond({ dish: chili });
       if (url.endsWith('/dishes/7/discard'))
         return respond({ dish: { ...chili, status: 'discarded', portionsLeft: 0 } });
@@ -129,6 +151,7 @@ describe('Dishes UI', () => {
     await waitFor(() => {
       expect(body('/dishes')).toEqual({
         name: 'Reispfanne',
+        split: 'portions',
         portions: 3.5,
         ingredients: [{ foodId: 1, amount: 100, unit: 'g' }],
         basedOnDishId: null,
@@ -196,5 +219,100 @@ describe('Dishes UI', () => {
       expect(onAdded).toHaveBeenCalledOnce();
     });
     expect(body('/entries/dish')).toMatchObject({ dishId: 7, portions: 1.5, date: '2026-10-19' });
+  });
+
+  it('shows a dish by weight with the rest in grams', async () => {
+    render(<DishesView />);
+    const card = await screen.findByRole('button', { name: /Nudelsalat, 1\.240 von 1\.850 g übrig/ });
+    expect(card).toHaveTextContent('pro 100 g');
+    expect(card).toHaveTextContent('182');
+  });
+
+  it('creates a dish by weight only once it is weighed', async () => {
+    render(<DishesView />);
+    await userEvent.click(await screen.findByRole('button', { name: /Neues Gericht kochen/ }));
+    const editor = screen.getByRole('dialog', { name: 'Neues Gericht' });
+    await userEvent.type(within(editor).getByRole('textbox', { name: /Name/ }), 'Nudelsalat');
+    await userEvent.click(within(editor).getByRole('button', { name: /Suchen/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Reis, roh/ }));
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: 'Reis, roh' })).getByRole('button', {
+        name: 'Zur Zutatenliste hinzufügen',
+      }),
+    );
+
+    await userEvent.click(within(editor).getByRole('button', { name: 'Nach Gewicht' }));
+    expect(within(editor).getByText('Zutaten: 100 g')).toBeInTheDocument();
+    await userEvent.click(within(editor).getByRole('button', { name: 'Zu den Gerichten' }));
+    expect(within(editor).getByRole('alert')).toHaveTextContent('Bitte wieg das fertige Gericht.');
+
+    await userEvent.type(within(editor).getByRole('textbox', { name: 'Fertiges Gericht in Gramm' }), '250');
+    expect(within(editor).getByText('pro 100 g')).toBeInTheDocument();
+    await userEvent.click(within(editor).getByRole('button', { name: 'Zu den Gerichten · 250 g' }));
+    await waitFor(() => {
+      expect(body('/dishes')).toEqual({
+        name: 'Nudelsalat',
+        split: 'weight',
+        weightG: 250,
+        ingredients: [{ foodId: 1, amount: 100, unit: 'g' }],
+        basedOnDishId: null,
+      });
+    });
+  });
+
+  it('edits what is left once something was eaten', async () => {
+    render(<DishesView />);
+    await userEvent.click(await screen.findByRole('button', { name: /Chili, 2,5 von 4/ }));
+    const editor = await screen.findByRole('dialog', { name: 'Gericht bearbeiten' });
+    expect(within(editor).getByText('Übrig')).toBeInTheDocument();
+    expect(within(editor).getByText('1,5 von 4 Portionen gegessen')).toBeInTheDocument();
+    await userEvent.click(within(editor).getByRole('button', { name: 'Weniger Portionen' }));
+    await userEvent.click(within(editor).getByRole('button', { name: 'Speichern · 2 Portionen übrig' }));
+    await waitFor(() => {
+      expect(body('/dishes/7')).toMatchObject({ split: 'portions', portionsLeft: 2 });
+    });
+  });
+
+  it('logs a dish by weight in grams, up to the rest', async () => {
+    const day: Day = {
+      date: '2026-10-19',
+      isToday: true,
+      editable: true,
+      dayTypeId: 1,
+      dayTypeName: 'Ruhetag',
+      isTraining: false,
+      trainingStart: null,
+      durationMin: null,
+      source: 'template',
+      statsExcluded: false,
+      targets: { kcal: 2000, protein: 150, carbs: 200, sugar: 50 },
+    };
+    render(
+      <AddFlow
+        day={day}
+        eatenBefore={{ kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0 }}
+        onClose={vi.fn()}
+        onAdded={vi.fn()}
+      />,
+    );
+
+    const dishes = await screen.findByRole('region', { name: 'Gerichte' });
+    await userEvent.click(within(dishes).getByRole('button', { name: /Nudelsalat/ }));
+    const sheet = screen.getByRole('dialog', { name: 'Nudelsalat' });
+    const amount = within(sheet).getByRole('textbox', { name: /Menge/ });
+    expect(amount).toHaveValue('100');
+    expect(within(sheet).getByText('1.140 von 1.850 g')).toBeInTheDocument();
+
+    await userEvent.clear(amount);
+    await userEvent.type(amount, '1300');
+    expect(within(sheet).getByRole('alert')).toHaveTextContent('Es sind nur noch 1.240 g übrig.');
+    expect(within(sheet).getByRole('button', { name: /^Hinzufügen/ })).toBeDisabled();
+
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Rest' }));
+    expect(within(sheet).getByText('0 von 1.850 g')).toBeInTheDocument();
+    await userEvent.click(within(sheet).getByRole('button', { name: /^Hinzufügen/ }));
+    await waitFor(() => {
+      expect(body('/entries/dish')).toMatchObject({ dishId: 8, grams: 1240 });
+    });
   });
 });

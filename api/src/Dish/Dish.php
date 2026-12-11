@@ -113,12 +113,10 @@ final class Dish
             'name' => $this->name,
             'cookedOn' => $this->cookedOn,
             'split' => $this->split,
-            // Shown as "2 von 3": after a later switch the whole dish is rarely a half step (D-246).
-            'portionsTotal' => $this->split !== 'portions' || $this->portionsTotal === null
-                ? null
-                : round($this->portionsTotal * 2) / 2,
+            // Exact; after a later switch the whole dish is rarely a half step, the app rounds it for display.
+            'portionsTotal' => $this->split !== 'portions' ? null : $this->portionsTotal,
             'portionsLeft' => $this->portionsLeft(),
-            'weightG' => $this->split !== 'weight' || $this->weightG === null ? null : round($this->weightG),
+            'weightG' => $this->split !== 'weight' ? null : $this->weightG,
             'weightLeftG' => $this->weightLeftG(),
             'leftShare' => round($this->leftShare(), 6),
             'lastGrams' => $this->lastGrams,

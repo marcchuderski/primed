@@ -6,20 +6,29 @@ import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog.tsx'
 import { Sheet } from '../../components/Sheet/Sheet.tsx';
 import { Bone, Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
 import { formatDecimal, formatInt } from '../../domain/format.ts';
-import { cookedText } from './dishModel.ts';
+import { cookedText, leftText, unitText, unitValues } from './dishModel.ts';
 import { DishEditorSheet } from './DishEditorSheet.tsx';
 import styles from './DishesView.module.css';
 import { LoadError } from '../../components/LoadError/LoadError.tsx';
 
 function PortionDots({ dish }: { dish: Dish }) {
-  const count = Math.ceil(dish.portionsTotal);
+  const count = Math.ceil(dish.portionsTotal ?? 0);
   return (
     <span className={styles['dots']} aria-hidden="true">
       {Array.from({ length: Math.min(count, 12) }, (_, i) => {
-        const left = dish.portionsLeft - i;
+        const left = (dish.portionsLeft ?? 0) - i;
         const cls = left >= 1 ? '' : left >= 0.5 ? styles['half'] : styles['empty'];
         return <span key={i} className={`${styles['dot'] ?? ''} ${cls ?? ''}`} />;
       })}
+    </span>
+  );
+}
+
+/** Dishes by weight: a bar for the rest instead of portion squares (D-246). */
+function RestBar({ dish }: { dish: Dish }) {
+  return (
+    <span className={styles['bar']} aria-hidden="true">
+      <span style={{ width: `${String(Math.round(Math.min(1, Math.max(0, dish.leftShare)) * 100))}%` }} />
     </span>
   );
 }
@@ -101,48 +110,53 @@ export function DishesView() {
         <p className={styles['empty']}>Gerade nichts vorgekocht. Leg dein nächstes Gericht an.</p>
       )}
       <ul className={styles['cards']}>
-        {(dishes ?? []).map((dish) => (
-          <li key={dish.id}>
-            <button
-              type="button"
-              className={styles['card']}
-              aria-label={`${dish.name}, ${formatDecimal(dish.portionsLeft)} von ${formatDecimal(dish.portionsTotal)} Portionen übrig. Bearbeiten`}
-              onClick={() => {
-                open('edit', dish.id);
-              }}
-            >
-              <span className={styles['cardHead']}>
-                <span>
-                  <span className={styles['cardName']}>{dish.name}</span>
-                  <br />
-                  <span className={styles['cardMeta']}>{cookedText(dish)} · pro Portion</span>
+        {(dishes ?? []).map((dish) => {
+          const unit = unitValues(dish);
+          return (
+            <li key={dish.id}>
+              <button
+                type="button"
+                className={styles['card']}
+                aria-label={`${dish.name}, ${leftText(dish)}${dish.split === 'weight' ? '' : ' Portionen'} übrig. Bearbeiten`}
+                onClick={() => {
+                  open('edit', dish.id);
+                }}
+              >
+                <span className={styles['cardHead']}>
+                  <span>
+                    <span className={styles['cardName']}>{dish.name}</span>
+                    <br />
+                    <span className={styles['cardMeta']}>
+                      {cookedText(dish)} · {unitText(dish)}
+                    </span>
+                  </span>
+                  <span className={styles['count']}>
+                    {leftText(dish)}
+                    {dish.split === 'weight' ? <RestBar dish={dish} /> : <PortionDots dish={dish} />}
+                  </span>
                 </span>
-                <span className={styles['count']}>
-                  {formatDecimal(dish.portionsLeft)} von {formatDecimal(dish.portionsTotal)}
-                  <PortionDots dish={dish} />
+                <span className={styles['macros']}>
+                  <span className={styles['macro']}>
+                    <strong>{formatInt(unit.kcal)}</strong>
+                    <span>kcal</span>
+                  </span>
+                  <span className={`${styles['macro'] ?? ''} ${styles['p'] ?? ''}`}>
+                    <strong>{formatInt(unit.protein)} g</strong>
+                    <span>Protein</span>
+                  </span>
+                  <span className={styles['macro']}>
+                    <strong>{formatInt(unit.carbs)} g</strong>
+                    <span>KH</span>
+                  </span>
+                  <span className={styles['macro']}>
+                    <strong>{formatInt(unit.fat)} g</strong>
+                    <span>Fett</span>
+                  </span>
                 </span>
-              </span>
-              <span className={styles['macros']}>
-                <span className={styles['macro']}>
-                  <strong>{formatInt(dish.perPortion.kcal)}</strong>
-                  <span>kcal</span>
-                </span>
-                <span className={`${styles['macro'] ?? ''} ${styles['p'] ?? ''}`}>
-                  <strong>{formatInt(dish.perPortion.protein)} g</strong>
-                  <span>Protein</span>
-                </span>
-                <span className={styles['macro']}>
-                  <strong>{formatInt(dish.perPortion.carbs)} g</strong>
-                  <span>KH</span>
-                </span>
-                <span className={styles['macro']}>
-                  <strong>{formatInt(dish.perPortion.fat)} g</strong>
-                  <span>Fett</span>
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       <button
@@ -182,8 +196,8 @@ export function DishesView() {
             <span className={styles['archiveTexts']}>
               <strong>{dish.name}</strong>
               <span className={styles['cardMeta']}>
-                {cookedText(dish)} · {formatInt(dish.perPortion.kcal)} kcal ·{' '}
-                {formatInt(dish.perPortion.protein)} g P pro Portion
+                {cookedText(dish)} · {formatInt(unitValues(dish).kcal)} kcal ·{' '}
+                {formatInt(unitValues(dish).protein)} g P {unitText(dish)}
                 {dish.status === 'discarded' ? ' · Rest entsorgt' : ''}
               </span>
             </span>
@@ -227,7 +241,9 @@ export function DishesView() {
         text={
           discarding === null
             ? ''
-            : `${discarding.name} kommt ins Archiv. Die restlichen ${formatDecimal(discarding.portionsLeft)} Portionen werden nicht eingetragen.`
+            : discarding.split === 'weight'
+              ? `${discarding.name} kommt ins Archiv. Die restlichen ${formatInt(discarding.weightLeftG ?? 0)} g werden nicht eingetragen.`
+              : `${discarding.name} kommt ins Archiv. Die restlichen ${formatDecimal(discarding.portionsLeft ?? 0)} Portionen werden nicht eingetragen.`
         }
         confirmLabel="Entsorgen"
         onCancel={() => {

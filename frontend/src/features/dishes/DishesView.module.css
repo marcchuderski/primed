@@ -158,3 +158,20 @@
   gap: 2px;
   min-width: 0;
 }
+
+/* Dishes by weight: the rest as a bar instead of portion squares (D-246). */
+.bar {
+  display: block;
+  width: 96px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bar-track);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
