@@ -2,7 +2,8 @@
 // logs in with the local demo account and saves full-page PNGs of the chosen views to frontend/shots/ (gitignored).
 // Usage (from frontend/): npm run shots -- woche monat jahr        Views: heute gestern ki woche woche-prev monat monat-prev jahr
 // Drafts: npm run shots -- design/proposals/<name>/<file>.html (path from the repo root, desktop width, no login).
-// Options: THEME=light|dark (default dark), PRIMED_URL (default http://localhost:5173, the Vite dev server).
+// Options: OPEN=<name> taps the button whose name starts with it (e.g. an accordion) before the shot,
+// THEME=light|dark (default dark), PRIMED_URL (default http://localhost:5173, the Vite dev server).
 // Credentials come from the environment or ../.env.local (PRIMED_DEMO_USER, PRIMED_DEMO_PASSWORD), never the repo.
 // Only local URLs are allowed, so real accounts and data never end up in a screenshot.
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -117,6 +118,14 @@ try {
         if (view === 'woche-prev') await page.getByRole('button', { name: 'Vorherige Woche' }).click();
       }
       await page.waitForTimeout(1500);
+      if (process.env.OPEN) {
+        const name = process.env.OPEN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        await page
+          .getByRole('button', { name: new RegExp(`^${name}`) })
+          .first()
+          .click();
+        await page.waitForTimeout(300);
+      }
       const file = join(OUT, `${view}-${THEME}.png`);
       await page.screenshot({ path: file, fullPage: true });
       console.log(file);

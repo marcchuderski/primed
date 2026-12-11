@@ -11,6 +11,8 @@ Bei Abweichungen oder Lücken gilt die Arbeitsregel aus `CLAUDE.md`: Trade-offs 
 - **Ruhig und minimalistisch.** Ein Screen, eine Aufgabe. Kein Dashboard-Dschungel.
 - **Der aktuelle Tag steht im Mittelpunkt.** Startscreen ist immer „Heute“.
 - **Klare visuelle Hierarchie (D-178):** Begrüßung → Datum und Tagesart (als Chips) → Balken → Einträge. Das Datum ist Bedienelement, nicht Überschrift.
+- **Aussage vor Erklärung (12.35):** In jedem Textblock zuerst die Aussage (am stärksten), dann der Tipp; Erklärungen, Rechenwege und Quellen gesammelt am Ende, klein, gedämpft und durch eine Linie abgesetzt, nie zwischen Aussage und Tipp.
+- **Jede Zahl an einer Stelle (D-239):** Werte, die eine andere Karte schon zeigt, nicht wiederholen.
 - **Weiche Übergänge.** Flächen heben sich nur minimal voneinander ab, Kontrast entsteht durch Schrift und Akzentfarbe, nicht durch harte Flächenwechsel.
 - **Orange ist positiv.** Die Akzentfarbe markiert Protein, Hauptaktionen und Trainingsbezug, niemals Fehler oder Überschreitungen.
 - **Zahlen zuerst.** Große, gut lesbare Zahlen mit gleich breiten Ziffern.

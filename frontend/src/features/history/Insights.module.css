@@ -259,9 +259,17 @@
   font-weight: 700;
 }
 
-/* How a value is computed (energy balance, D-218). */
+/* The statement leads (12.35). */
+.details .meaning {
+  font-size: 15px;
+}
+
+/* How a value is computed (energy balance, D-218): always last, small and set off (12.35). */
 .details .calc {
-  font-size: 13px;
+  padding-top: 8px;
+  border-top: 1px solid var(--divider);
+  font-size: 12.5px;
+  line-height: 1.45;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }

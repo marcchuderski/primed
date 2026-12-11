@@ -138,13 +138,14 @@ function Row({ row, open, onToggle }: { row: InsightRow; open: boolean; onToggle
       {row.scale !== null && <ScaleBar scale={row.scale} />}
       {open && (
         <div id={panelId} className={styles['details']}>
-          <p>{row.meaning}</p>
-          {row.detail !== undefined && row.detail !== null && <p className={styles['calc']}>{row.detail}</p>}
+          {/* Statement, tip, then the explanations collected at the end, small and set off (12.35). */}
+          <p className={styles['meaning']}>{row.meaning}</p>
           {row.tip !== null && (
             <p>
               <strong>Tipp:</strong> {row.tip}
             </p>
           )}
+          {row.detail !== undefined && row.detail !== null && <p className={styles['calc']}>{row.detail}</p>}
         </div>
       )}
     </li>

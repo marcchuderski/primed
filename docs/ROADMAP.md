@@ -204,7 +204,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.32 | Bilanzkarte und Zeile „Kalorien“: Einordnung gegen das Soll („im Soll“, „leicht unter Soll“, „über Soll“ …) statt „Defizit“/„Überschuss“; diese Wörter nur noch in der Energiebilanz gegen den Verbrauch (D-238) | fertig |
 | 12.33 | Jahr: Kacheln (Primed-Tage, im Rahmen o. darunter, über Soll) und Monatsbalken gehören zusammen, nicht in getrennten Karten (Wunsch vom 11.12.) | fertig (Kacheln in Monat und Jahr in der Bilanzkarte vor den Werte-Zeilen, Balken und Kalender eigene Karten; D-239) |
 | 12.34 | „Das Wichtigste“ und Jahresbilanz: Durchschnitte und Zusatzzeilen (Ø Aktivitätstage, Ø Protein, Gönnertage mit Ø, nicht mitgezählt) sinnvoll gruppieren, Doppelungen mit der Aktivitätskarte prüfen (Wunsch vom 11.12.) | fertig (D-239) |
-| 12.35 | Akkordeons im Verlauf mit klarer Hierarchie: Aussage, dann Tipp, Erklärungen und Rechenwege gesammelt darunter, klein und abgesetzt (Wunsch vom 11.12., gilt als Regel für alle Screens, DESIGN.md) | in Arbeit |
+| 12.35 | Akkordeons im Verlauf mit klarer Hierarchie: Aussage, dann Tipp, Erklärungen und Rechenwege gesammelt darunter, klein und abgesetzt (Wunsch vom 11.12., gilt als Regel für alle Screens, DESIGN.md) | fertig |
 | 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus (D-231) | fertig (per Test geprüft; Aufnahme braucht die KI-Freigabe für `demo` in der lokalen `.env`) |
 
 Reihenfolge nach Phase 12 (D-237): 16 → 14 → 15 → 13. Die Nummern bleiben, damit Verweise stimmen.
