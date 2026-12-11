@@ -24,10 +24,10 @@ import { useAutoSave, type SaveStatus } from './useAutoSave.ts';
 import addStyles from '../add/AddSheet.module.css';
 import styles from './Settings.module.css';
 
-const LIQUIDS: { key: keyof ShakeLiquids; label: string }[] = [
-  { key: 'milkLow', label: 'Milch 1,5 %' },
-  { key: 'milkHigh', label: 'Milch 3,5 %' },
-  { key: 'water', label: 'Wasser' },
+const LIQUIDS: { key: keyof ShakeLiquids; label: string; kcal: string }[] = [
+  { key: 'milkLow', label: 'Milch 1,5 %', kcal: '188 kcal je 400 ml' },
+  { key: 'milkHigh', label: 'Milch 3,5 %', kcal: '256 kcal je 400 ml' },
+  { key: 'water', label: 'Wasser', kcal: '0 kcal' },
 ];
 
 const PER_UNIT_ERROR = 'Proteinpulver braucht Werte pro 100 g oder 100 ml.';
@@ -46,8 +46,8 @@ function combinedStatus(a: SaveStatus, b: SaveStatus): SaveStatus {
 }
 
 /**
- * Shakes (BRIEFING §9/§10, D-139): on/off, protein powder and amount, liquids and the suggestion
- * thresholds; sizes fixed at 400/200 ml.
+ * Shakes (BRIEFING §9/§10, D-139), cleaned up in 16.2 (D-243): on/off, protein powder and amount, liquids as a
+ * list and the suggestion thresholds in three groups; sizes fixed at 400/200 ml; explanations collected at the end.
  */
 export function ShakesPage({ settings, onBack }: { settings: Settings; onBack: () => void }) {
   const [enabled, setEnabled] = useState(settings.shakesEnabled);
@@ -151,13 +151,10 @@ export function ShakesPage({ settings, onBack }: { settings: Settings; onBack: (
       error={powderSaver.error ?? rulesSaver.error ?? error}
     >
       <p className={styles['hint']}>
-        Shakes sind Schnell-Einträge aus deinem Proteinpulver und Milch oder Wasser: ein Tipp im „+“, fertig.
-        Der Zauberstab schlägt sie gezielt vor, wenn dir abends oder nach dem Training noch Protein fehlt –
-        mit wenig Kalorien und ohne Kochen. Trinkst du keine Shakes, schalte sie aus: Dann verschwinden sie
-        aus „+“ und den Vorschlägen, und der Zauberstab schlägt stattdessen proteinreiches Essen vor.
+        Schnell-Einträge aus Proteinpulver und Flüssigkeit, im „+“ und als Vorschlag.
       </p>
       <div className={styles['card']}>
-        <SettingRow label="Shakes verwenden" hint={enabled ? 'an' : 'aus'}>
+        <SettingRow label="Shakes verwenden">
           <Switch label="Shakes verwenden" checked={enabled} disabled={busy} onChange={toggleShakes} />
         </SettingRow>
       </div>
@@ -208,29 +205,32 @@ export function ShakesPage({ settings, onBack }: { settings: Settings; onBack: (
             <h2 id="shake-liquids" className={styles['sectionLabel']}>
               Flüssigkeit
             </h2>
-            <div className={styles['pills']} role="group" aria-labelledby="shake-liquids">
+            <div className={styles['card']} role="group" aria-labelledby="shake-liquids">
               {LIQUIDS.map((l) => (
                 <button
                   key={l.key}
                   type="button"
-                  className={styles['pill']}
+                  className={styles['choice']}
+                  aria-label={l.label}
+                  aria-describedby={`liquid-${l.key}`}
                   aria-pressed={liquids[l.key]}
                   disabled={busy || (liquids[l.key] && selectedCount === 1)}
                   onClick={() => {
                     toggleLiquid(l.key);
                   }}
                 >
-                  {liquids[l.key] && <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
-                  {l.label}
+                  <span className={styles['rowTexts']}>
+                    <span className={styles['rowLabel']}>{l.label}</span>
+                    <span id={`liquid-${l.key}`} className={styles['rowHint']}>
+                      {l.kcal}
+                    </span>
+                  </span>
+                  <span className={styles['choiceMark']} aria-hidden="true">
+                    {liquids[l.key] && <Check size={20} strokeWidth={2.6} />}
+                  </span>
                 </button>
               ))}
             </div>
-            <p className={styles['hint']}>
-              Jede gewählte Flüssigkeit gibt es als Groß (400 ml) und Klein (200 ml), mindestens eine bleibt
-              gewählt. 400 ml: Milch 1,5 % ≈ 188 kcal, Milch 3,5 % ≈ 256 kcal, Wasser 0 kcal. Der Zauberstab
-              nimmt die leichteste, wenn die Kalorien knapp sind, und die reichhaltigste, wenn noch viel offen
-              ist.
-            </p>
           </section>
 
           <ShakeRulesSection
@@ -242,6 +242,20 @@ export function ShakesPage({ settings, onBack }: { settings: Settings; onBack: (
           />
         </>
       )}
+
+      <div className={styles['notes']}>
+        {enabled && (
+          <p>
+            <b>Flüssigkeit:</b> jede gewählte gibt es groß (400 ml) und klein (200 ml), mindestens eine bleibt
+            gewählt. Sind die Kalorien knapp, nimmt der Zauberstab die leichteste, ist noch viel offen, die
+            reichhaltigste.
+          </p>
+        )}
+        <p>
+          <b>Vorschläge:</b> Protein hat immer Vorrang. Ohne Shakes verschwinden sie aus „+“ und den
+          Vorschlägen; der Zauberstab schlägt dann proteinreiches Essen vor.
+        </p>
+      </div>
 
       {picker?.kind === 'search' && (
         <FoodPickerSheet

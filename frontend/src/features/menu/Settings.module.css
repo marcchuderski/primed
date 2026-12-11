@@ -231,35 +231,43 @@
   font-weight: 700;
 }
 
-.pills {
+/* Selectable row in a card (16.2, liquids): the mark sits in the same 40px column as a stepper's plus. */
+.choice {
+  --press-scale: var(--press-scale-wide);
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.pill {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: var(--touch);
-  padding: 0 16px;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
   border: none;
-  border-radius: var(--r-pill);
-  background: var(--surface);
+  border-bottom: 1px solid var(--divider);
+  background: transparent;
   color: var(--text);
-  font: 600 14px var(--font-text);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.pill[aria-pressed='true'] {
-  background: var(--accent-track);
-  color: var(--accent-text);
-  font-weight: 700;
+.card > .choice:last-child {
+  border-bottom: none;
 }
 
 /* The last selected liquid cannot be removed; it keeps its selected look. */
-.pill:disabled {
+.choice:disabled {
+  color: inherit;
   cursor: default;
+}
+
+.choiceMark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--accent-text);
 }
 
 /* Changelog list (D-169). */

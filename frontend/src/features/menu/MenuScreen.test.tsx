@@ -338,9 +338,7 @@ describe('Menu and settings (7.1)', () => {
     });
 
     await userEvent.click(await screen.findByRole('button', { name: /^Shakes/ }));
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Abend-Shake an Ruhetagen, ab dieser Uhrzeit erhöhen' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Abends: Shake an Ruhetagen erhöhen' }));
     expect(screen.getByText('19:15')).toBeInTheDocument();
     unmount();
     await waitFor(() => {
@@ -402,21 +400,21 @@ describe('Menu and settings (7.1)', () => {
   it('switches shakes off and hides their settings', async () => {
     renderMenu();
     await userEvent.click(await screen.findByRole('button', { name: /^Shakes/ }));
-    expect(screen.getByText(/Shakes sind Schnell-Einträge/)).toBeInTheDocument();
+    expect(screen.getByText(/Schnell-Einträge aus Proteinpulver/)).toBeInTheDocument();
     const toggle = screen.getByRole('switch', { name: 'Shakes verwenden' });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByText('Aktuelles Proteinpulver')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Vorschläge' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Vorschlag ab Protein offen' })).toBeInTheDocument();
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     expect(screen.queryByText('Aktuelles Proteinpulver')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Vorschläge' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Vorschlag ab Protein offen' })).not.toBeInTheDocument();
     await waitFor(() => {
       expect(body('/settings', 'PATCH')).toEqual({ shakesEnabled: false });
     });
   });
 
-  it('toggles liquids as pills and keeps at least one', async () => {
+  it('toggles liquids in a list and keeps at least one', async () => {
     renderMenu();
     await userEvent.click(await screen.findByRole('button', { name: /^Shakes/ }));
     const water = screen.getByRole('button', { name: 'Wasser' });
