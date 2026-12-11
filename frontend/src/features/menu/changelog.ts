@@ -11,6 +11,20 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.7.0',
+    date: '2026-12-11',
+    changes: [
+      'Das Wichtigste: bis zu drei Befunde nach Gewicht für deine Gesundheit, je ein Absatz, dazu was gut lief',
+      'Vergleich: ein Satz, wenn sich etwas deutlich zur Vorwoche, zum Vormonat oder Vorjahr verändert hat',
+      'Feinere Urteile: mehr Stufen und passende Tipps je Zeile, Protein nach deinem Gewichtsziel',
+      'Aktivität: Belastung als Stufe, längste Trainingsserie und gezählt ab deinem ersten Tag',
+      'Verarbeitung im Verlauf: jetzt als letzte Zeile in der Bilanz',
+      'Gerichte-Archiv: mit Suche',
+      'KI-Foto: Gewicht lässt sich wieder antippen und eintippen',
+      'Verlauf Jahr: die Legende ist entfallen',
+    ],
+  },
+  {
     version: '2.6.0',
     date: '2026-12-11',
     changes: [

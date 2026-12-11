@@ -253,7 +253,7 @@ Wünsche vom 11.12.2026, vor Phase 13 (D-248).
 | 17.8 | Bewertungszeilen feiner: Vor dem Training 4 Stufen, Protein 4 Stufen mit Untergrenze 1,6 g/kg beim Ziel „abnehmen“, Kohlenhydrate 4, Zucker 4, Fett 5 Stufen, Tipp je Stufe, Erklärungen nach Ziel (D-250) | fertig (Stufen in `insightRows.ts`, Grenzen in `insightsBase.ts`; Protein-Band 1,6–2,4 g/kg beim Abnehmen, Kalorien-Zeile mit Satz nach Ziel; Farben unverändert ok/low/high) |
 | 17.9 | Aktivitätskarte: Woche in Stufen (ruhig 1–2, ausgewogen 3–4, hoch 5, sehr viel ab 6), Hinweis ab 4 Trainingstagen am Stück, feinere Stufen in Monat und Jahr (D-250) | fertig (`longestStreak`, Stufen erst ab 5 erfassten Tagen, davor „Bisher …“; Monat und Jahr: Schnitt mit Stufe sehr aktiv ab 5, aktiv ab 3,5, ausgewogen ab 2, sonst eher ruhig, dazu „Längste Serie“ ab 4 Tagen am Stück) |
 | 17.10 | „Das Wichtigste“: ein Satz zum Vergleich mit dem Vorzeitraum, nur bei deutlicher Änderung; Woche und Jahr laden den Vorzeitraum dafür nach (D-250) | fertig (`insightCompare.ts`: Primed-Anteil ab 20 Prozentpunkten, Ø Protein ab 10 % und 10 g, Hochverarbeitetes ab 10, Zucker ab 5 Prozentpunkten, Abstand zum Kalorien-Soll ab doppelter Toleranz; beide Zeiträume mit mindestens 4 bewerteten Tagen; der deutlichste Wert als Satz vor „Gut lief“, das Lob überspringt dieses Thema) |
-| 17.6 | Tests, Security Audit, Doku, Changelog, Release 2.7.0 | geplant |
+| 17.6 | Tests, Security Audit, Doku, Changelog, Release 2.7.0 | fertig |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.8.0)
 

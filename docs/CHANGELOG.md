@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-11 – Version 2.7.0: Nacharbeit Verlauf und Gerichte (Phase 17)
+- Keine Migration, keine neuen Endpunkte oder Abhängigkeiten. Paket per `scripts/build-release.sh`.
+- 17.1: Suche im Gerichte-Archiv („Nochmal kochen“), Filter im Speicher ohne Regex, `maxLength` 60.
+- 17.2: Verarbeitung als letzte Akkordeon-Zeile der Bilanz (`processingRow`, Details in `ProcessingDetails.tsx`); eigene Karte entfernt.
+- 17.3: Aktivität zählt Kalendertage ab dem ersten erfassten Tag statt ab 1. Januar bzw. Monatsanfang.
+- 17.4: „Das Wichtigste“ nach Relevanz (Gewicht × Ausmaß), fünf Stufen im Urteil, je Befund ein Absatz, höchstens drei, dann ein positiver Satz; keine Dopplungen mit den Zeilen (D-248, D-249).
+- 17.5: Legende im Jahr entfernt.
+- 17.7: KI-Foto: Gewichtsfeld wieder antipp- und eintippbar (CSS-Selektor `.field > input`).
+- 17.8: Feinere Urteile und Tipps je Stufe (Pre-Workout, Kohlenhydrate, Zucker, Fett, Protein); Protein-Band 1,6–2,4 g/kg beim Abnehmen, Erklärungen nach Ziel aus Zielgewicht (D-250).
+- 17.9: Aktivität mit Belastungsstufe (sehr aktiv … eher ruhig), längster Trainingsserie und Ruhetag-Hinweis ab vier Tagen am Stück.
+- 17.10: Ein Vergleichssatz mit dem Vorzeitraum nur bei deutlicher Änderung (`domain/insightCompare.ts`); Woche und Jahr laden den Vorzeitraum mit.
+- Security Audit 17.1–17.5, 17.7 und 17.8–17.10: keine Funde. Tests: Vitest 441, Typecheck, ESLint, Prettier, Build grün; `npm audit` 0.
+
 ## 2026-12-11 – Version 2.6.0: Gerichte nach Gewicht (Phase 15)
 - Live seit 2026-12-11 (Paket `release-2.6.0-b8becad`), mit den Migrationen 026, 027 und 028; damit sind auch 2.3.0 bis 2.5.0 live.
 - 15.1: Gericht wahlweise „Portionen“ oder „Nach Gewicht“ (D-246, D-247). Nach Gewicht: Feld „Fertig gewogen“ (Pflicht, Zutatensumme zum Vergleich), Eintragen in g mit Schnellwahl 100 · 200 · 300 g · „Rest“, nie mehr als übrig, „Danach übrig“ mit Balken; beim ersten Mal 100 g, danach die zuletzt entnommene Menge. Liste: „1.240 von 1.850 g“ mit Balken, Werte pro 100 g; Hinzufügen-Sheet und Vorschläge kennen Gewichts-Gerichte.
