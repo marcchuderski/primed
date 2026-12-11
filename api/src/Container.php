@@ -24,6 +24,7 @@ use Primed\Entry\EntryRepository;
 use Primed\Entry\EntryService;
 use Primed\Food\FoodRepository;
 use Primed\Food\FoodService;
+use Primed\Food\ProcessingRefresh;
 use Primed\Food\ShakeService;
 use Primed\Off\HttpFetcher;
 use Primed\Off\OffClient;
@@ -91,6 +92,7 @@ final class Container
 
                 return new OffClient(($this->offFetcher)(), $this->pdo(), $this->clock);
             },
+            new ProcessingRefresh($this->pdo()),
         );
     }
 

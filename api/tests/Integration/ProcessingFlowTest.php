@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Primed\Tests\Integration;
 
 use Primed\Food\ProcessingBackfill;
+use Primed\Food\ProcessingRefresh;
 
 /**
  * Degree of processing (10.3, D-190): NOVA group on foods, kcal snapshot by processing on entries and dishes,
@@ -26,11 +27,62 @@ final class ProcessingFlowTest extends ApiTestCase
         $scaled = $this->processingOf('2026-10-20');
         self::assertSame(250.0, $scaled['upf']);
 
-        // Later changes to the food do not touch the snapshot.
-        $this->call('PATCH', '/api/v1/foods/' . $chips, $this->foodBody('Chips', 'snacks') + ['novaGroup' => 1]);
-        $after = $this->processingOf('2026-10-20');
-        self::assertSame(250.0, $after['upf']);
-        self::assertSame(0.0, $after['min']);
+        // Editing the nutrients keeps the snapshot; the processing split follows only the NOVA group.
+        $this->call('PATCH', '/api/v1/foods/' . $chips, ['kcal' => 100] + $this->foodBody('Chips', 'snacks'));
+        self::assertSame(250.0, $this->processingOf('2026-10-20')['upf']);
+    }
+
+    public function testCorrectingTheNovaGroupRecomputesThePast(): void
+    {
+        $chips = $this->createFood('Chips', 'snacks', 4);
+        $rice = $this->createFood('Reis', 'grains', 1);
+        $other = $this->createFood('Brezel', 'snacks', 4);
+        $this->entry(['foodId' => $chips, 'amount' => 100, 'unit' => 'g']);
+        $this->entry(['foodId' => $other, 'amount' => 100, 'unit' => 'g']);
+        $dish = $this->call('POST', '/api/v1/dishes', [
+            'name' => 'Reis mit Chips', 'portions' => 2,
+            'ingredients' => [
+                ['foodId' => $rice, 'amount' => 100, 'unit' => 'g'],
+                ['foodId' => $chips, 'amount' => 100, 'unit' => 'g'],
+            ],
+        ]);
+        $dishData = self::json($dish)['dish'];
+        self::assertIsArray($dishData);
+        $this->call('POST', '/api/v1/entries/dish', [
+            'date' => '2026-10-20', 'timeMin' => 720, 'dishId' => $dishData['id'], 'portions' => 1,
+        ]);
+        // Chips 500 + Brezel 500 + half the dish (250 rice, 250 chips).
+        self::assertSame(1250.0, $this->processingOf('2026-10-20')['upf']);
+
+        $body = $this->foodBody('Chips', 'snacks');
+        $patched = $this->call('PATCH', '/api/v1/foods/' . $chips, $body + ['novaGroup' => 3]);
+        self::assertSame(200, $patched->status, $patched->body);
+        self::assertSame(
+            ['min' => 250.0, 'proc' => 750.0, 'upf' => 500.0, 'sport' => 0.0],
+            $this->processingOf('2026-10-20'),
+        );
+
+        // Unknown: the kcal drop out of every bucket.
+        $this->call('PATCH', '/api/v1/foods/' . $chips, $this->foodBody('Chips', 'snacks') + ['novaGroup' => null]);
+        self::assertSame(
+            ['min' => 250.0, 'proc' => 0.0, 'upf' => 500.0, 'sport' => 0.0],
+            $this->processingOf('2026-10-20'),
+        );
+
+        // Moving into supplements counts the food as sport.
+        $this->call('PATCH', '/api/v1/foods/' . $other, $this->foodBody('Brezel', 'supplements'));
+        self::assertSame(500.0, $this->processingOf('2026-10-20')['sport']);
+    }
+
+    public function testCliSetsNovaOnlyForTheUsersOwnFoods(): void
+    {
+        $doener = $this->createFood('Döner', 'meals', null);
+        $this->entry(['foodId' => $doener, 'amount' => 100, 'unit' => 'g']);
+        $refresh = new ProcessingRefresh($this->pdo);
+        self::assertTrue($refresh->setNova($this->userIdOf('marcch'), $doener, 4));
+        self::assertSame(500.0, $this->processingOf('2026-10-20')['upf']);
+        self::assertFalse($refresh->setNova($this->userIdOf('freund'), $doener, 1));
+        self::assertSame(500.0, $this->processingOf('2026-10-20')['upf']);
     }
 
     public function testEditingAFoodWithoutNovaGroupKeepsIt(): void
@@ -162,6 +214,14 @@ final class ProcessingFlowTest extends ApiTestCase
                 + ['novaGroup' => $value]);
             self::assertSame(422, $response->status, (string) json_encode($value));
         }
+    }
+
+    private function userIdOf(string $username): int
+    {
+        $statement = $this->pdo->prepare('SELECT id FROM users WHERE username = ?');
+        $statement->execute([$username]);
+
+        return (int) $statement->fetchColumn();
     }
 
     /**

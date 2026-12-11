@@ -30,6 +30,7 @@ final class FoodService
         private readonly UserRateLimit $rateLimit,
         /** @var \Closure(): OffClient */
         private readonly \Closure $off,
+        private readonly ProcessingRefresh $refresh,
     ) {
     }
 
@@ -89,14 +90,21 @@ final class FoodService
 
     public function update(int $userId, int $id, FoodInput $input): Food
     {
-        $this->get($userId, $id);
+        $before = $this->get($userId, $id);
         if ($input->barcode !== null) {
             $other = $this->foods->findByBarcode($userId, $input->barcode);
             if ($other !== null && $other->id !== $id) {
                 throw self::duplicate();
             }
         }
-        $this->foods->update($userId, $id, $input->toRow('manual'), $this->clock->now());
+        $row = $input->toRow('manual');
+        // A corrected NOVA group or a move into or out of supplements recomputes the past (D-244).
+        $this->refresh->around($userId, $id, function () use ($userId, $id, $row, $before): bool {
+            $this->foods->update($userId, $id, $row, $this->clock->now());
+
+            return (array_key_exists('novaGroup', $row) && $row['novaGroup'] !== $before->novaGroup)
+                || ($row['category'] === 'supplements') !== ($before->category === 'supplements');
+        });
 
         return $this->get($userId, $id);
     }

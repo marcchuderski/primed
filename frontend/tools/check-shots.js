@@ -1,6 +1,6 @@
 // Screenshots for the visual check against the approved drafts (not the reference screens, see screens.js):
 // logs in with the local demo account and saves full-page PNGs of the chosen views to frontend/shots/ (gitignored).
-// Usage (from frontend/): npm run shots -- woche monat jahr        Views: heute gestern ki woche woche-prev monat monat-prev jahr
+// Usage (from frontend/): npm run shots -- woche monat jahr        Views: heute gestern ki woche woche-prev monat monat-prev jahr … produkt
 //   koerperdaten shakes hinzufuegen suche (SEARCH=<text>, default Banane)
 // Drafts: npm run shots -- design/proposals/<name>/<file>.html (path from the repo root, desktop width, no login).
 // Options: OPEN=<name> taps the button whose name starts with it (e.g. an accordion) before the shot,
@@ -43,6 +43,7 @@ const VIEWS = [
   'shakes',
   'hinzufuegen',
   'suche',
+  'produkt',
 ];
 // Settings pages reached from the menu (16.1, 16.2).
 const PAGES = { koerperdaten: /^Körperdaten/, shakes: /^Shakes/ };
@@ -125,8 +126,11 @@ try {
         await page.getByRole('button', { name: /anderen Tag wählen$/ }).click();
         await page.getByRole('button', { name: /^Gestern · / }).click();
         await page.getByRole('dialog').waitFor({ state: 'detached' });
-      } else if (view === 'hinzufuegen' || view === 'suche') {
+      } else if (view === 'hinzufuegen' || view === 'suche' || view === 'produkt') {
         await add.click();
+        if (view === 'produkt') {
+          await page.getByRole('button', { name: 'Produkt anlegen' }).first().click();
+        }
         if (view === 'suche') {
           await page
             .getByRole('searchbox', { name: 'Lebensmittel suchen' })

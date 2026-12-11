@@ -1,6 +1,8 @@
 # Changelog
 
 ## Version 2.5.0 (in Arbeit)
+- 14.2: Produktformular mit Feld „Verarbeitung“ (unbekannt, gering, mittel, hoch; NOVA 1, 2–3, 4) und einer Zeile Erklärung zur Auswahl, auch zum Korrigieren von Open-Food-Facts- und KI-Werten. Eine geänderte Gruppe (oder der Wechsel zu/von Supplements) rechnet die Verarbeitung aller früheren Einträge, der Gerichte mit dem Produkt und deren Einträge neu; die Nährwerte bleiben Schnappschuss (D-244). Neu: `api/src/Food/ProcessingRefresh.php`; Werkzeug `npm run shots -- produkt`. Tests: PHPUnit 277, Vitest 405.
+- 14.1: Diagnose-Abfrage `scripts/sql/nova-diagnose.sql` (nur lesend), Export eigener Produkte `scripts/sql/nova-own-foods.sql`.
 - Verlauf Jahr: Karte mit den Monatsbilanzen als Balken entfernt (D-245); `YearBars` und die zugehörigen Styles gelöscht.
 
 ## 2026-12-11 – Version 2.4.0: Aufräumen (Phase 16)

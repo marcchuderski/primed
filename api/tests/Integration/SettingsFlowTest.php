@@ -222,9 +222,11 @@ final class SettingsFlowTest extends ApiTestCase
         self::assertStringContainsString('Max-Age=0', (string) $response->header('Set-Cookie'));
         self::assertSame(401, $this->call('GET', '/api/v1/auth/me', null, 'freund')->status);
 
-        foreach ([
+        foreach (
+            [
             'users', 'foods', 'entries', 'day_types', 'week_template', 'user_settings', 'sessions', 'body_weights',
-        ] as $table) {
+            ] as $table
+        ) {
             $column = $table === 'users' ? 'username' : 'user_id';
             $value = $table === 'users' ? 'freund' : $freundId;
             $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM {$table} WHERE {$column} = ?");

@@ -64,7 +64,7 @@ export interface FoodDraft {
   fat: number;
   packageAmount: number | null;
   source?: 'manual' | 'off' | 'ai';
-  /** Only sent for Open Food Facts products; editing without it keeps the stored value (D-190). */
+  /** NOVA group 1–4 or null (unknown); set from Open Food Facts or by hand (D-190, D-244). */
   novaGroup?: number | null;
 }
 

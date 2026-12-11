@@ -20,6 +20,8 @@ interface ProductForm {
   category: Category;
   basis: Basis;
   values: Record<Field, string>;
+  /** NOVA group 1–4 or null; missing in drafts from before 14.2. */
+  nova?: number | null;
 }
 
 function isProductForm(data: unknown): data is ProductForm {
@@ -34,6 +36,7 @@ function isProductForm(data: unknown): data is ProductForm {
     TYPES.some((t) => t.id === d['type']) &&
     CATEGORIES.some((c) => c.id === d['category']) &&
     BASES.some((b) => b.id === d['basis']) &&
+    (d['nova'] === undefined || d['nova'] === null || [1, 2, 3, 4].includes(d['nova'] as number)) &&
     typeof values === 'object' &&
     values !== null &&
     FIELDS.every((f) => {
@@ -70,6 +73,26 @@ const TYPES: { id: FoodType; label: string }[] = [
   { id: 'reference', label: 'Richtwert' },
   { id: 'ingredient', label: 'Zutat' },
 ];
+
+/** Processing (14.2, D-244): NOVA 2 and 3 share one choice, as in the rating. */
+const NOVA: { id: 'none' | 1 | 3 | 4; label: string; hint: string }[] = [
+  { id: 'none', label: 'unbekannt', hint: 'Zählt nicht in den Anteil der Verarbeitung.' },
+  {
+    id: 1,
+    label: 'gering',
+    hint: 'Unverarbeitet (NOVA 1): z. B. Obst, Gemüse, Fleisch, Milch, Haferflocken.',
+  },
+  { id: 3, label: 'mittel', hint: 'Verarbeitet (NOVA 2–3): z. B. Käse, Brot vom Bäcker, Butter, Konserven.' },
+  {
+    id: 4,
+    label: 'hoch',
+    hint: 'Hochverarbeitet (NOVA 4): mit Emulgatoren, Süßstoffen oder Aromen, z. B. Fertiggerichte, Abpackbrot, Riegel.',
+  },
+];
+
+function novaChoice(nova: number | null): (typeof NOVA)[number]['id'] {
+  return nova === null ? 'none' : nova === 2 ? 3 : (nova as 1 | 3 | 4);
+}
 
 function parse(text: string): number | null {
   if (text.trim() === '') {
@@ -117,6 +140,7 @@ export function ProductSheet({
           ? ''
           : formatDecimal(start.packageAmount),
     },
+    nova: start.novaGroup ?? null,
   };
   // A product being created is keyed by its barcode, so a draft only comes back for the same product (D-192).
   const draftKey =
@@ -128,11 +152,12 @@ export function ProductSheet({
   const [category, setCategory] = useState<Category>(form.category);
   const [basis, setBasis] = useState<Basis>(form.basis);
   const [values, setValues] = useState<Record<Field, string>>(form.values);
+  const [nova, setNova] = useState<number | null>(form.nova ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showRestored, setShowRestored] = useState(restored !== null);
   // Swiping the sheet away asks first once something was changed (D-185); the start is never the draft.
-  const current: ProductForm = { name, type, category, basis, values };
+  const current: ProductForm = { name, type, category, basis, values, nova };
   const snapshot = JSON.stringify(current);
   const [initialSnapshot] = useState(() => JSON.stringify(startForm));
   const dirty = snapshot !== initialSnapshot;
@@ -144,6 +169,7 @@ export function ProductSheet({
     setCategory(startForm.category);
     setBasis(startForm.basis);
     setValues(startForm.values);
+    setNova(startForm.nova ?? null);
     setShowRestored(false);
   }
 
@@ -190,7 +216,7 @@ export function ProductSheet({
         fat,
         packageAmount: packageAmount === null || packageAmount === 0 ? null : packageAmount,
         ...(initial?.source === undefined ? {} : { source: initial.source }),
-        ...(initial?.novaGroup === undefined ? {} : { novaGroup: initial.novaGroup }),
+        novaGroup: nova,
       });
       clearDraft();
     } catch (e) {
@@ -336,6 +362,29 @@ export function ProductSheet({
           </div>
         ))}
       </div>
+
+      {category !== 'supplements' && (
+        <div className={styles['group']}>
+          <span className={styles['label']} id="nova-label">
+            Verarbeitung
+          </span>
+          <div className={styles['segment']} role="group" aria-labelledby="nova-label">
+            {NOVA.map((n) => (
+              <button
+                key={n.id}
+                type="button"
+                aria-pressed={n.id === novaChoice(nova)}
+                onClick={() => {
+                  setNova(n.id === 'none' ? null : n.id === 3 && nova === 2 ? 2 : n.id);
+                }}
+              >
+                {n.label}
+              </button>
+            ))}
+          </div>
+          <span className={styles['hint']}>{NOVA.find((n) => n.id === novaChoice(nova))?.hint}</span>
+        </div>
+      )}
 
       {error !== null && (
         <p className={styles['error']} role="alert">
