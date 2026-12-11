@@ -3,10 +3,14 @@ import type { HistoryDay } from './history.ts';
 import {
   activitySummary,
   activeByWeek,
+  compareMonths,
+  comparisonShort,
   monthSentence,
+  previousMonth,
   perWeek,
   sharePct,
   weekSentence,
+  yearPhases,
   yearSentence,
 } from './activity.ts';
 
@@ -51,6 +55,7 @@ describe('activitySummary (D-225)', () => {
       day('2026-12-07', { isTraining: true }),
     ]);
     expect(weeks.map((w) => w.active)).toEqual([2, 1]);
+    expect(weeks.map((w) => w.tracked)).toEqual([2, 1]);
   });
 
   it('writes the week sentence by the rules, and nothing without tracked days', () => {
@@ -63,17 +68,69 @@ describe('activitySummary (D-225)', () => {
     expect(weekSentence({ active: 0, rest: 0, flex: 0, tracked: 0, notCounted: 7 })).toBeNull();
   });
 
-  it('writes the month sentence and the year phases', () => {
-    expect(monthSentence({ active: 14, rest: 14, flex: 2, tracked: 28, notCounted: 2 })).toBe(
-      'Im Schnitt 3,5 Aktivitätstage pro Woche.',
+  it('writes the month sentence: previous month, busiest and quietest week, else the average (D-225)', () => {
+    const s = { active: 14, rest: 14, flex: 2, tracked: 28, notCounted: 2 };
+    const weeks = [
+      { label: '44', active: 1, tracked: 2 },
+      { label: '45', active: 2, tracked: 7 },
+      { label: '46', active: 5, tracked: 7 },
+      { label: '48', active: 2, tracked: 7 },
+    ];
+    expect(monthSentence(s, weeks, { diff: 3, prevName: 'Oktober', running: false })).toBe(
+      '3 Aktivitätstage mehr als im Oktober. Am meisten war in KW 46 los (5 Tage), in KW 45 nur 2.',
     );
+    expect(monthSentence(s, [], { diff: -2, prevName: 'November', running: true })).toBe(
+      'Bisher 2 Aktivitätstage weniger als im November zur gleichen Zeit.',
+    );
+    expect(monthSentence(s, [], null)).toBe('Im Schnitt 3,5 Aktivitätstage pro Woche.');
+    expect(monthSentence({ ...s, active: 0, rest: 0, flex: 0, tracked: 0 }, [], null)).toBeNull();
+  });
+
+  it('compares a month with the previous one from 2 days on, a running month up to the same day', () => {
+    const train = (date: string) => day(date, { isTraining: true });
+    const nov = [train('2026-11-02'), train('2026-11-04'), train('2026-11-06'), train('2026-11-20')];
+    const dec = [train('2026-12-01'), day('2026-12-02'), { ...day('2026-12-08'), isToday: true }];
+    // Running December (today the 8th): November up to the 7th has 3 activity days, December 1.
+    expect(compareMonths(dec, nov, '2026-12', '2026-12-08')).toEqual({
+      diff: -2,
+      prevName: 'November',
+      running: true,
+    });
+    // Finished month: the whole previous month; a difference of 1 is not mentioned.
+    expect(compareMonths(nov.slice(0, 3), nov, '2026-12', '2027-01-05')).toBeNull();
+    expect(compareMonths(nov, [], '2026-12', '2027-01-05')).toBeNull();
+    expect(comparisonShort({ diff: 3, prevName: 'Oktober', running: false })).toBe('3 mehr als im Oktober');
+    expect(previousMonth('2026-01')).toBe('2025-12');
+  });
+
+  it('finds active and quiet phases of at least two months in a row (D-225)', () => {
+    // Year average 3,0 per week (12 of 28 days → 3,0; 20 → 5,0; 4 → 1,0).
+    const m = (month: string, active: number, tracked = 28) => ({ month, active, tracked });
+    const series = [
+      m('2026-01', 12),
+      m('2026-02', 4),
+      m('2026-03', 4),
+      m('2026-04', 12),
+      m('2026-09', 20),
+      m('2026-10', 20),
+      m('2026-11', 20),
+      m('2026-12', 2, 5),
+    ];
+    const p = yearPhases(series);
+    expect(p?.active).toMatchObject({ from: '2026-09', to: '2026-11' });
+    expect(p?.quiet).toMatchObject({ from: '2026-02', to: '2026-03' });
+    expect(yearSentence(series)).toBe(
+      'Aktivste Phase: September bis November mit Ø 5,0 Tagen pro Woche. Ruhigste Phase: Februar bis März mit Ø 1,0.',
+    );
+    // One strong month alone is no phase; a gap in tracking breaks a phase.
+    expect(yearPhases([m('2026-01', 12), m('2026-02', 20), m('2026-03', 12)])?.active).toBeNull();
     expect(
-      yearSentence([
-        { month: '2026-09', active: 12, tracked: 28 },
-        { month: '2026-10', active: 4, tracked: 28 },
-      ]),
-    ).toBe('Aktivste Phase: September mit Ø 3,0 pro Woche. Ruhigste: Oktober.');
-    expect(yearSentence([{ month: '2026-09', active: 12, tracked: 28 }])).toBeNull();
+      yearPhases([m('2026-05', 20), m('2026-06', 4, 3), m('2026-07', 20), m('2026-08', 8)])?.active,
+    ).toBeNull();
+    expect(yearSentence([m('2026-01', 12), m('2026-02', 12)])).toBe(
+      'Gleichmäßig übers Jahr, ohne längere aktive oder ruhige Phase. Im Schnitt 3,0 Aktivitätstage pro Woche.',
+    );
+    expect(yearSentence([m('2026-09', 12)])).toBeNull();
   });
 
   it('uses singular and waits for 5 tracked days before the missing rest day hint (D-229)', () => {

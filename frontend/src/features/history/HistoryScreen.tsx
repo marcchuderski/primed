@@ -144,6 +144,28 @@ export function HistoryScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key covers the range
   }, [key, attempt]);
 
+  // Previous month for the activity comparison in Monat (D-225); a second request, nothing else uses it.
+  const prevFrom = view === 'month' && anchor !== null ? monthStart(shiftMonth(anchor, -1)) : null;
+  const [prevMonth, setPrevMonth] = useState<{ from: string; days: History['days'] } | null>(null);
+  useEffect(() => {
+    if (prevFrom === null) {
+      return;
+    }
+    let cancelled = false;
+    fetchHistory(prevFrom, monthEnd(prevFrom))
+      .then((h) => {
+        if (!cancelled) {
+          setPrevMonth({ from: prevFrom, days: h.days });
+        }
+      })
+      .catch(() => {
+        // Without it the month sentence leaves the comparison out.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [prevFrom]);
+
   const history = data?.key === key ? data.history : null;
   const tolerance = settings?.tolerancePct ?? 5;
   const days = useMemo(() => new Map((history?.days ?? []).map((d) => [d.date, d])), [history]);
@@ -301,6 +323,7 @@ export function HistoryScreen({
             days={days}
             today={history.today}
             planned={planned}
+            previous={prevMonth !== null && prevMonth.from === prevFrom ? prevMonth.days : undefined}
           />
           {view === 'year' && (
             <section className={styles['card']} aria-label="Monate im Vergleich">
