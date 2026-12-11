@@ -222,14 +222,14 @@ Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile a
 | 16.5 | Doppelungen zusammenführen: Monatsnamen, KW-Berechnung, Zahlenformat mit Komma (`activity.ts`, `history.ts`, `insights.ts`) | fertig (Monatsnamen und ISO-Woche aus `history.ts`, `formatFixed1` in `format.ts`, ISO-Wochentag in `WeekView`/`ActivityCard` aus `history.ts`) |
 | 16.6 | `AiPhotoSheet.tsx` und `AddSheet.tsx` prüfen und vereinfachen | fertig (Trefferlisten als ein `ResultItem` in `FoodLists.tsx`, `QuickAdd`/`NoHits`; KI: `AiResultView.tsx`, `PhotoArea.tsx`, Fehlermeldung einmal definiert; Kandidat für später: `IngredientSearchSheet.tsx` baut die Trefferzeile noch selbst) |
 
-## Phase 14 – Verarbeitung (NOVA) prüfen und verbessern (Version 2.5.0)
+## Phase 14 – Verarbeitung (NOVA) prüfen und verbessern (Version 2.5.0, fertig)
 
 | ID | Item | Status |
 |---|---|---|
 | 14.1 | Diagnose: Leseabfrage auf dem Server (größte NOVA-4-Quellen, kcal ohne NOVA-Gruppe, Abdeckung); Nutzer empfindet den Anteil als zu hoch | fertig (Abfrage `scripts/sql/nova-diagnose.sql`; Ergebnis 11.12.2026, 49 Tage: NOVA-4-Anteil 54,6 %, Abdeckung 66 %. Ursache 1: OFF-Produkte zu 77,6 % NOVA 4 (Pommes, Tiefkühlpizza, Toast/Abpackbrot, Proteindrinks/-joghurts, Riegel) – nach NOVA-Definition meist korrekt, einzelne fraglich (Hähnchenbrustfilet). Ursache 2: eigene Produkte haben nie eine NOVA-Gruppe (0 kcal bekannt) – Döner, Pizza, KFC, Kuchen fehlen deshalb ganz; Gerichte nur teilweise erfasst. KI-Eintrag Dürüm als NOVA 4. Kein Rechenfehler gefunden) |
 | 14.2 | E1: NOVA-Gruppe im Produktformular von Hand setzen und korrigieren (alle Quellen); eine Änderung rechnet frühere Einträge, Gerichte und Gericht-Einträge des Produkts neu (D-244) | fertig (Feld „Verarbeitung“: unbekannt · gering · mittel · hoch mit Erklärung, bei Supplements ausgeblendet; `ProcessingRefresh` in einer Transaktion mit dem Speichern) |
 | 14.3 | E2: „Woher kommt der Anteil?“ – die größten NOVA-4-Quellen des Zeitraums in der Verarbeitungs-Karte (D-244) | fertig (Block „Woher die X % kommen“ mit den drei größten Quellen als Anteil der bewerteten kcal, nach Tipp und vor der Erklärung; `upfSources` je Tag in `GET /v1/history`, gleiche gezählte Tage wie der Anteil) |
-| 14.4 | Eigene Produkte nachtragen: Export `scripts/sql/nova-own-foods.sql`, Zuordnung als JSON, `bin/nova-set.php` setzt die Gruppen und rechnet neu (D-244) | in Arbeit (Skript fertig und getestet; Zuordnung wartet auf Export vom Server) |
+| 14.4 | Eigene Produkte nachtragen: Export `scripts/sql/nova-own-foods.sql`, Zuordnung als JSON, `bin/nova-set.php` setzt die Gruppen und rechnet neu (D-244) | fertig (49 eigene Produkte am 11.12.2026 per SQL in phpMyAdmin gesetzt, Vorschläge von Claude, vom Nutzer freigegeben; danach 49 Tage: Abdeckung 66 → 96,1 %, NOVA-4-Anteil 54,6 → 60,9 %; offen bleiben 4.275 kcal aus 7 Gerichten mit Zutaten ohne Gruppe) |
 | 14.5 | Verlauf Jahr: Karte mit Monatsbilanz-Balken entfernen (Nutzerwunsch, D-245) | fertig |
 
 ## Phase 15 – Gerichte: Portionen oder Teilmenge (Version 2.6.0)

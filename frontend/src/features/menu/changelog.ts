@@ -11,6 +11,15 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.5.0',
+    date: '2026-12-11',
+    changes: [
+      'Verarbeitung im Produkt: gering, mittel oder hoch selbst wählen oder korrigieren, frühere Einträge rechnen sich mit',
+      'Verarbeitung im Verlauf: woher der Anteil an Hochverarbeitetem kommt, mit den drei größten Quellen',
+      'Verlauf Jahr: die Balken der Monatsbilanzen sind entfallen',
+    ],
+  },
+  {
     version: '2.4.0',
     date: '2026-12-11',
     changes: [

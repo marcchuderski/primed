@@ -64,8 +64,8 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 | 023 | `023_nova_curated.sql` | 2026-11-28 (Version 1.8.0) |
 | 024 | `024_ai.sql` | 2026-11-28 (Version 2.0.0), dazu `.env`: `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_ALLOWED_USERS` |
 | 025 | `025_body_data.sql` | 2026-11-29 (Version 2.2.0) |
-| 026 | `026_flex_day.sql` | offen (Version 2.3.0; Version 2.4.0 bringt keine eigene Migration, setzt 026 und 027 aber voraus) |
-| 027 | `027_body_weights.sql` | offen (Version 2.3.0, auch für 2.4.0); übernimmt das bisherige Gewicht als Start und Aktuell. 026 und 027 in dieser Reihenfolge vor dem Upload ausführen, der neue Code setzt beide voraus |
+| 026 | `026_flex_day.sql` | offen (Version 2.3.0; Versionen 2.4.0 und 2.5.0 bringen keine eigene Migration, setzen 026 und 027 aber voraus) |
+| 027 | `027_body_weights.sql` | offen (Version 2.3.0, auch für 2.4.0 und 2.5.0); übernimmt das bisherige Gewicht als Start und Aktuell. 026 und 027 in dieser Reihenfolge vor dem Upload ausführen, der neue Code setzt beide voraus |
 
 **Version 2.5.0, einmalig nach dem Upload (14.4, D-244):** Export `scripts/sql/nova-own-foods.sql` in phpMyAdmin ausführen (nur lesend), daraus die geprüfte Zuordnung als JSON (`{"userId": 1, "foods": [{"id": 12, "name": "Döner", "nova": 4}]}`) per SFTP nach `primed-app/var/` legen, dann `/opt/plesk/php/8.3/bin/php primed-app/bin/nova-set.php primed-app/var/<datei>.json` (Probelauf, zeigt jede Änderung) und mit `--apply` ausführen. Danach die Datei wieder löschen. Keine Migration.
 Alternative ohne SSH (genutzt am 11.12.2026): aus der geprüften JSON eine SQL-Datei erzeugen (gleiche Logik wie `ProcessingRefresh`: je Produkt `UPDATE … WHERE user_id AND id AND name AND nova_group IS NULL`, dann Einträge, Gerichte, Gericht-Einträge neu, alles in einer Transaktion) und in phpMyAdmin ausführen. Datei liegt nur lokal in `build/` (ignoriert), nicht im Repo. Funktioniert auch vor dem Upload von 2.5.0, das Schema ist seit `020` gleich.
