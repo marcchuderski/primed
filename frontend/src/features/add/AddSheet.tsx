@@ -14,10 +14,8 @@ import {
 import { Button } from '../../components/Button/Button.tsx';
 import { Sheet } from '../../components/Sheet/Sheet.tsx';
 import { Bone, Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
-import { defaultAmount, nutrientsFor } from '../../domain/foodAmounts.ts';
 import { formatDecimal, formatInt } from '../../domain/format.ts';
-import { displayName } from '../../domain/categories.ts';
-import { basisLabel, unitLabel } from '../../domain/units.ts';
+import { FoodList, OnlineList, ReferenceList } from './FoodLists.tsx';
 import styles from './AddSheet.module.css';
 
 const ONLINE_MIN_CHARS = 3;
@@ -294,95 +292,17 @@ export function AddSheet({
           <SkeletonRows count={4} />
         </Loading>
       ) : trimmed === '' ? (
-        <>
-          {dishes.length > 0 && (
-            <section className={styles['section']} aria-label="Gerichte">
-              <h3 className={styles['sectionTitle']}>Gerichte</h3>
-              <div className={styles['dishes']}>
-                {dishes.map((dish) => (
-                  <button
-                    key={dish.id}
-                    type="button"
-                    className={styles['dish']}
-                    onClick={() => onPickDish?.(dish)}
-                  >
-                    <span className={styles['itemName']}>{dish.name}</span>
-                    <span className={styles['itemMeta']}>
-                      {formatInt(dish.perPortion.kcal)} kcal ·{' '}
-                      <span className={styles['protein']}>{formatInt(dish.perPortion.protein)} g P</span>
-                    </span>
-                    <span className={styles['left']}>{formatDecimal(dish.portionsLeft)} übrig</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-          {shakes.length > 0 && (
-            <section className={styles['section']} aria-label="Shakes">
-              <h3 className={styles['sectionTitle']}>Shakes</h3>
-              <div className={styles['shakes']}>
-                {shakes.map((shake) => (
-                  <button
-                    key={shake.id}
-                    type="button"
-                    className={styles['shake']}
-                    aria-label={`${shake.name} eintragen: ${formatInt(shake.nutrients.kcal)} kcal, ${formatInt(shake.nutrients.protein)} g Protein`}
-                    onClick={() => {
-                      onShake(shake);
-                    }}
-                  >
-                    <strong>
-                      {shake.size === 'big' ? 'Groß' : 'Klein'} · {LIQUID_SHORT[shake.liquid]}
-                    </strong>
-                    <span>
-                      {formatInt(shake.nutrients.kcal)} · {formatInt(shake.nutrients.protein)} g P
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-          {frequent !== null && frequent.length > 0 && (
-            <section className={styles['section']} aria-label="Häufig um diese Zeit">
-              <h3 className={styles['sectionTitle']}>Häufig um diese Zeit</h3>
-              <FoodList foods={frequent} onPick={onPickFood} showAmount />
-            </section>
-          )}
-        </>
+        <QuickAdd
+          dishes={dishes}
+          shakes={shakes}
+          frequent={frequent ?? []}
+          onPickDish={onPickDish}
+          onShake={onShake}
+          onPickFood={onPickFood}
+        />
       ) : (
         <>
-          {noHits && (
-            <div className={styles['noHits']} role="status">
-              <span className={styles['noHitsIcon']} aria-hidden="true">
-                <Search size={20} strokeWidth={2.2} />
-              </span>
-              <h3 className={styles['noHitsTitle']}>Nichts zu „{trimmed}“.</h3>
-              <p className={styles['noHitsText']}>
-                Weder in deiner Bibliothek noch online. Versuch es mit weniger Wörtern, oder leg es selbst an.
-              </p>
-              <div className={styles['noHitsActions']}>
-                {onAi !== undefined && (
-                  <Button
-                    block
-                    onClick={() => {
-                      onAi(trimmed);
-                    }}
-                  >
-                    <Camera size={18} strokeWidth={2.2} aria-hidden="true" /> Mit KI schätzen
-                  </Button>
-                )}
-                <Button
-                  block
-                  variant={onAi === undefined ? 'primary' : 'tonal'}
-                  onClick={() => {
-                    onCreate(trimmed);
-                  }}
-                >
-                  <Plus size={18} strokeWidth={2.2} aria-hidden="true" /> Produkt anlegen
-                </Button>
-              </div>
-            </div>
-          )}
+          {noHits && <NoHits query={trimmed} onAi={onAi} onCreate={onCreate} />}
           {!noHits && tab === 'library' && (
             <section className={styles['section']} aria-label="Deine Bibliothek">
               {own === null ? (
@@ -411,30 +331,7 @@ export function AddSheet({
               {onlineEnabled && online !== null && online.length === 0 && onlineError === null && (
                 <p className={styles['empty']}>Keine Online-Treffer.</p>
               )}
-              <ul className={styles['list']}>
-                {(onlineEnabled ? (online ?? []) : []).map((product) => (
-                  <li key={product.barcode}>
-                    <button
-                      type="button"
-                      className={styles['item']}
-                      onClick={() => {
-                        onPickOnline(product);
-                      }}
-                    >
-                      <span className={styles['itemTexts']}>
-                        <span className={styles['itemName']}>{displayName(product.name, product.brand)}</span>
-                        <span className={styles['itemMeta']}>
-                          {formatInt(product.nutrients.kcal)} kcal ·{' '}
-                          <span className={styles['protein']}>
-                            {formatInt(product.nutrients.protein)} g P
-                          </span>{' '}
-                          · {basisLabel(product.basis)}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              {onlineEnabled && online !== null && <OnlineList products={online} onPick={onPickOnline} />}
             </section>
           )}
           {!noHits && tab === 'references' && (
@@ -462,83 +359,121 @@ export function AddSheet({
   );
 }
 
-function FoodList({
-  foods,
-  onPick,
-  showAmount = false,
+/** Without a query: dishes with portions left, shakes and what you often eat at this time (screen 04). */
+function QuickAdd({
+  dishes,
+  shakes,
+  frequent,
+  onPickDish,
+  onShake,
+  onPickFood,
 }: {
-  foods: Food[];
-  onPick: (food: Food) => void;
-  showAmount?: boolean;
+  dishes: Dish[];
+  shakes: Shake[];
+  frequent: Food[];
+  onPickDish: ((dish: Dish) => void) | undefined;
+  onShake: (shake: Shake) => void;
+  onPickFood: (food: Food) => void;
 }) {
   return (
-    <ul className={styles['list']}>
-      {foods.map((food) => {
-        const { amount, unit } = defaultAmount(food);
-        // With an amount shown, the values belong to that amount (screen 04); otherwise per basis.
-        const values = showAmount ? (nutrientsFor(food, amount, unit) ?? food.nutrients) : food.nutrients;
-        return (
-          <li key={food.id}>
-            <button
-              type="button"
-              className={styles['item']}
-              onClick={() => {
-                onPick(food);
-              }}
-            >
-              <span className={styles['itemTexts']}>
-                <span className={styles['itemName']}>{food.name}</span>
+    <>
+      {dishes.length > 0 && (
+        <section className={styles['section']} aria-label="Gerichte">
+          <h3 className={styles['sectionTitle']}>Gerichte</h3>
+          <div className={styles['dishes']}>
+            {dishes.map((dish) => (
+              <button
+                key={dish.id}
+                type="button"
+                className={styles['dish']}
+                onClick={() => onPickDish?.(dish)}
+              >
+                <span className={styles['itemName']}>{dish.name}</span>
                 <span className={styles['itemMeta']}>
-                  {formatInt(values.kcal)} kcal ·{' '}
-                  <span className={styles['protein']}>{formatInt(values.protein)} g P</span> ·{' '}
-                  {showAmount
-                    ? `${formatDecimal(amount)} ${unitLabel(unit, amount)}`
-                    : basisLabel(food.basis)}
+                  {formatInt(dish.perPortion.kcal)} kcal ·{' '}
+                  <span className={styles['protein']}>{formatInt(dish.perPortion.protein)} g P</span>
                 </span>
-              </span>
-              {food.type === 'reference' && <span className={styles['tag']}>Richtwert</span>}
-              {food.isAi && <span className={styles['tag']}>KI</span>}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+                <span className={styles['left']}>{formatDecimal(dish.portionsLeft)} übrig</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {shakes.length > 0 && (
+        <section className={styles['section']} aria-label="Shakes">
+          <h3 className={styles['sectionTitle']}>Shakes</h3>
+          <div className={styles['shakes']}>
+            {shakes.map((shake) => (
+              <button
+                key={shake.id}
+                type="button"
+                className={styles['shake']}
+                aria-label={`${shake.name} eintragen: ${formatInt(shake.nutrients.kcal)} kcal, ${formatInt(shake.nutrients.protein)} g Protein`}
+                onClick={() => {
+                  onShake(shake);
+                }}
+              >
+                <strong>
+                  {shake.size === 'big' ? 'Groß' : 'Klein'} · {LIQUID_SHORT[shake.liquid]}
+                </strong>
+                <span>
+                  {formatInt(shake.nutrients.kcal)} · {formatInt(shake.nutrients.protein)} g P
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {frequent.length > 0 && (
+        <section className={styles['section']} aria-label="Häufig um diese Zeit">
+          <h3 className={styles['sectionTitle']}>Häufig um diese Zeit</h3>
+          <FoodList foods={frequent} onPick={onPickFood} showAmount />
+        </section>
+      )}
+    </>
   );
 }
 
-/** Shared reference values (D-170): per 100 g/ml, with the piece weight if there is one. */
-export function ReferenceList({
-  references,
-  onPick,
+/** Nothing anywhere (all tabs searched, no error): one card with two ways out instead of three empty tabs (D-207). */
+function NoHits({
+  query,
+  onAi,
+  onCreate,
 }: {
-  references: ReferenceFood[];
-  onPick: (reference: ReferenceFood) => void;
+  query: string;
+  onAi: ((hint?: string) => void) | undefined;
+  onCreate: (name: string) => void;
 }) {
   return (
-    <ul className={styles['list']}>
-      {references.map((reference) => (
-        <li key={reference.id}>
-          <button
-            type="button"
-            className={styles['item']}
+    <div className={styles['noHits']} role="status">
+      <span className={styles['noHitsIcon']} aria-hidden="true">
+        <Search size={20} strokeWidth={2.2} />
+      </span>
+      <h3 className={styles['noHitsTitle']}>Nichts zu „{query}“.</h3>
+      <p className={styles['noHitsText']}>
+        Weder in deiner Bibliothek noch online. Versuch es mit weniger Wörtern, oder leg es selbst an.
+      </p>
+      <div className={styles['noHitsActions']}>
+        {onAi !== undefined && (
+          <Button
+            block
             onClick={() => {
-              onPick(reference);
+              onAi(query);
             }}
           >
-            <span className={styles['itemTexts']}>
-              <span className={styles['itemName']}>{reference.name}</span>
-              <span className={styles['itemMeta']}>
-                {formatInt(reference.nutrients.kcal)} kcal ·{' '}
-                <span className={styles['protein']}>{formatInt(reference.nutrients.protein)} g P</span> ·{' '}
-                {basisLabel(reference.basis)}
-                {reference.pieceWeight !== null &&
-                  ` · 1 Stück ≈ ${formatInt(reference.pieceWeight)} ${reference.basis === 'per_100ml' ? 'ml' : 'g'}`}
-              </span>
-            </span>
-            <span className={styles['tag']}>Richtwert</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+            <Camera size={18} strokeWidth={2.2} aria-hidden="true" /> Mit KI schätzen
+          </Button>
+        )}
+        <Button
+          block
+          variant={onAi === undefined ? 'primary' : 'tonal'}
+          onClick={() => {
+            onCreate(query);
+          }}
+        >
+          <Plus size={18} strokeWidth={2.2} aria-hidden="true" /> Produkt anlegen
+        </Button>
+      </div>
+    </div>
   );
 }

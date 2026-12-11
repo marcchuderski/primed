@@ -14,7 +14,7 @@ import { Loading, SkeletonRows } from '../../components/Skeleton/Skeleton.tsx';
 import { displayName } from '../../domain/categories.ts';
 import { formatInt } from '../../domain/format.ts';
 import { basisLabel } from '../../domain/units.ts';
-import { ReferenceList } from '../add/AddSheet.tsx';
+import { ReferenceList } from '../add/FoodLists.tsx';
 import styles from '../add/AddSheet.module.css';
 
 /** Search for a dish ingredient: library incl. ingredients and reference values, plus Open Food Facts. */

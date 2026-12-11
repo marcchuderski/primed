@@ -4,6 +4,7 @@
 - 16.5: Monatsnamen, ISO-Woche und ISO-Wochentag nur noch in `domain/history.ts`, Zahl mit genau einer Nachkommastelle als `formatFixed1` in `domain/format.ts`; Verhalten unverändert, Test für eine ISO-Woche über den Jahreswechsel.
 - 16.3: `domain/insights.ts` (1.050 Zeilen) in vier Module aufgeteilt (Basis, Zeilen, „Das Wichtigste“, Satzregeln); Code unverändert verschoben, Einstieg und Importe der UI gleich, 402 Tests grün.
 - 16.4: `TodayScreen.tsx` von 837 auf 529 Zeilen: Karte mit Balken, Symbolen und Tagesbilanz in `MacroCard.tsx` (Kopf als `DayBalance`, eine Hülle statt drei), Ladezustand in `TodaySkeleton.tsx`; Darstellung unverändert (Aufnahmen Heute und Gestern).
+- 16.6: Hinzufügen: die drei Trefferlisten (Bibliothek, Online, Richtwerte) nutzen eine Zeile `ResultItem` in `features/add/FoodLists.tsx`, Schnellauswahl und „Nichts gefunden“ als eigene Komponenten. KI-Foto: Ergebnis (`AiResultView.tsx`) und Fotobereich (`PhotoArea.tsx`) in eigenen Dateien (605 → 293 Zeilen), Fehlermeldung einmal definiert. Darstellung unverändert; `npm run shots -- hinzufuegen suche`.
 - 16.1, 16.2: Entwurf `design/proposals/einstellungen-aufraeumen/` (Körperdaten K1–K4, Shakes S1–S3) zur Freigabe; `npm run shots -- koerperdaten shakes`.
 
 ## 2026-12-11 – Version 2.3.0 fertig: Nacharbeit Verlauf, Tests, Audit, Paket
