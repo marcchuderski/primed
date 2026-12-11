@@ -298,16 +298,16 @@ describe('Menu and settings (7.1)', () => {
       });
     });
 
-    // Body weight (D-188, D-214, D-217): off by default, switching it on presets 75 kg, typed with comma.
+    // Body data (D-214, D-217, 16.1): no switches, an empty field is "no value"; weight typed with comma.
     // Only changed fields go out, so an unchanged weight never becomes a new weighing.
     await userEvent.click(await screen.findByRole('button', { name: /^Körperdaten/ }));
-    expect(screen.queryByRole('textbox', { name: 'Aktuelles Gewicht in kg' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('switch', { name: 'Körpergewicht angeben' }));
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     const current = screen.getByRole('textbox', { name: 'Aktuelles Gewicht in kg' });
-    await userEvent.clear(current);
+    expect(current).toHaveValue('');
+    expect(screen.queryByLabelText('Datum des Startgewichts')).not.toBeInTheDocument();
     await userEvent.type(current, '76,5');
     await userEvent.type(screen.getByRole('textbox', { name: 'Zielgewicht in kg' }), '74');
-    await userEvent.click(screen.getByRole('button', { name: 'Viel stehend/gehend' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Auf den Beinen' }));
     await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
     await waitFor(() => {
       expect(body('/settings', 'PATCH')).toEqual({
@@ -317,16 +317,21 @@ describe('Menu and settings (7.1)', () => {
       });
     });
 
-    // Height, birth year and sex (D-215), all optional.
+    // Height, birth year and sex (D-215), typed; out-of-range text is marked and not saved.
     await userEvent.click(await screen.findByRole('button', { name: /^Körperdaten/ }));
-    await userEvent.click(screen.getByRole('switch', { name: 'Größe angeben' }));
-    await userEvent.click(screen.getByRole('switch', { name: 'Geburtsjahr angeben' }));
+    const height = screen.getByRole('textbox', { name: 'Größe in cm' });
+    await userEvent.type(height, '99');
+    expect(height).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.clear(height);
+    await userEvent.type(height, '182');
+    expect(height).toHaveAttribute('aria-invalid', 'false');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Geburtsjahr' }), '1990');
     await userEvent.click(screen.getByRole('button', { name: 'Männlich' }));
     await userEvent.click(screen.getByRole('button', { name: 'Zurück' }));
     await waitFor(() => {
       // The mock keeps returning the initial settings, so only the new fields are checked here.
       expect(body('/settings', 'PATCH')).toMatchObject({
-        heightCm: 175,
+        heightCm: 182,
         birthYear: 1990,
         sex: 'male',
       });

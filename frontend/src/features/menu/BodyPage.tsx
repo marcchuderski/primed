@@ -1,17 +1,12 @@
 import { useRef, useState } from 'react';
 import { updateSettings, type Settings } from '../../api/days.ts';
 import { selectOnFocus } from '../../components/selectOnFocus.ts';
-import { Stepper } from '../../components/Stepper/Stepper.tsx';
-import { Switch } from '../../components/Switch/Switch.tsx';
-import { ACTIVITY_LABEL, formatKg, parseKg, type ActivityLevel } from '../../domain/weight.ts';
+import { formatKg, parseKg, type ActivityLevel } from '../../domain/weight.ts';
 import { changedFields, type Draft } from './bodyDraft.ts';
 import { SettingRow, SettingsPage } from './SettingsPage.tsx';
 import { useAutoSave } from './useAutoSave.ts';
 import menu from './MenuScreen.module.css';
 import styles from './Settings.module.css';
-
-/** Presets when a value is switched on. */
-const DEFAULTS = { bodyWeightKg: 75, heightCm: 175, birthYear: 1990 } as const;
 
 const SEXES: { id: Settings['sex']; label: string }[] = [
   { id: 'female', label: 'Weiblich' },
@@ -19,7 +14,16 @@ const SEXES: { id: Settings['sex']; label: string }[] = [
   { id: null, label: 'Keine Angabe' },
 ];
 
-const ACTIVITIES: ActivityLevel[] = ['sitting', 'standing', 'heavy'];
+/** Short labels for the segment (16.1); the history keeps the long ones from weight.ts. */
+const ACTIVITIES: { id: ActivityLevel; label: string }[] = [
+  { id: 'sitting', label: 'Sitzend' },
+  { id: 'standing', label: 'Auf den Beinen' },
+  { id: 'heavy', label: 'Schwer' },
+];
+
+const MIN_HEIGHT = 120;
+const MAX_HEIGHT = 230;
+const MIN_BIRTH_YEAR = 1920;
 
 /** Local calendar day (YYYY-MM-DD); the server checks the logical day again. */
 function localToday(): string {
@@ -28,56 +32,77 @@ function localToday(): string {
   return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** "2025-12-06" → "06.12.2025". */
+function formatDate(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return `${d ?? ''}.${m ?? ''}.${y ?? ''}`;
+}
+
+function wholeNumber(text: string, digits: number, min: number, max: number): number | null {
+  const trimmed = text.trim();
+  if (!new RegExp(`^\\d{${String(digits)}}$`).test(trimmed)) {
+    return null;
+  }
+  const n = Number(trimmed);
+  return n >= min && n <= max ? n : null;
+}
+
 /**
- * Weight in kg, typed with comma (D-217): 30–250, one decimal. Invalid text is marked and not saved;
- * empty text clears the value when `optional`, otherwise it keeps the last value.
+ * A typed number (16.1): empty means "no value" and clears it, invalid text is marked and not saved. Every field
+ * has the same width and a unit column (empty when there is no unit), so all values end on one edge.
  */
-function KgField({
+function NumberField({
   label,
   value,
-  optional,
+  unit,
+  decimal = false,
+  maxLength,
+  format,
+  parse,
   onChange,
 }: {
   label: string;
   value: number | null;
-  optional: boolean;
-  onChange: (kg: number | null) => void;
+  unit: string;
+  decimal?: boolean;
+  maxLength: number;
+  format: (n: number) => string;
+  parse: (text: string) => number | null;
+  onChange: (n: number | null) => void;
 }) {
-  const [text, setText] = useState(value === null ? '' : formatKg(value));
-  const invalid = text.trim() !== '' && parseKg(text) === null;
+  const [text, setText] = useState(value === null ? '' : format(value));
+  const invalid = text.trim() !== '' && parse(text) === null;
   return (
     <span className={styles['kg']}>
       <input
-        inputMode="decimal"
-        aria-label={`${label} in kg`}
+        inputMode={decimal ? 'decimal' : 'numeric'}
+        aria-label={unit === '' ? label : `${label} in ${unit}`}
         aria-invalid={invalid}
         value={text}
         placeholder="–"
         onFocus={selectOnFocus}
         onChange={(e) => {
-          const next = e.target.value.replace(/[^\d,.]/g, '').slice(0, 5);
+          const next = e.target.value.replace(decimal ? /[^\d,.]/g : /\D/g, '').slice(0, maxLength);
           setText(next);
           if (next.trim() === '') {
-            if (optional) {
-              onChange(null);
-            }
+            onChange(null);
             return;
           }
-          const kg = parseKg(next);
-          if (kg !== null) {
-            onChange(kg);
+          const n = parse(next);
+          if (n !== null) {
+            onChange(n);
           }
         }}
       />
-      <span>kg</span>
+      <span>{unit}</span>
     </span>
   );
 }
 
 /**
- * Optional body data (D-214, D-215, D-217, D-218): weight as start, current and goal for the pre-workout need
- * and the history; everyday activity, height, birth year and sex for the estimated expenditure. Every value can
- * stay empty.
+ * Optional body data (D-214, D-215, D-217, D-218), cleaned up in 16.1: weight as current, start and goal for the
+ * pre-workout need and the history; everyday activity, height, birth year and sex for the estimated expenditure.
+ * An empty field is "no value", so there are no switches; explanations are collected at the end.
  */
 export function BodyPage({ settings, onBack }: { settings: Settings; onBack: () => void }) {
   const initial: Draft = {
@@ -106,169 +131,175 @@ export function BodyPage({ settings, onBack }: { settings: Settings; onBack: () 
   };
   const maxBirthYear = new Date().getFullYear() - 14;
   const today = localToday();
+  const kgField = { unit: 'kg', decimal: true, maxLength: 5, format: formatKg, parse: parseKg };
 
   return (
     <SettingsPage title="Körperdaten" onBack={onBack} status={saver.status} error={saver.error}>
-      <p className={styles['hint']}>
-        Alles optional. Damit ordnet Primed Kohlenhydrate, Protein und dein Kaloriensoll nach Empfehlungen für
-        Sportler ein.
-      </p>
-      <div className={styles['card']}>
-        <SettingRow label="Körpergewicht angeben" hint="Bedarf vor dem Training, Auswertung im Verlauf">
-          <Switch
-            label="Körpergewicht angeben"
-            checked={draft.bodyWeightKg !== null}
-            onChange={(on) => {
-              change({ ...draft, bodyWeightKg: on ? (draft.startWeightKg ?? DEFAULTS.bodyWeightKg) : null });
-            }}
-          />
-        </SettingRow>
-        {draft.bodyWeightKg !== null && (
-          <>
-            <SettingRow label="Aktuell" hint="Morgens gewogen, vor dem Frühstück">
-              <KgField
-                label="Aktuelles Gewicht"
-                value={draft.bodyWeightKg}
-                optional={false}
-                onChange={(kg) => {
-                  change({ ...draft, bodyWeightKg: kg });
-                }}
-              />
-            </SettingRow>
-            <SettingRow label="Start">
-              <KgField
-                label="Startgewicht"
-                value={draft.startWeightKg}
-                optional
-                onChange={(kg) => {
-                  change({ ...draft, startWeightKg: kg, startWeightDate: draft.startWeightDate ?? today });
-                }}
-              />
-            </SettingRow>
-            {draft.startWeightKg !== null && (
-              <SettingRow label="Start am">
-                <input
-                  type="date"
-                  className={styles['date']}
-                  aria-label="Datum des Startgewichts"
-                  value={draft.startWeightDate ?? today}
-                  max={today}
-                  onChange={(e) => {
-                    if (e.target.value !== '' && e.target.value <= today) {
-                      change({ ...draft, startWeightDate: e.target.value });
-                    }
-                  }}
-                />
-              </SettingRow>
-            )}
-            <SettingRow label="Ziel" hint="Leer lassen, wenn du kein Ziel hast">
-              <KgField
-                label="Zielgewicht"
-                value={draft.goalWeightKg}
-                optional
-                onChange={(kg) => {
-                  change({ ...draft, goalWeightKg: kg });
-                }}
-              />
-            </SettingRow>
-          </>
-        )}
-      </div>
-      {draft.bodyWeightKg !== null && (
-        <p className={styles['hint']}>
-          Trag dein Gewicht ein, wenn du dich gewogen hast, etwa alle ein bis zwei Monate. Frühere Werte
-          bleiben gespeichert, damit vergangene Zeiträume mit dem damaligen Gewicht rechnen. Ausschalten
-          behält sie.
-        </p>
-      )}
-      <div className={menu['segment']} role="group" aria-label="Alltag">
-        {ACTIVITIES.map((level) => (
-          <button
-            key={level}
-            type="button"
-            aria-pressed={draft.activityLevel === level}
-            onClick={() => {
-              change({ ...draft, activityLevel: level });
-            }}
-          >
-            {ACTIVITY_LABEL[level]}
-          </button>
-        ))}
-      </div>
-      <p className={styles['hint']}>
-        Dein Alltag ohne Training, wie im Fragebogen. Damit schätzt der Verlauf deinen Verbrauch.
-      </p>
-      <p className={styles['hint']}>
-        Größe, Geburtsjahr und Geschlecht schätzen deinen Grundumsatz. Liegt dein Soll oder dein Essen
-        darunter, weist dich der Verlauf darauf hin.
-      </p>
-      <div className={styles['card']}>
-        <SettingRow label="Größe angeben">
-          <Switch
-            label="Größe angeben"
-            checked={draft.heightCm !== null}
-            onChange={(on) => {
-              change({ ...draft, heightCm: on ? DEFAULTS.heightCm : null });
-            }}
-          />
-        </SettingRow>
-        {draft.heightCm !== null && (
+      <p className={styles['hint']}>Alles freiwillig. Leere Felder lässt Primed einfach weg.</p>
+
+      <section className={styles['section']} aria-labelledby="body-weight">
+        <h2 id="body-weight" className={styles['sectionLabel']}>
+          Gewicht
+        </h2>
+        <div className={styles['card']}>
+          <SettingRow label="Aktuell" hint="Morgens gewogen">
+            <NumberField
+              label="Aktuelles Gewicht"
+              value={draft.bodyWeightKg}
+              {...kgField}
+              onChange={(kg) => {
+                change({ ...draft, bodyWeightKg: kg });
+              }}
+            />
+          </SettingRow>
+          <div className={styles['row']}>
+            <span className={styles['rowTexts']}>
+              <span className={styles['rowLabel']}>Start</span>
+              {draft.startWeightKg !== null && (
+                <span className={styles['rowHint']}>
+                  am{' '}
+                  <span className={styles['dateInline']}>
+                    {formatDate(draft.startWeightDate ?? today)}
+                    <input
+                      type="date"
+                      aria-label="Datum des Startgewichts"
+                      value={draft.startWeightDate ?? today}
+                      max={today}
+                      onClick={(e) => {
+                        // The input is invisible over the date; open the picker on click (iOS does this by itself).
+                        try {
+                          e.currentTarget.showPicker();
+                        } catch {
+                          // Not supported or not allowed here; typing still works.
+                        }
+                      }}
+                      onChange={(e) => {
+                        if (e.target.value !== '' && e.target.value <= today) {
+                          change({ ...draft, startWeightDate: e.target.value });
+                        }
+                      }}
+                    />
+                  </span>
+                </span>
+              )}
+            </span>
+            <NumberField
+              label="Startgewicht"
+              value={draft.startWeightKg}
+              {...kgField}
+              onChange={(kg) => {
+                change({ ...draft, startWeightKg: kg, startWeightDate: draft.startWeightDate ?? today });
+              }}
+            />
+          </div>
+          <SettingRow label="Ziel">
+            <NumberField
+              label="Zielgewicht"
+              value={draft.goalWeightKg}
+              {...kgField}
+              onChange={(kg) => {
+                change({ ...draft, goalWeightKg: kg });
+              }}
+            />
+          </SettingRow>
+        </div>
+      </section>
+
+      <section className={styles['section']} aria-labelledby="body-activity">
+        <h2 id="body-activity" className={styles['sectionLabel']}>
+          Alltag ohne Training
+        </h2>
+        <div
+          className={`${menu['segment'] ?? ''} ${styles['oneLine'] ?? ''}`}
+          role="group"
+          aria-labelledby="body-activity"
+        >
+          {ACTIVITIES.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              aria-pressed={draft.activityLevel === a.id}
+              onClick={() => {
+                change({ ...draft, activityLevel: a.id });
+              }}
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles['section']} aria-labelledby="body-ree">
+        <h2 id="body-ree" className={styles['sectionLabel']}>
+          Für den Grundumsatz
+        </h2>
+        <div className={styles['card']}>
           <SettingRow label="Größe">
-            <Stepper
+            <NumberField
               label="Größe"
               value={draft.heightCm}
-              min={120}
-              max={230}
-              step={1}
               unit="cm"
+              maxLength={3}
+              format={String}
+              parse={(t) => wholeNumber(t, 3, MIN_HEIGHT, MAX_HEIGHT)}
               onChange={(heightCm) => {
                 change({ ...draft, heightCm });
               }}
             />
           </SettingRow>
-        )}
-        <SettingRow label="Geburtsjahr angeben">
-          <Switch
-            label="Geburtsjahr angeben"
-            checked={draft.birthYear !== null}
-            onChange={(on) => {
-              change({ ...draft, birthYear: on ? Math.min(DEFAULTS.birthYear, maxBirthYear) : null });
-            }}
-          />
-        </SettingRow>
-        {draft.birthYear !== null && (
           <SettingRow label="Geburtsjahr">
-            <Stepper
+            <NumberField
               label="Geburtsjahr"
               value={draft.birthYear}
-              min={1920}
-              max={maxBirthYear}
-              step={1}
+              unit=""
+              maxLength={4}
               format={String}
+              parse={(t) => wholeNumber(t, 4, MIN_BIRTH_YEAR, maxBirthYear)}
               onChange={(birthYear) => {
                 change({ ...draft, birthYear });
               }}
             />
           </SettingRow>
-        )}
+          <div className={styles['segmentRow']}>
+            <span id="body-sex" className={styles['rowLabel']}>
+              Geschlecht
+            </span>
+            <div
+              className={`${menu['segment'] ?? ''} ${styles['oneLine'] ?? ''}`}
+              role="group"
+              aria-labelledby="body-sex"
+            >
+              {SEXES.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  aria-pressed={draft.sex === s.id}
+                  onClick={() => {
+                    change({ ...draft, sex: s.id });
+                  }}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className={styles['notes']}>
+        <p>
+          <b>Gewicht</b> für den Bedarf vor dem Training und den Verlauf. Trag es ein, wenn du dich gewogen
+          hast, etwa alle ein bis zwei Monate. Frühere Werte bleiben, damit vergangene Zeiträume mit dem
+          damaligen Gewicht rechnen.
+        </p>
+        <p>
+          <b>Alltag</b> für den geschätzten Verbrauch im Verlauf.
+        </p>
+        <p>
+          <b>Größe, Geburtsjahr und Geschlecht</b> für den Grundumsatz (Mifflin-St Jeor). Liegt dein Soll oder
+          dein Essen darunter, weist dich der Verlauf darauf hin.
+        </p>
       </div>
-      <div className={menu['segment']} role="group" aria-label="Geschlecht">
-        {SEXES.map((s) => (
-          <button
-            key={s.label}
-            type="button"
-            aria-pressed={draft.sex === s.id}
-            onClick={() => {
-              change({ ...draft, sex: s.id });
-            }}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-      <p className={styles['hint']}>
-        Nur für die Formel des Grundumsatzes (Mifflin-St Jeor), die zwischen Frauen und Männern unterscheidet.
-      </p>
     </SettingsPage>
   );
 }

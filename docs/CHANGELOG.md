@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-11 – Aufräumen (2.4.0): Doppelungen, Entwurf Einstellungen
+- 16.1: Körperdaten aufgeräumt nach Entwurf `einstellungen-aufraeumen`: keine Schalter mehr (leeres Feld = keine Angabe), drei Gruppen (Gewicht, Alltag ohne Training, Für den Grundumsatz), Größe und Geburtsjahr eintippbar wie das Gewicht, Startdatum als unterstrichener Text in der Zeile „Start“, kurze Segment-Labels, Erklärungen gesammelt am Ende (D-242).
 - 16.5: Monatsnamen, ISO-Woche und ISO-Wochentag nur noch in `domain/history.ts`, Zahl mit genau einer Nachkommastelle als `formatFixed1` in `domain/format.ts`; Verhalten unverändert, Test für eine ISO-Woche über den Jahreswechsel.
 - 16.3: `domain/insights.ts` (1.050 Zeilen) in vier Module aufgeteilt (Basis, Zeilen, „Das Wichtigste“, Satzregeln); Code unverändert verschoben, Einstieg und Importe der UI gleich, 402 Tests grün.
 - 16.4: `TodayScreen.tsx` von 837 auf 529 Zeilen: Karte mit Balken, Symbolen und Tagesbilanz in `MacroCard.tsx` (Kopf als `DayBalance`, eine Hülle statt drei), Ladezustand in `TodaySkeleton.tsx`; Darstellung unverändert (Aufnahmen Heute und Gestern).
