@@ -207,7 +207,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.35 | Akkordeons im Verlauf mit klarer Hierarchie: Aussage, dann Tipp, Erklärungen und Rechenwege gesammelt darunter, klein und abgesetzt (Wunsch vom 11.12., gilt als Regel für alle Screens, DESIGN.md) | fertig |
 | 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus (D-231) | fertig (per Test geprüft; Aufnahme braucht die KI-Freigabe für `demo` in der lokalen `.env`) |
 
-Reihenfolge nach Phase 12 (D-237): 16 → 14 → 15 → 13. Die Nummern bleiben, damit Verweise stimmen.
+Reihenfolge nach Phase 12 (D-237): 16 → 14 → 15 → 17 → 13 (17 eingeschoben, D-248). Die Nummern bleiben, damit Verweise stimmen.
 
 ## Phase 16 – Aufräumen (Version 2.4.0)
 
@@ -238,7 +238,20 @@ Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile a
 |---|---|---|
 | 15.1 | Gericht wahlweise „portionieren“ (wie bisher) oder „Gesamtmasse“ (z. B. Nudelsalat: beim Eintragen die entnommene Menge in g angeben); statt der Portions-Kacheln ein Balken für den Rest; Wechsel auch nachträglich (Rest portionieren oder Rest als Teilmasse entnehmen). Entwurf, Datenmodell und Migration vorher abstimmen | fertig (D-246, D-247; Migration 028; „Portionen | Nach Gewicht“ im Editor mit zwei Wertezeilen, Eintragen in g mit „Rest“, nach dem ersten Eintrag stellt der Editor den Rest ein) |
 
-## Phase 13 – Ideen für Vorschläge (Version 2.7.0)
+## Phase 17 – Nacharbeit vor der Roadmap (Version 2.7.0)
+
+Wünsche vom 11.12.2026, vor Phase 13 (D-248).
+
+| ID | Item | Status |
+|---|---|---|
+| 17.1 | Gerichte: Suche im Archiv („Nochmal kochen“), filtert die Liste nach Namen | geplant |
+| 17.2 | Verlauf: Verarbeitung als letztes Akkordeon in der Bilanzkarte statt eigener Karte (Aussage, Tipp, Quellen, Erklärung klein am Ende) | geplant |
+| 17.3 | Aktivitätskarte Monat und Jahr: Kalendertage erst ab dem Kontostart statt ab dem 1. des Zeitraums | geplant |
+| 17.4 | „Das Wichtigste“ nach Relevanz statt fester Reihenfolge: Bedeutung × Ausmaß, Monat und Jahr als Gesamturteil, Verarbeitung als Thema, „Vor dem Training“ in Monat und Jahr erst ab der Hälfte der Trainings; Texte vorher per Aufnahme freigeben (D-249) | geplant |
+| 17.5 | Verlauf Jahr: Strich-Legende entfernen (nur noch unter dem Monatskalender) | geplant |
+| 17.6 | Tests, Security Audit, Doku, Changelog, Release 2.7.0 | geplant |
+
+## Phase 13 – Ideen für Vorschläge (Version 2.8.0)
 
 | ID | Item | Status |
 |---|---|---|
