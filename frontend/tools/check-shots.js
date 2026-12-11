@@ -1,6 +1,6 @@
 // Screenshots for the visual check against the approved drafts (not the reference screens, see screens.js):
 // logs in with the local demo account and saves full-page PNGs of the chosen views to frontend/shots/ (gitignored).
-// Usage (from frontend/): npm run shots -- woche monat jahr        Views: heute woche woche-prev monat monat-prev jahr
+// Usage (from frontend/): npm run shots -- woche monat jahr        Views: heute gestern woche woche-prev monat monat-prev jahr
 // Drafts: npm run shots -- design/proposals/<name>/<file>.html (path from the repo root, desktop width, no login).
 // Options: THEME=light|dark (default dark), PRIMED_URL (default http://localhost:5173, the Vite dev server).
 // Credentials come from the environment or ../.env.local (PRIMED_DEMO_USER, PRIMED_DEMO_PASSWORD), never the repo.
@@ -28,7 +28,7 @@ const PASSWORD = process.env.PRIMED_DEMO_PASSWORD;
 const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const THEME = process.env.THEME === 'light' ? 'light' : 'dark';
 const OUT = join(HERE, '..', 'shots');
-const VIEWS = ['heute', 'woche', 'woche-prev', 'monat', 'monat-prev', 'jahr'];
+const VIEWS = ['heute', 'gestern', 'woche', 'woche-prev', 'monat', 'monat-prev', 'jahr'];
 
 const host = new URL(BASE).hostname;
 if (!(host.endsWith('.ddev.site') || host === 'localhost' || host === '127.0.0.1')) {
@@ -96,7 +96,11 @@ try {
     for (const view of views) {
       await page.goto(BASE);
       await add.waitFor();
-      if (view !== 'heute') {
+      if (view === 'gestern') {
+        await page.getByRole('button', { name: /anderen Tag wählen$/ }).click();
+        await page.getByRole('button', { name: /^Gestern · / }).click();
+        await page.getByRole('dialog').waitFor({ state: 'detached' });
+      } else if (view !== 'heute') {
         await page.getByRole('button', { name: 'Verlauf', exact: true }).first().click();
         await page.getByRole('button', { name: 'Woche' }).waitFor();
         if (view.startsWith('monat')) await page.getByRole('button', { name: 'Monat' }).click();

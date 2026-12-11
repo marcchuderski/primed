@@ -3,11 +3,11 @@ import {
   Check,
   ChevronDown,
   CircleSlash2,
-  Dumbbell,
   Hamburger,
   History,
   Lock,
   Moon,
+  PersonRunning,
   Plus,
   WandSparkles,
 } from 'lucide-react';
@@ -227,7 +227,8 @@ export function TodayScreen({
     bodyWeightKg: settings.bodyWeightKg,
     gaining,
   });
-  const ChipIcon = day.isTraining ? Dumbbell : Moon;
+  // PersonRunning as for "Aktivität" in the history (D-233); drawn larger, its glyph is smaller than the moon.
+  const ChipIcon = day.isTraining ? PersonRunning : Moon;
   const chipText =
     day.isTraining && day.trainingStart !== null
       ? `${day.dayTypeName} · ${formatClock(day.trainingStart)}`
@@ -244,7 +245,12 @@ export function TodayScreen({
         setPickerOpen(true);
       }}
     >
-      <ChipIcon size={16} strokeWidth={2.4} className={styles['chipIcon']} aria-hidden="true" />
+      <ChipIcon
+        size={day.isTraining ? 18 : 16}
+        strokeWidth={2.4}
+        className={styles['chipIcon']}
+        aria-hidden="true"
+      />
       <span className={styles['chipText']}>{chipText}</span>
       {editable && <ChevronDown size={14} strokeWidth={2.4} aria-hidden="true" />}
     </button>
