@@ -30,46 +30,67 @@
   .g-macros span { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text-muted); }
   .g-macros strong { font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
   .g-macros .p strong { color: var(--accent-text); }
-  .g-sheet { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; padding: 14px 20px 32px; border-radius: 28px 28px 0 0; background: var(--bg); }
-  .g-grip { width: 40px; height: 5px; margin: 0 auto 4px; border-radius: 3px; background: var(--input-border); }
+  .g-sheet { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; padding: 14px 20px 32px; border-radius: 28px 28px 0 0; background: var(--bg); }
+  .g-grip { width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--input-border); }
   .g-sheetHead { display: flex; justify-content: space-between; align-items: center; }
   .g-sheetHead h2 { margin: 0; font: 800 26px/1.1 var(--font-display); letter-spacing: -0.02em; }
   .g-x { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: var(--tonal); }
   .g-field { padding: 12px 16px; border-radius: 16px; background: var(--surface); }
   .g-field small { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); }
   .g-field span { font-size: 16px; font-weight: 600; }
+  .g-section { display: flex; flex-direction: column; gap: 8px; }
   .g-label { margin: 0; font: 600 12px var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
   .g-ingr { display: flex; flex-direction: column; border-radius: 16px; background: var(--surface); }
   .g-ingr div { display: flex; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--divider); font-size: 14px; }
   .g-ingr div:last-child { border-bottom: 0; }
   .g-ingr em { font-style: normal; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-  .g-sum { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 20px; background: var(--tonal); }
-  .g-total { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
-  .g-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .g-big small { display: block; font: 600 12px var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
-  .g-big strong { font: 800 30px var(--font-display); }
-  .g-big strong em { font: 700 16px var(--font-text); font-style: normal; }
-  .g-input { display: inline-flex; align-items: baseline; gap: 6px; }
-  .g-input b { display: inline-flex; justify-content: flex-end; align-items: center; width: 92px; height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--input-border); border-radius: 12px; background: var(--bg); font: 700 18px var(--font-text); font-variant-numeric: tabular-nums; }
-  .g-input span { font-size: 13px; color: var(--text-muted); }
-  .g-hint { margin: -4px 0 0; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
-  .g-stepper { display: flex; align-items: center; gap: 4px; }
-  .g-stepper i { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; background: var(--bg); font: 500 20px/1 var(--font-text); font-style: normal; }
-  .g-stepper b { min-width: 70px; text-align: center; font: 700 17px var(--font-text); }
+  .g-dim { color: var(--text-muted); }
+
+  /* Split block: segment, then the one input (prominent), then the values table. */
+  .g-split { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: var(--surface); }
+  .g-split .g-seg { margin: 8px; }
+  .g-main { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px 14px 16px; border-bottom: 1px solid var(--divider); }
+  .g-main .t { display: flex; flex-direction: column; gap: 2px; }
+  .g-main .t b { font-size: 16px; font-weight: 700; }
+  .g-main .t span { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .g-in { display: inline-flex; align-items: baseline; gap: 6px; }
+  .g-in b { display: inline-flex; justify-content: flex-end; align-items: center; box-sizing: border-box; width: 118px; height: 52px; padding: 0 14px; border: 2px solid var(--accent); border-radius: 14px; background: var(--bg); font: 800 24px var(--font-text); font-variant-numeric: tabular-nums; }
+  .g-in span { width: 14px; font-size: 15px; font-weight: 600; color: var(--text-muted); }
+  .g-step { display: flex; align-items: center; gap: 6px; }
+  .g-step i { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: var(--tonal); font: 500 22px/1 var(--font-text); font-style: normal; }
+  .g-step b { display: inline-flex; justify-content: center; align-items: center; box-sizing: border-box; min-width: 64px; height: 52px; padding: 0 10px; border: 2px solid var(--accent); border-radius: 14px; background: var(--bg); font: 800 22px var(--font-text); font-variant-numeric: tabular-nums; }
+
+  /* Values: one table, same size for every number, protein in accent. */
+  .g-table { display: grid; grid-template-columns: 1fr auto auto; column-gap: 22px; row-gap: 8px; padding: 12px 16px 14px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .g-table .g-th { font: 600 12px var(--font-text); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); text-align: right; }
+  .g-table .g-th:first-child { text-align: left; }
+  .g-table .g-num { text-align: right; font-weight: 700; }
+  .g-table .g-lab { color: var(--text-muted); }
+  .g-table .g-p { color: var(--accent-text); }
+  .g-table .g-p.g-lab { font-weight: 600; }
+
   .g-btn { display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 18px; background: var(--accent); color: var(--on-accent, #2a1a10); font: 700 17px var(--font-text); }
-  .g-link { text-align: center; font: 600 14px var(--font-text); color: var(--accent-text); }
-  .g-amount { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; }
-  .g-amount strong { font: 800 48px/1 var(--font-display); font-variant-numeric: tabular-nums; }
-  .g-amount strong em { font: 700 20px var(--font-text); font-style: normal; color: var(--text-muted); }
-  .g-amount span { font-size: 13px; color: var(--text-muted); }
+  .g-link { margin-top: -4px; text-align: center; font: 600 14px var(--font-text); color: var(--accent-text); }
+
+  /* Logging: amount is a typed field between minus and plus. */
+  .g-amount { display: flex; justify-content: center; align-items: center; gap: 12px; padding-top: 4px; }
+  .g-amount i { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 999px; background: var(--tonal); font: 500 24px/1 var(--font-text); font-style: normal; }
+  .g-amount b { display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; box-sizing: border-box; width: 150px; height: 64px; padding-top: 10px; border: 2px solid var(--accent); border-radius: 16px; background: var(--surface); font: 800 32px var(--font-text); font-variant-numeric: tabular-nums; }
+  .g-amount b em { font: 600 16px var(--font-text); font-style: normal; color: var(--text-muted); }
   .g-chips { display: flex; gap: 8px; justify-content: center; }
   .g-chips span { padding: 9px 14px; border-radius: 999px; background: var(--tonal); font: 600 14px var(--font-text); }
   .g-chips span.on { background: var(--text); color: var(--bg); }
-  .g-restbar { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 16px; background: var(--surface); font-size: 13px; color: var(--text-muted); }
-  .g-restbar .g-bar { width: 100%; height: 8px; }
-  .g-restbar .g-bar i.after { background: var(--accent); opacity: .45; }
-  .g-restbar div.track { position: relative; }
-  .g-dim { opacity: .55; }
+  .g-rest { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid var(--divider); }
+  .g-rest .r { display: flex; justify-content: space-between; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .g-rest .r span { color: var(--text-muted); }
+  .g-rest .g-bar { width: 100%; height: 8px; }
+  .g-time { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 16px; background: var(--surface); font-size: 15px; }
+  .g-time b { font-variant-numeric: tabular-nums; }
+
+  /* Explanations collected at the very end: small, muted, set off by a line. */
+  .g-notes { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--divider); }
+  .g-notes p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
+  .g-notes b { font-weight: 600; color: var(--text); }
 </style>
 </head>
 <body class="page">
@@ -98,75 +119,81 @@
 </div>
 </div></template>
 
-<template id="neu" data-label="2 · Neues Gericht nach Gewicht"><div class="statusbar"><span>18:05</span><span class="island"></span><span>●●●</span></div>
+<template id="neu" data-label="2 · Neues Gericht, nach Gewicht"><div class="statusbar"><span>18:05</span><span class="island"></span><span>●●●</span></div>
 <div class="g-sheet">
 <div class="g-grip"></div>
 <div class="g-sheetHead"><h2>Neues Gericht</h2><span class="g-x"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
 <div class="g-field"><small>Name</small><span>Nudelsalat</span></div>
-<p class="g-label">Zutaten · 4</p>
-<div class="g-ingr">
-  <div>Fusilli<em>500 g</em></div><div>Mayonnaise leicht<em>250 g</em></div><div>Erbsen TK<em>300 g</em></div><div>Kochschinken<em>200 g</em></div>
-</div>
-<div class="g-sum">
-  <div class="g-total"><span>Gesamt</span><span>3.370 kcal · 131 g P · 391 g KH · 130 g F</span></div>
+<div class="g-section"><p class="g-label">Zutaten · 4</p>
+<div class="g-ingr"><div>Fusilli<em>500 g</em></div><div>Mayonnaise leicht<em>250 g</em></div><div>Erbsen TK<em>300 g</em></div><div>Kochschinken<em>200 g</em></div></div></div>
+<div class="g-section"><p class="g-label">Aufteilen</p>
+<div class="g-split">
   <div class="g-seg"><span>Portionen</span><span class="on">Nach Gewicht</span></div>
-  <div class="g-row">
-    <span class="g-big"><small>Pro 100 g</small><strong>182 <em>kcal</em></strong></span>
-    <span class="g-input"><b>1.850</b><span>g fertig</span></span>
-  </div>
-  <p class="g-hint">Wieg das fertige Gericht ohne Topf. Zutaten zusammen: 1.250 g – beim Kochen ändert sich das Gewicht.</p>
-  <div class="g-macros three"><span class="p"><strong>7 g</strong>Protein</span><span><strong>21 g</strong>KH</span><span><strong>7 g</strong>Fett</span></div>
-</div>
+  <div class="g-main"><span class="t"><b>Fertig gewogen</b><span>Zutaten: 1.250 g</span></span><span class="g-in"><b>1.850</b><span>g</span></span></div>
+  <div class="g-table"><span class="g-th"></span><span class="g-th">Gesamt</span><span class="g-th">pro 100 g</span><span class="g-lab">kcal</span><span class="g-num">3.370</span><span class="g-num">182</span><span class="g-lab g-p">Protein</span><span class="g-num g-p">131 g</span><span class="g-num g-p">7 g</span><span class="g-lab">KH</span><span class="g-num">391 g</span><span class="g-num">21 g</span><span class="g-lab">Fett</span><span class="g-num">130 g</span><span class="g-num">7 g</span></div>
+</div></div>
 <div class="g-btn">Zu den Gerichten · 1.850 g</div>
+<div class="g-notes"><p><b>Fertig gewogen:</b> das Gericht nach dem Kochen, ohne Topf. Beim Kochen ändert sich das Gewicht – Nudeln nehmen Wasser auf, Fleisch verliert welches.</p></div>
+</div></template>
+
+<template id="portionen" data-label="2b · Neues Gericht, Portionen (gleicher Aufbau)"><div class="statusbar"><span>18:05</span><span class="island"></span><span>●●●</span></div>
+<div class="g-sheet">
+<div class="g-grip"></div>
+<div class="g-sheetHead"><h2>Neues Gericht</h2><span class="g-x"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
+<div class="g-field"><small>Name</small><span>Chili con Carne</span></div>
+<div class="g-section"><p class="g-label">Zutaten · 7</p>
+<div class="g-ingr"><div>Rinderhack 5 %<em>1.000 g</em></div><div>Kidneybohnen<em>2 Packungen</em></div><div class="g-dim">… 5 weitere</div></div></div>
+<div class="g-section"><p class="g-label">Aufteilen</p>
+<div class="g-split">
+  <div class="g-seg"><span class="on">Portionen</span><span>Nach Gewicht</span></div>
+  <div class="g-main"><span class="t"><b>Portionen</b><span>in Schritten von 0,5</span></span><span class="g-step"><i>−</i><b>4</b><i>+</i></span></div>
+  <div class="g-table"><span class="g-th"></span><span class="g-th">Gesamt</span><span class="g-th">pro Portion</span><span class="g-lab">kcal</span><span class="g-num">2.448</span><span class="g-num">612</span><span class="g-lab g-p">Protein</span><span class="g-num g-p">192 g</span><span class="g-num g-p">48 g</span><span class="g-lab">KH</span><span class="g-num">220 g</span><span class="g-num">55 g</span><span class="g-lab">Fett</span><span class="g-num">76 g</span><span class="g-num">19 g</span></div>
+</div></div>
+<div class="g-btn">Zu den Gerichten · 4 Portionen</div>
 </div></template>
 
 <template id="menge" data-label="3 · Eintragen nach Gewicht"><div class="statusbar"><span>12:41</span><span class="island"></span><span>●●●</span></div>
 <div class="g-sheet">
 <div class="g-grip"></div>
 <div class="g-sheetHead"><h2>Nudelsalat</h2><span class="g-x"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
-<div class="g-amount"><strong>300 <em>g</em></strong><span>zuletzt 300 g</span></div>
+<div class="g-amount"><i>−</i><b>300<em>g</em></b><i>+</i></div>
 <div class="g-chips"><span>200 g</span><span class="on">300 g</span><span>400 g</span><span>Rest</span></div>
-<div class="g-restbar">
-  <span>Danach übrig: 940 von 1.850 g</span>
-  <div class="g-bar"><i style="width:51%"></i></div>
+<div class="g-split">
+  <div class="g-table" style="grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px"><span class="g-th" style="text-align:left">kcal</span><span class="g-th g-p" style="text-align:left">Protein</span><span class="g-th" style="text-align:left">KH</span><span class="g-th" style="text-align:left">Fett</span><span class="g-num" style="text-align:left">546</span><span class="g-num g-p" style="text-align:left">21 g</span><span class="g-num" style="text-align:left">63 g</span><span class="g-num" style="text-align:left">21 g</span></div>
+  <div class="g-rest"><div class="r"><span>Danach übrig</span><b>940 von 1.850 g</b></div><div class="g-bar"><i style="width:51%"></i></div></div>
 </div>
-<div class="g-card">
-  <div class="g-macros" style="border-top:0;padding-top:0"><span><strong>546</strong>kcal</span><span class="p"><strong>21 g</strong>Protein</span><span><strong>63 g</strong>KH</span><span><strong>21 g</strong>Fett</span></div>
-</div>
-<div class="g-row g-dim"><span class="g-meta">Uhrzeit-Rad und „Danach offen“ wie bisher</span></div>
+<div class="g-time"><span>Uhrzeit</span><b>12:45</b></div>
 <div class="g-btn">Eintragen · 12:45</div>
+<div class="g-notes"><p><b>Menge:</b> antippen und eintippen oder mit − und + in 10-g-Schritten. Mehr als der Rest geht nicht; „Rest“ trägt genau das Übrige ein.</p></div>
 </div></template>
 
-<template id="wechsel" data-label="4 · Nachträglich wechseln"><div class="statusbar"><span>19:30</span><span class="island"></span><span>●●●</span></div>
+<template id="wechsel" data-label="4 · Nachträglich nach Gewicht"><div class="statusbar"><span>19:30</span><span class="island"></span><span>●●●</span></div>
 <div class="g-sheet">
 <div class="g-grip"></div>
 <div class="g-sheetHead"><h2>Chili con Carne</h2><span class="g-x"><svg class="i" width="20" height="20" stroke-width="2.2"><use href="#x"/></svg></span></div>
-<p class="g-label">Zutaten · 7</p>
-<div class="g-ingr"><div>Rinderhack 5 %<em>1.000 g</em></div><div>Kidneybohnen<em>2 Packungen</em></div><div class="g-dim">… 5 weitere</div></div>
-<div class="g-sum">
-  <div class="g-total"><span>Gesamt</span><span>2.448 kcal · 192 g P · 220 g KH · 76 g F</span></div>
+<div class="g-section"><p class="g-label">Zutaten · 7</p>
+<div class="g-ingr"><div>Rinderhack 5 %<em>1.000 g</em></div><div>Kidneybohnen<em>2 Packungen</em></div><div class="g-dim">… 5 weitere</div></div></div>
+<div class="g-section"><p class="g-label">Aufteilen</p>
+<div class="g-split">
   <div class="g-seg"><span>Portionen</span><span class="on">Nach Gewicht</span></div>
-  <div class="g-row">
-    <span class="g-big"><small>Pro 100 g</small><strong>136 <em>kcal</em></strong></span>
-    <span class="g-input"><b>1.350</b><span>g Rest</span></span>
-  </div>
-  <p class="g-hint">1 von 4 Portionen ist schon eingetragen. Wieg den Rest – deine Einträge bleiben, wie sie sind.</p>
-  <div class="g-macros three"><span class="p"><strong>11 g</strong>Protein</span><span><strong>12 g</strong>KH</span><span><strong>4 g</strong>Fett</span></div>
-</div>
+  <div class="g-main"><span class="t"><b>Rest wiegt</b><span>1 von 4 Portionen gegessen</span></span><span class="g-in"><b>1.350</b><span>g</span></span></div>
+  <div class="g-table"><span class="g-th"></span><span class="g-th">Rest</span><span class="g-th">pro 100 g</span><span class="g-lab">kcal</span><span class="g-num">1.836</span><span class="g-num">136</span><span class="g-lab g-p">Protein</span><span class="g-num g-p">144 g</span><span class="g-num g-p">11 g</span><span class="g-lab">KH</span><span class="g-num">165 g</span><span class="g-num">12 g</span><span class="g-lab">Fett</span><span class="g-num">57 g</span><span class="g-num">4 g</span></div>
+</div></div>
 <div class="g-btn">Speichern · 1.350 g übrig</div>
 <div class="g-link">Rest entsorgen</div>
+<div class="g-notes"><p><b>Wechseln:</b> du wiegst nur, was noch da ist. Schon eingetragene Portionen bleiben, wie sie sind.</p></div>
 </div></template>
 
-<div class="frames" data-screen="liste,neu,menge,wechsel" data-tall="true"></div>
+<div class="frames" data-screen="liste,neu,portionen,menge,wechsel" data-tall="true"></div>
 
 <section class="notes">
-  <h2>So funktioniert es</h2>
+  <h2>Was sich gegenüber der ersten Fassung ändert</h2>
   <ol>
-    <li><b>Eine Art je Gericht:</b> im Editor über dem Ergebnis ein Segment „Portionen | Nach Gewicht“. Portionen bleibt Standard und verhält sich wie heute.</li>
-    <li><b>Nach Gewicht:</b> statt Portions-Stepper ein Feld „g fertig“; die große Zahl zeigt kcal pro 100 g. In der Liste „1.240 von 1.850 g“ mit Balken statt Kacheln, Makros pro 100 g.</li>
-    <li><b>Eintragen:</b> das Mengen-Sheet arbeitet in g, vorbelegt mit der zuletzt entnommenen Menge dieses Gerichts (sonst 300 g), Schnellwahl drei Mengen und „Rest“. Mehr als der Rest geht nicht; „Rest“ trägt genau das Übrige ein, damit Wiegeungenauigkeit nicht stört. Ein Balken zeigt, was danach übrig ist.</li>
-    <li><b>Nachträglich wechseln:</b> sobald etwas eingetragen ist, beschreibt der Editor den <b>Rest</b>: „Nach Gewicht“ fragt, was der Rest wiegt; „Portionen“ fragt, in wie viele Portionen der Rest geteilt wird. Frühere Einträge behalten ihre Werte.</li>
-    <li><b>Vorschläge</b> (Zauberstab) nehmen bei Gewichts-Gerichten die zuletzt entnommene Menge, höchstens den Rest.</li>
+    <li><b>Ein Block „Aufteilen“:</b> Segment, darunter <i>die eine</i> Eingabe (fertiges Gewicht, Rest oder Portionen) groß und mit Akzentrahmen, darunter die Werte. Portionen und Gewicht haben denselben Aufbau (2 und 2b).</li>
+    <li><b>Keine Riesen-kcal mehr:</b> eine Tabelle „Gesamt | pro 100 g“ (bzw. „pro Portion“, beim Wechsel „Rest | pro 100 g“), alle Zahlen gleich groß, Protein im Akzent. Die doppelte Zeile „Gesamt …“ entfällt.</li>
+    <li><b>Menge zum Eintippen:</b> die entnommene Menge ist ein Feld wie das Gewicht – antippen und tippen, − und + daneben, darunter die Schnellwahl mit „Rest“.</li>
+    <li><b>Erklärungen am Ende:</b> klein, gedämpft, durch eine Linie abgesetzt, nach dem Knopf. Im Feld selbst steht nur der Vergleichswert (Zutaten: 1.250 g).</li>
+    <li><b>Eintragen geordnet:</b> Menge → Werte dieser Menge mit „Danach übrig“ in einer Karte → Uhrzeit → Knopf.</li>
   </ol>
 
   <h2>Datenmodell (Migration 028)</h2>
