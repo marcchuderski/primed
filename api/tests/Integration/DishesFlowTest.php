@@ -179,6 +179,19 @@ final class DishesFlowTest extends ApiTestCase
         self::assertSame(422, $this->call('PUT', $path, $this->rest('Chili', ['portionsLeft' => 1]))->status);
     }
 
+    public function testRescalingATinyRestIsRejectedNotOverflowing(): void
+    {
+        $id = self::id($this->createChili(50));
+        $this->logPortion($id, 49.5); // 1 % left
+        $path = '/api/v1/dishes/' . $id;
+        // Removal keeps the scale; growing a tiny rest to 20 kg would make the whole dish 2 t.
+        $this->dish($this->call('PUT', $path, $this->rest('Chili', ['split' => 'weight', 'weightLeftG' => 10])));
+        $this->dish($this->call('PUT', $path, $this->rest('Chili', ['split' => 'weight', 'weightLeftG' => 5])));
+        $this->pdo->prepare('UPDATE dishes SET removed_share = 0.00999 WHERE id = ?')->execute([$id]);
+        $huge = $this->call('PUT', $path, $this->rest('Chili', ['split' => 'weight', 'weightLeftG' => 20000]));
+        self::assertSame(422, $huge->status, $huge->body);
+    }
+
     public function testCookAgainCreatesANewDishFromTheOldOne(): void
     {
         $old = self::id($this->createChili(2));

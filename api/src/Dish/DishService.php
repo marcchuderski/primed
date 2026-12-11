@@ -21,6 +21,9 @@ final class DishService
 {
     public const MAX_INGREDIENTS = 40;
     public const MAX_WEIGHT_G = 20000;
+    /** Upper bounds of the whole dish after rescaling, well below DECIMAL(9,1) / DECIMAL(9,4). */
+    private const MAX_WHOLE_G = 1000000;
+    private const MAX_WHOLE_PORTIONS = 10000;
 
     public function __construct(
         private readonly DishRepository $dishes,
@@ -112,6 +115,10 @@ final class DishService
             } else {
                 $scale = $left / $leftShare;
             }
+        }
+        // A tiny rest rescaled to a big amount would overflow the columns (security audit 15.1): a clear 422 instead.
+        if ($scale > ($split === 'weight' ? self::MAX_WHOLE_G : self::MAX_WHOLE_PORTIONS)) {
+            throw Input::invalid('So viel kann nicht mehr übrig sein. Prüf den Rest oder entsorge ihn.');
         }
         [$list, $totals, $processing] = $this->resolve($userId, $ingredients);
         $this->dishes->update(
