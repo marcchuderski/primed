@@ -1,11 +1,13 @@
 // Screenshots for the visual check against the approved drafts (not the reference screens, see screens.js):
 // logs in with the local demo account and saves full-page PNGs of the chosen views to frontend/shots/ (gitignored).
 // Usage (from frontend/): npm run shots -- woche monat jahr        Views: heute woche woche-prev monat monat-prev jahr
+// Drafts: npm run shots -- design/proposals/<name>/<file>.html (path from the repo root, desktop width, no login).
 // Options: THEME=light|dark (default dark), PRIMED_URL (default http://localhost:5173, the Vite dev server).
 // Credentials come from the environment or ../.env.local (PRIMED_DEMO_USER, PRIMED_DEMO_PASSWORD), never the repo.
 // Only local URLs are allowed, so real accounts and data never end up in a screenshot.
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
@@ -37,9 +39,19 @@ if (!USER || !PASSWORD) {
   console.error('PRIMED_DEMO_USER und PRIMED_DEMO_PASSWORD fehlen (.env.local, siehe docs/DEPLOYMENT.md „Lokal“).');
   process.exit(1);
 }
-const views = process.argv.slice(2);
+const ROOT = join(HERE, '..', '..');
+const DRAFTS = join(ROOT, 'design', 'proposals');
+const args = process.argv.slice(2);
+const drafts = args.filter((a) => a.endsWith('.html'));
+const views = args.filter((a) => !a.endsWith('.html'));
+// Drafts only from design/proposals, so the tool never opens other files.
+const badDraft = drafts.find((d) => !resolve(ROOT, d).startsWith(DRAFTS + '/') || !existsSync(resolve(ROOT, d)));
+if (badDraft !== undefined) {
+  console.error(`Entwurf nicht gefunden oder nicht unter design/proposals: ${badDraft}`);
+  process.exit(1);
+}
 const unknown = views.filter((v) => !VIEWS.includes(v));
-if (views.length === 0 || unknown.length > 0) {
+if ((views.length === 0 && drafts.length === 0) || unknown.length > 0) {
   console.error(`Ansichten angeben: ${VIEWS.join(' ')}`);
   process.exit(1);
 }
@@ -47,40 +59,52 @@ if (views.length === 0 || unknown.length > 0) {
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 try {
-  const ctx = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-    colorScheme: THEME,
-    locale: 'de-DE',
-    timezoneId: 'Europe/Berlin',
-    ignoreHTTPSErrors: host.endsWith('.ddev.site'),
-  });
-  const page = await ctx.newPage();
-  const add = page.getByRole('button', { name: 'Hinzufügen', exact: true });
-  const loginButton = page.getByRole('button', { name: 'Einloggen' });
-  await page.goto(BASE);
-  await add.or(loginButton).first().waitFor();
-  if (await loginButton.isVisible()) {
-    await page.getByLabel('Username').fill(USER);
-    await page.getByLabel('Passwort').fill(PASSWORD);
-    await loginButton.click();
-    await add.waitFor();
-  }
-  for (const view of views) {
-    await page.goto(BASE);
-    await add.waitFor();
-    if (view !== 'heute') {
-      await page.getByRole('button', { name: 'Verlauf', exact: true }).first().click();
-      await page.getByRole('button', { name: 'Woche' }).waitFor();
-      if (view.startsWith('monat')) await page.getByRole('button', { name: 'Monat' }).click();
-      if (view === 'jahr') await page.getByRole('button', { name: 'Jahr' }).click();
-      if (view === 'monat-prev') await page.getByRole('button', { name: /Vorheriger Monat/ }).click();
-      if (view === 'woche-prev') await page.getByRole('button', { name: 'Vorherige Woche' }).click();
-    }
-    await page.waitForTimeout(1500);
-    const file = join(OUT, `${view}-${THEME}.png`);
-    await page.screenshot({ path: file, fullPage: true });
+  for (const draft of drafts) {
+    const dctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: THEME });
+    const dpage = await dctx.newPage();
+    await dpage.goto(pathToFileURL(resolve(ROOT, draft)).href);
+    await dpage.waitForTimeout(800);
+    const file = join(OUT, `draft-${basename(dirname(draft))}-${basename(draft, '.html')}-${THEME}.png`);
+    await dpage.screenshot({ path: file, fullPage: true });
     console.log(file);
+    await dctx.close();
+  }
+  if (views.length > 0) {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      colorScheme: THEME,
+      locale: 'de-DE',
+      timezoneId: 'Europe/Berlin',
+      ignoreHTTPSErrors: host.endsWith('.ddev.site'),
+    });
+    const page = await ctx.newPage();
+    const add = page.getByRole('button', { name: 'Hinzufügen', exact: true });
+    const loginButton = page.getByRole('button', { name: 'Einloggen' });
+    await page.goto(BASE);
+    await add.or(loginButton).first().waitFor();
+    if (await loginButton.isVisible()) {
+      await page.getByLabel('Username').fill(USER);
+      await page.getByLabel('Passwort').fill(PASSWORD);
+      await loginButton.click();
+      await add.waitFor();
+    }
+    for (const view of views) {
+      await page.goto(BASE);
+      await add.waitFor();
+      if (view !== 'heute') {
+        await page.getByRole('button', { name: 'Verlauf', exact: true }).first().click();
+        await page.getByRole('button', { name: 'Woche' }).waitFor();
+        if (view.startsWith('monat')) await page.getByRole('button', { name: 'Monat' }).click();
+        if (view === 'jahr') await page.getByRole('button', { name: 'Jahr' }).click();
+        if (view === 'monat-prev') await page.getByRole('button', { name: /Vorheriger Monat/ }).click();
+        if (view === 'woche-prev') await page.getByRole('button', { name: 'Vorherige Woche' }).click();
+      }
+      await page.waitForTimeout(1500);
+      const file = join(OUT, `${view}-${THEME}.png`);
+      await page.screenshot({ path: file, fullPage: true });
+      console.log(file);
+    }
   }
 } finally {
   await browser.close();
