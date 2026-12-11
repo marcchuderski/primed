@@ -74,6 +74,36 @@ final class EntryRepository
     }
 
     /**
+     * NOVA-4 kcal of a range by date and source (14.3, D-244): the food's or dish's current name, else the snapshot.
+     *
+     * @return array<string, list<array{name: string, kcal: float}>> by date
+     */
+    public function upfSourcesByDate(int $userId, string $from, string $to): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT e.date, COALESCE(d.name, f.name, e.name_snapshot) AS source, SUM(e.proc_upf) AS kcal
+               FROM entries e
+               LEFT JOIN foods f ON f.id = e.food_id AND f.user_id = e.user_id
+               LEFT JOIN dishes d ON d.id = e.dish_id AND d.user_id = e.user_id
+              WHERE e.user_id = ? AND e.date BETWEEN ? AND ? AND e.proc_upf > 0
+              GROUP BY e.date, source
+              ORDER BY e.date, kcal DESC',
+        );
+        $statement->execute([$userId, $from, $to]);
+        $sources = [];
+        foreach ($statement->fetchAll() as $row) {
+            if (is_array($row)) {
+                $sources[Row::string($row, 'date')][] = [
+                    'name' => Row::string($row, 'source'),
+                    'kcal' => round(Row::float($row, 'kcal'), 1),
+                ];
+            }
+        }
+
+        return $sources;
+    }
+
+    /**
      * Entries of a range with time and the macros the pre-workout check needs (D-215), ordered by time.
      *
      * @return array<string, list<array{timeMin: int, kcal: float, protein: float, carbs: float}>> by date

@@ -4,6 +4,7 @@ import {
   PROCESSING_HINTS,
   processingHint,
   summarizeProcessing,
+  topUpfSources,
   type Processing,
 } from './processing.ts';
 
@@ -79,5 +80,33 @@ describe('processing (D-190)', () => {
     for (const hints of Object.values(PROCESSING_HINTS)) {
       expect(hints.length).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('names the largest NOVA-4 sources of counted days with their share of the rated kcal (14.3)', () => {
+    const p = { min: 500, proc: 0, upf: 500, sport: 0 };
+    const sources = topUpfSources([
+      day('2026-10-19', 1000, p, {
+        upfSources: [
+          { name: 'Pommes', kcal: 300 },
+          { name: 'Toast', kcal: 200 },
+        ],
+      }),
+      day('2026-10-20', 1000, p, {
+        upfSources: [
+          { name: 'Toast', kcal: 200 },
+          { name: 'Riegel', kcal: 200 },
+          { name: 'Flips', kcal: 100 },
+        ],
+      }),
+      // Not counted: excluded day.
+      day('2026-10-18', 1000, p, { statsExcluded: true, upfSources: [{ name: 'Pizza', kcal: 900 }] }),
+    ]);
+    // Rated kcal: 2000; Toast 400 = 20 %, Pommes 300 = 15 %, Riegel 200 = 10 %.
+    expect(sources).toEqual([
+      { name: 'Toast', kcal: 400, pct: 20 },
+      { name: 'Pommes', kcal: 300, pct: 15 },
+      { name: 'Riegel', kcal: 200, pct: 10 },
+    ]);
+    expect(topUpfSources([day('2026-10-19', 1000, { min: 0, proc: 0, upf: 0, sport: 0 })])).toEqual([]);
   });
 });

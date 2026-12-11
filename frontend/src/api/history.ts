@@ -1,4 +1,4 @@
-import type { HistoryDay, Meal } from '../domain/history.ts';
+import type { HistoryDay, Meal, UpfSource } from '../domain/history.ts';
 import { ZERO_PROCESSING, type Processing } from '../domain/processing.ts';
 import type { Weighing } from '../domain/weight.ts';
 import { ApiError, apiRequest, isRecord } from './client.ts';
@@ -48,6 +48,7 @@ function parseDay(v: unknown): HistoryDay {
     statsExcluded: d['statsExcluded'] === true,
     flexDay: d['flexDay'] === true,
     processing: parseProcessing(d['processing']),
+    upfSources: Array.isArray(d['upfSources']) ? d['upfSources'].map(parseUpfSource) : [],
     trainingStart: optionalNum(d['trainingStart']),
     durationMin: optionalNum(d['durationMin']),
     meals: Array.isArray(d['meals']) ? d['meals'].map(parseMeal) : [],
@@ -56,6 +57,14 @@ function parseDay(v: unknown): HistoryDay {
 
 function optionalNum(v: unknown): number | null {
   return v === null || v === undefined ? null : num(v);
+}
+
+function parseUpfSource(v: unknown): UpfSource {
+  const s = rec(v);
+  if (typeof s['name'] !== 'string') {
+    throw invalid();
+  }
+  return { name: s['name'], kcal: num(s['kcal']) };
 }
 
 function parseMeal(v: unknown): Meal {

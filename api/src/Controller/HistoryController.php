@@ -48,6 +48,7 @@ final class HistoryController
         $entries = new EntryRepository($this->c->pdo());
         $totals = $entries->totalsByDate($user->id, $from, $to);
         $meals = $entries->mealsByDate($user->id, $from, $to);
+        $upf = $entries->upfSourcesByDate($user->id, $from, $to);
         $empty = ['kcal' => 0.0, 'protein' => 0.0, 'carbs' => 0.0, 'fat' => 0.0, 'sugar' => 0.0, 'count' => 0,
             'processing' => Processing::zero()];
 
@@ -55,7 +56,7 @@ final class HistoryController
             'today' => $result['today'],
             // Changes of the current weight (D-217); the client picks the weight valid on each day.
             'weights' => (new BodyWeightRepository($this->c->pdo()))->all($user->id),
-            'days' => array_map(static function (Day $day) use ($totals, $meals, $empty, $result): array {
+            'days' => array_map(static function (Day $day) use ($totals, $meals, $upf, $empty, $result): array {
                 $t = $totals[$day->date] ?? $empty;
                 $public = $day->toPublic($day->date === $result['today']);
 
@@ -78,6 +79,8 @@ final class HistoryController
                     // kcal by degree of processing (D-190): min = NOVA 1, proc = NOVA 2–3, upf = NOVA 4,
                     // sport = supplements; the rest of the kcal has no known NOVA group.
                     'processing' => $t['processing'],
+                    // Where the NOVA-4 kcal come from (14.3, D-244), largest first.
+                    'upfSources' => $upf[$day->date] ?? [],
                     'statsExcluded' => $public['statsExcluded'],
                     'flexDay' => $public['flexDay'],
                     // Training days only: entries with time, so the client can check the pre-workout target (D-215).

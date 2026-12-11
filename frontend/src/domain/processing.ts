@@ -120,3 +120,32 @@ export const PROCESSING_LABEL: Record<ProcessingLevel, string> = {
   medium: 'mittel',
   high: 'viel hochverarbeitet',
 };
+
+/** A source of ultra-processed kcal with its share of the rated kcal, so the shares add up to upfPct. */
+export interface UpfShare {
+  name: string;
+  kcal: number;
+  pct: number;
+}
+
+/** "Woher kommt der Anteil?" (14.3, D-244): the largest NOVA-4 sources of the counted days. */
+export function topUpfSources(days: readonly HistoryDay[], limit = 3): UpfShare[] {
+  let rated = 0;
+  const byName = new Map<string, number>();
+  for (const day of days) {
+    if (!counts(day)) {
+      continue;
+    }
+    rated += day.processing.min + day.processing.proc + day.processing.upf;
+    for (const s of day.upfSources ?? []) {
+      byName.set(s.name, (byName.get(s.name) ?? 0) + s.kcal);
+    }
+  }
+  if (rated <= 0) {
+    return [];
+  }
+  return [...byName]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'))
+    .slice(0, limit)
+    .map(([name, kcal]) => ({ name, kcal, pct: Math.round((kcal / rated) * 100) }));
+}

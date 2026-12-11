@@ -26,7 +26,7 @@ import { BalanceCard } from './BalanceCard.tsx';
 import { FocusCard, FocusPlaceholder } from './Insights.tsx';
 import { buildInsights, focusPending } from '../../domain/insights.ts';
 import { ProcessingCard } from './ProcessingCard.tsx';
-import { summarizeProcessing } from '../../domain/processing.ts';
+import { summarizeProcessing, topUpfSources } from '../../domain/processing.ts';
 import { MonthView } from './MonthView.tsx';
 import { StripeLegend, WeekView } from './WeekView.tsx';
 import { MonthList } from './YearView.tsx';
@@ -177,6 +177,7 @@ export function HistoryScreen({
     [history, tolerance, gaining],
   );
   const processing = useMemo(() => summarizeProcessing(history?.days ?? []), [history]);
+  const upfSources = useMemo(() => topUpfSources(history?.days ?? []), [history]);
   // Activity of the period for "Das Wichtigste" and the month's comparison (D-225, D-232).
   const comparison = useMemo(
     () =>
@@ -362,7 +363,9 @@ export function HistoryScreen({
           {/* The colour legend under the calendar and the year, as under the week days (D-225 draft). */}
           {view !== 'week' && <StripeLegend gaining={gaining} />}
           {/* Order of the approved draft (D-225): days or calendar, then processing. */}
-          {settings?.processingEnabled !== false && <ProcessingCard summary={processing} periodKey={key} />}
+          {settings?.processingEnabled !== false && (
+            <ProcessingCard summary={processing} periodKey={key} sources={upfSources} />
+          )}
         </>
       )}
       <Footer />

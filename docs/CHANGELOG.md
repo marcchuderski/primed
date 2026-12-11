@@ -1,6 +1,7 @@
 # Changelog
 
 ## Version 2.5.0 (in Arbeit)
+- 14.3: Verarbeitungs-Karte zeigt „Woher die X % kommen“: die drei größten hochverarbeiteten Quellen des Zeitraums mit ihrem Anteil an den bewerteten kcal (die Anteile ergeben zusammen höchstens die X %). `GET /v1/history` liefert dafür je Tag `upfSources` (Name, NOVA-4-kcal); gezählt werden dieselben Tage wie beim Anteil. Hinweistexte nennen die eigene Angabe im Produkt (D-244). Tests: PHPUnit 280, Vitest 406.
 - 14.2: Produktformular mit Feld „Verarbeitung“ (unbekannt, gering, mittel, hoch; NOVA 1, 2–3, 4) und einer Zeile Erklärung zur Auswahl, auch zum Korrigieren von Open-Food-Facts- und KI-Werten. Eine geänderte Gruppe (oder der Wechsel zu/von Supplements) rechnet die Verarbeitung aller früheren Einträge, der Gerichte mit dem Produkt und deren Einträge neu; die Nährwerte bleiben Schnappschuss (D-244). Neu: `api/src/Food/ProcessingRefresh.php`; Werkzeug `npm run shots -- produkt`. Tests: PHPUnit 277, Vitest 405.
 - 14.4: CLI `bin/nova-set.php <datei.json> [--apply]` setzt NOVA-Gruppen eigener Produkte aus einer geprüften Liste und rechnet die Vergangenheit neu; ohne `--apply` nur Probelauf, Name muss zur ID passen, fremde IDs werden übersprungen. Liegt im Release-Paket.
 - 14.1: Diagnose-Abfrage `scripts/sql/nova-diagnose.sql` (nur lesend), Export eigener Produkte `scripts/sql/nova-own-foods.sql`.

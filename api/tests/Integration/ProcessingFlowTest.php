@@ -120,6 +120,28 @@ final class ProcessingFlowTest extends ApiTestCase
         self::assertSame(0.0, $p['upf']);
     }
 
+    public function testHistoryListsTheNova4SourcesPerDay(): void
+    {
+        $chips = $this->createFood('Chips', 'snacks', 4);
+        $rice = $this->createFood('Reis', 'grains', 1);
+        $this->entry(['foodId' => $chips, 'amount' => 100, 'unit' => 'g']);
+        $this->entry(['foodId' => $chips, 'amount' => 20, 'unit' => 'g']);
+        $this->entry(['foodId' => $rice, 'amount' => 100, 'unit' => 'g']);
+        $days = self::json($this->call('GET', '/api/v1/history?from=2026-10-20&to=2026-10-20'))['days'] ?? null;
+        self::assertIsArray($days);
+        $day = $days[0] ?? null;
+        self::assertIsArray($day);
+        self::assertEquals([['name' => 'Chips', 'kcal' => 600]], $day['upfSources']);
+
+        // Only the user's own entries.
+        $path = '/api/v1/history?from=2026-10-20&to=2026-10-20';
+        $other = self::json($this->call('GET', $path, null, 'freund'))['days'] ?? null;
+        self::assertIsArray($other);
+        $first = $other[0] ?? null;
+        self::assertIsArray($first);
+        self::assertSame([], $first['upfSources']);
+    }
+
     public function testDishPortionsCarryTheShareOfTheirIngredients(): void
     {
         $rice = $this->createFood('Reis', 'grains', 1);

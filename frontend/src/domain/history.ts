@@ -18,11 +18,19 @@ export interface HistoryDay {
   flexDay?: boolean;
   /** kcal by degree of processing (D-190). */
   processing: Processing;
+  /** Where the NOVA-4 kcal of the day come from (14.3, D-244); missing = none. */
+  upfSources?: UpfSource[];
   /** Training start and duration (wall-clock minutes); null on rest days. */
   trainingStart?: number | null;
   durationMin?: number | null;
   /** Training days only: entries with time for the pre-workout check (D-215). */
   meals?: Meal[];
+}
+
+/** NOVA-4 kcal of one food or dish on a day. */
+export interface UpfSource {
+  name: string;
+  kcal: number;
 }
 
 /** One entry of a training day, as far as the pre-workout check needs it. */

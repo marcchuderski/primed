@@ -20,7 +20,13 @@ const october = [
   day('2026-10-16', 2000, 160), // ok
   day('2026-10-17', 0, 0), // empty
   day('2026-10-18', 2300, 120, { dayTypeName: 'Normal · Basketball', isTraining: true }), // high
-  day('2026-10-19', 1950, 150, { processing: { min: 1000, proc: 300, upf: 450, sport: 200 } }), // ok
+  day('2026-10-19', 1950, 150, {
+    processing: { min: 1000, proc: 300, upf: 450, sport: 200 },
+    upfSources: [
+      { name: 'Chips', kcal: 300 },
+      { name: 'Toast', kcal: 150 },
+    ],
+  }), // ok
   day('2026-10-20', 900, 60, { isToday: true }), // running
 ];
 
@@ -88,6 +94,10 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(screen.queryByText(/^passt, bis ±/)).not.toBeInTheDocument();
     expect(processing).toHaveTextContent('mittel');
     expect(processing).toHaveTextContent('hochverarbeitet26 %');
+    // 14.3: where the share comes from, as shares of the rated kcal (300 and 150 of 1750).
+    expect(processing).toHaveTextContent('Woher die 26 % kommen');
+    expect(processing).toHaveTextContent('Chips17 %');
+    expect(processing).toHaveTextContent('Toast9 %');
     expect(processing).toHaveTextContent('Proteinpulver und Supplements (200 kcal) zählen nicht mit.');
 
     const monday = within(list).getByRole('button', { name: /^Montag, 19\.10\./ });
