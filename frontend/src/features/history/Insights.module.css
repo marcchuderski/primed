@@ -29,6 +29,10 @@
   line-height: 1.5;
 }
 
+.focusMuted {
+  color: var(--text-muted);
+}
+
 .rows {
   display: flex;
   flex-direction: column;

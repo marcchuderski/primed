@@ -22,8 +22,8 @@ import {
 import { berlinLogicalDate } from '../../domain/time.ts';
 import { ActivityCard } from './ActivityCard.tsx';
 import { BalanceCard } from './BalanceCard.tsx';
-import { FocusCard } from './Insights.tsx';
-import { buildInsights } from '../../domain/insights.ts';
+import { FocusCard, FocusPlaceholder } from './Insights.tsx';
+import { buildInsights, focusPending } from '../../domain/insights.ts';
 import { ProcessingCard } from './ProcessingCard.tsx';
 import { summarizeProcessing } from '../../domain/processing.ts';
 import { MonthView } from './MonthView.tsx';
@@ -282,7 +282,11 @@ export function HistoryScreen({
 
       {history !== null && (
         <>
-          {insights !== null && <FocusCard focus={insights.focus} />}
+          {focusPending(history.days, view) ? (
+            <FocusPlaceholder />
+          ) : (
+            insights !== null && <FocusCard focus={insights.focus} />
+          )}
           <BalanceCard
             key={key}
             insights={insights}

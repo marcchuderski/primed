@@ -82,6 +82,12 @@ export interface InsightSettings {
 
 /** Share of Gönnertage among the counted days from which "Das Wichtigste" mentions them (D-216). */
 export const FLEX_NOTE_SHARE = 0.15;
+/** Tracked days from which the Gönnertage note appears in any period (D-230). */
+export const FLEX_NOTE_MIN_DAYS = 7;
+/** Tracked days of a week from which "Das Wichtigste" rates it (D-230); before, a placeholder. */
+export const WEEK_FOCUS_MIN_DAYS = 4;
+export const FOCUS_PLACEHOLDER =
+  'Trag weiter ein. Einordnung und Hinweise kommen ab 4 erfassten Tagen dieser Woche.';
 
 export type Period = 'week' | 'month' | 'year';
 
@@ -148,6 +154,14 @@ function factsOf(day: HistoryDay, s: InsightSettings): DayFacts {
 }
 
 const avg = (xs: number[]): number => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length);
+
+/**
+ * True while a week has too few tracked days (counted, Gönnertage included) for "Das Wichtigste" (D-230).
+ * Month and year keep MIN_DAYS inside buildInsights.
+ */
+export function focusPending(allDays: readonly HistoryDay[], period: Period): boolean {
+  return period === 'week' && allDays.filter(counts).length < WEEK_FOCUS_MIN_DAYS;
+}
 
 /**
  * Everything about a period, or null below MIN_DAYS counted days. `year` is the current calendar year (for the age).
@@ -704,7 +718,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
   // Many Gönnertage (D-216): the rated values show only part of the period.
   const counted = allDays.filter(counts);
   const flexDays = counted.filter((d) => d.flexDay === true).length;
-  if (counted.length > 0 && flexDays / counted.length > FLEX_NOTE_SHARE) {
+  if (counted.length >= FLEX_NOTE_MIN_DAYS && flexDays / counted.length > FLEX_NOTE_SHARE) {
     blocks.push({
       key: null,
       keep: true,

@@ -1,6 +1,12 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
-import type { InsightRow, Insights, Scale, Tone } from '../../domain/insights.ts';
+import {
+  FOCUS_PLACEHOLDER,
+  type InsightRow,
+  type Insights,
+  type Scale,
+  type Tone,
+} from '../../domain/insights.ts';
 import styles from './Insights.module.css';
 
 /** "Das Wichtigste" (D-215): the one thing that matters most in this period, then up to four sentences. */
@@ -16,6 +22,16 @@ export function FocusCard({ focus }: { focus: Insights['focus'] }) {
           {sentence}
         </p>
       ))}
+    </section>
+  );
+}
+
+/** Stands in for "Das Wichtigste" while a week has too few tracked days (D-230). */
+export function FocusPlaceholder() {
+  return (
+    <section className={styles['focus']} aria-label="Das Wichtigste">
+      <span className={styles['focusLabel']}>Das Wichtigste</span>
+      <p className={`${styles['focusText'] ?? ''} ${styles['focusMuted'] ?? ''}`}>{FOCUS_PLACEHOLDER}</p>
     </section>
   );
 }

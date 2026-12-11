@@ -1,6 +1,6 @@
 import type { HistoryDay } from './history.ts';
 import { ZERO_PROCESSING } from './processing.ts';
-import { buildInsights, restingEnergy, type InsightSettings } from './insights.ts';
+import { buildInsights, focusPending, restingEnergy, type InsightSettings } from './insights.ts';
 
 const settings: InsightSettings = {
   tolerancePct: 5,
@@ -256,6 +256,22 @@ describe('buildInsights', () => {
     expect(r?.focus.sentences).toContain(
       '2 von 7 Tagen waren Gönnertage. Die Bewertung zeigt nur die übrigen Tage, in der Energiebilanz zählen sie voll mit.',
     );
+  });
+
+  it('keeps quiet about a few Gönnertage below seven tracked days (D-230)', () => {
+    const week = [...goodWeek(), { ...rest('2026-10-17'), flexDay: true }];
+    const r = buildInsights(week, settings, 'week', 2026);
+    expect(r?.focus.sentences.some((x) => x.includes('Gönnertage'))).toBe(false);
+  });
+
+  it('holds "Das Wichtigste" of a week back below four tracked days (D-230)', () => {
+    const three = goodWeek().slice(0, 3);
+    expect(focusPending(three, 'week')).toBe(true);
+    expect(focusPending(three, 'month')).toBe(false);
+    // Today and days left out do not count; a Gönnertag does.
+    expect(focusPending([...three, { ...rest('2026-10-15'), isToday: true }], 'week')).toBe(true);
+    expect(focusPending([...three, { ...rest('2026-10-15'), statsExcluded: true }], 'week')).toBe(true);
+    expect(focusPending([...three, { ...rest('2026-10-15'), flexDay: true }], 'week')).toBe(false);
   });
 
   it('warns first when the intake is below the resting energy expenditure', () => {
