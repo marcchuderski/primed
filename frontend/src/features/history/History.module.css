@@ -620,12 +620,6 @@ button.dayHead {
   background: var(--surface);
 }
 
-/* Inside the card with the day tiles (12.33) the calendar needs no surface of its own. */
-.card .calendar {
-  padding: 0;
-  background: none;
-}
-
 .weekday {
   font-size: 12px;
   font-weight: 600;

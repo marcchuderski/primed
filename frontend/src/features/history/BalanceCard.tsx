@@ -7,18 +7,21 @@ import styles from './History.module.css';
 
 /**
  * Balance card (screens 13–15): kcal balance with classification, Ø protein and the rated values. Gönnertage and
- * days left out are in the activity card, the day tiles next to the kcal chart (12.34).
+ * days left out are in the activity card (12.34). Month and year show the day tiles before the rated values (12.33).
  */
 export function BalanceCard({
   title,
   summary,
   proteinTarget,
+  tiles = false,
   insights = null,
 }: {
   title: string;
   summary: PeriodSummary;
   /** Ø protein target of the counted days. */
   proteinTarget: number | null;
+  /** Month and year: the day tiles before the rated values (12.33); the week shows the status per day row. */
+  tiles?: boolean;
   /** Rated values (D-215); without them (fewer than 3 counted days) the plain averages are shown. */
   insights?: Insights | null;
 }) {
@@ -45,6 +48,7 @@ export function BalanceCard({
               </span>
             </div>
           </div>
+          {tiles && <DayTiles summary={summary} />}
           {/* Every average with verdict, scale, meaning and tip (D-215); plain averages as fallback (D-211). */}
           {insights === null ? <Averages summary={summary} /> : <InsightRows rows={insights.rows} />}
         </>
@@ -54,10 +58,10 @@ export function BalanceCard({
 }
 
 /**
- * Primed-Tage, the other days that fit, over target; separate counts (D-224, D-225 draft). Next to the kcal chart
- * of month and year (12.33). "zu wenig" only exists with the goal "aufbauen", so its tile only shows then.
+ * Primed-Tage, the other days that fit, over target; separate counts (D-224, D-225 draft). In the balance card of
+ * month and year, before the rated values (12.33). "zu wenig" only exists with the goal "aufbauen", so its tile only shows then.
  */
-export function DayTiles({ summary }: { summary: PeriodSummary }) {
+function DayTiles({ summary }: { summary: PeriodSummary }) {
   if (summary.days === 0) {
     return null;
   }

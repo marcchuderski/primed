@@ -322,13 +322,13 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // Tiles as absolute day counts (D-209): 3 of 4 counted days within the range (deficit counts as passt, D-224), 1 above.
     // Tiles of the draft (D-225, 12.18): Primed-Tage, the other fitting days, over target; no "zu wenig" tile
     // without the goal "aufbauen".
-    // The tiles sit with the month bars (12.33).
+    // The tiles sit in the balance card before the rated values, the bars stay on their own (12.33).
     const chart = screen.getByRole('region', { name: 'Monate im Vergleich' });
-    expect(chart).toHaveTextContent('2Primed-Tage');
-    expect(chart).toHaveTextContent('1im Rahmen o. darunter');
-    expect(chart).toHaveTextContent('1über Soll');
-    expect(chart).not.toHaveTextContent('zu wenig');
-    expect(card).not.toHaveTextContent('Primed-Tage');
+    expect(card).toHaveTextContent('2Primed-Tage');
+    expect(card).toHaveTextContent('1im Rahmen o. darunter');
+    expect(card).toHaveTextContent('1über Soll');
+    expect(card).not.toHaveTextContent('zu wenig');
+    expect(chart).not.toHaveTextContent('Primed-Tage');
     expect(card).not.toHaveTextContent('Ø Protein / 0'); // 12.23
     expect(card).not.toHaveTextContent(/\d+ % ✓ im Rahmen/);
     expect(within(card).getByRole('list', { name: 'Werte im Überblick' })).toBeInTheDocument(); // D-215

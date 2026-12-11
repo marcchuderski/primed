@@ -22,7 +22,7 @@ import {
 import { berlinLogicalDate } from '../../domain/time.ts';
 import { ActivityCard } from './ActivityCard.tsx';
 import { activitySummary, compareMonths } from '../../domain/activity.ts';
-import { BalanceCard, DayTiles } from './BalanceCard.tsx';
+import { BalanceCard } from './BalanceCard.tsx';
 import { FocusCard, FocusPlaceholder } from './Insights.tsx';
 import { buildInsights, focusPending } from '../../domain/insights.ts';
 import { ProcessingCard } from './ProcessingCard.tsx';
@@ -326,6 +326,7 @@ export function HistoryScreen({
             title={title}
             summary={summary}
             proteinTarget={proteinTarget}
+            tiles={view !== 'week'}
           />
           <ActivityCard
             scope={view}
@@ -337,8 +338,6 @@ export function HistoryScreen({
           />
           {view === 'year' && (
             <section className={styles['card']} aria-label="Monate im Vergleich">
-              {/* Days by kcal status next to the months by kcal (12.33). */}
-              <DayTiles summary={summary} />
               <YearBars year={year} months={months} tolerancePct={tolerance} gaining={gaining} />
             </section>
           )}
@@ -355,18 +354,14 @@ export function HistoryScreen({
             />
           )}
           {view === 'month' && (
-            <section className={styles['card']} aria-label="Tage im Monat">
-              {/* Days by kcal status next to the calendar (12.33). */}
-              <DayTiles summary={summary} />
-              <MonthView
-                dates={dateRange(range.from, range.to)}
-                days={days}
-                tolerancePct={tolerance}
-                gaining={gaining}
-                today={history.today}
-                onOpenDay={onOpenDay}
-              />
-            </section>
+            <MonthView
+              dates={dateRange(range.from, range.to)}
+              days={days}
+              tolerancePct={tolerance}
+              gaining={gaining}
+              today={history.today}
+              onOpenDay={onOpenDay}
+            />
           )}
           {view === 'year' && <MonthList months={months} />}
           {/* The colour legend under the calendar and the year, as under the week days (D-225 draft). */}
