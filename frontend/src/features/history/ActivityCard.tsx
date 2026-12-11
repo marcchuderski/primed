@@ -44,10 +44,10 @@ export function ActivityCard({
     return day === undefined ? [] : [day];
   });
   const s = activitySummary(list);
-  const share = (n: number) => sharePct(n, s.tracked);
-  // Month and year (12.26): calendar days up to yesterday, tracked and untracked, shares of the calendar days.
+  // Month and year (12.26): calendar days up to yesterday, tracked and untracked. Every share uses the calendar
+  // days as base, so activity, rest, Gönnertage and untracked add up to 100 % (D-240).
   const cal = calendarSummary(dates, today, s.tracked);
-  const calShare = (n: number) => sharePct(n, cal.calendar);
+  const share = (n: number) => sharePct(n, cal.calendar);
   const sentence =
     scope === 'week'
       ? weekSentence(s)
@@ -70,13 +70,13 @@ export function ActivityCard({
             <Figure
               icon={<CalendarCheck {...ICON} size={16} />}
               value={cal.tracked}
-              pct={calShare(cal.tracked)}
+              pct={share(cal.tracked)}
               label="Erfasst"
             />
             <Figure
               icon={<CircleSlash2 {...ICON} />}
               value={cal.untracked}
-              pct={calShare(cal.untracked)}
+              pct={share(cal.untracked)}
               label="Nicht erfasst"
             />
           </>

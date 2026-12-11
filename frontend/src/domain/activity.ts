@@ -48,7 +48,7 @@ export function calendarSummary(
   return { calendar, tracked, untracked: Math.max(0, calendar - tracked) };
 }
 
-/** Share of the tracked days in percent, rounded; null without tracked days. */
+/** Share of a base (the calendar days up to yesterday in the card, D-240) in percent, rounded; null without a base. */
 export function sharePct(part: number, tracked: number): number | null {
   return tracked > 0 ? Math.round((part / tracked) * 100) : null;
 }
