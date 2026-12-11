@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11 – Version 2.3.0 fertig: Nacharbeit Verlauf, Tests, Audit, Paket
+- „Das Wichtigste“: Woche erst ab 4 erfassten Tagen, vorher Platzhalter; Gönnertag-Hinweis ab 7 Tagen (12.25, D-230). Passend zum Zeitraum: Woche konkret, Monat und Jahr nur Schnitte und Anzahl, höchstens drei kurze Sätze, ein Satz je Thema (12.28, D-234). Einfache Zeile Aktivität · Ruhetage · Gönnertage (12.17, 12.34).
+- Aktivitätskarte: Monat mit Vergleich zum Vormonat (zusätzlicher Abruf des Vormonats) und aktivster/ruhigster Woche ab 2 Tagen Unterschied, Jahr mit Phasen (12.16, D-232); Zeile Kalendertage · Erfasst · Nicht erfasst, Anteile klein neben den Zahlen, Basis Kalendertage bis gestern (12.26, D-233, D-240).
+- Bilanz: Kalorien gegen das Soll („im Soll“, „leicht unter Soll“, „über Soll“ …), Defizit/Überschuss nur noch in der Energiebilanz (12.32, D-238). Kacheln in Monat und Jahr in der Bilanzkarte vor den Werten, Zusatzzeilen entfallen, jede Zahl an einer Stelle (12.33, 12.34, D-239). Akkordeons: Aussage, Tipp, Erklärungen und Rechenweg gesammelt darunter (12.35).
+- Kalender im Monat kompakt wie im Entwurf (12.19); Woche: heute als Gönnertag oder nicht gezählt grau umrandet (12.31).
+- Primed-Tag bei „aufbauen“: Tag unter Soll mit erreichtem Protein zählt (12.29); Tagesart-Chip auf Heute mit `PersonRunning` (12.30); KI-Schätzung: Gewicht eintippbar (`Stepper` mit `editable`, 12.27, D-231).
+- Werkzeug `npm run shots` (`frontend/tools/check-shots.js`) für Bildschirmfotos der App und der Entwürfe zur optischen Prüfung (D-235); lokales Demo-Konto in `DEPLOYMENT.md` (D-236); Reihenfolge nach 2.3.0: 16, 14, 15, 13 (D-237).
+- Tests: Frontend 400 grün, Typecheck, ESLint, Prettier, Build; API PHPUnit 275 Tests in DDEV inkl. Integrationstests (Gönnertag, Gewicht, Historie), PHPStan und PHPCS ohne Funde. Security Audit ohne Funde; `npm audit`, `composer audit` 0.
+
 ## 2026-12-05 – Prüfung 2.3.0: Abweichungen dokumentiert
 - Neu geplant: 12.25 „Das Wichtigste“ der Woche erst ab 4 erfassten Tagen, vorher Platzhalter (D-230).
 - Prüfung von 12.6–12.13 gegen D-223–D-228 und die freigegebenen Entwürfe: Status korrigiert (12.6–12.10, 12.12, 12.13 wieder in Arbeit), Nacharbeit als 12.14–12.24.

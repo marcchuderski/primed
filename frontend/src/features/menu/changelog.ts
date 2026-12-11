@@ -12,20 +12,23 @@ export interface Release {
 export const RELEASES: readonly Release[] = [
   {
     version: '2.3.0',
-    date: '2026-12-05',
+    date: '2026-12-11',
     changes: [
       'Gönnertage: Ausnahmen wie Feiern oder Essen gehen markieren, sie zählen in die Energiebilanz, nicht in die Bewertung',
       'Energiebilanz: was du isst gegen deinen geschätzten Verbrauch, mit der rechnerischen Wirkung aufs Gewicht',
       'Körperdaten: Gewicht auf 0,1 kg mit Start, Aktuell und Ziel, dazu dein Alltag',
       'Einordnung erweitert: Vortag vor intensiven Tagen, Wendepunkte, Jahreszeiten und Trainings- und Ruhetage übers Jahr',
+      'Das Wichtigste: höchstens drei kurze Sätze, in der Woche ab 4 erfassten Tagen',
       'Begrüßung und Vorschläge mit konkreten Mengen vor und nach dem Training',
       'Tag wählen aufgeräumt: Status und Markieren je Tag auf einen Blick',
       'Farben: grün passt, gelb zu wenig, rosa zu viel, orange für Protein und den Primed-Tag',
-      'Primed-Tag: ein Tag mit kcal im Rahmen und genug Protein ist markiert',
+      'Primed-Tag: kcal im Rahmen und genug Protein, beim Aufbauen zählt auch ein Tag knapp darunter',
       'Heute: Häkchen und Pfeile neben den Balken, ab 20 Uhr oder sobald ein Ziel erreicht ist',
       'Verlauf Woche: ein Wort je Tag, Gönnertage und nicht gezählte Tage grau umrandet',
-      'Aktivität: Trainings- und Ruhetage mit Anteilen und Schnitt pro Woche, Monat und Jahr',
+      'Bilanz: Kalorien im, unter oder über Soll, die Kacheln direkt darüber, Erklärungen gesammelt am Ende',
+      'Aktivität: Aktivitäts-, Ruhe- und Gönnertage mit Anteil an den Kalendertagen, Vergleich zum Vormonat und aktivster Phase im Jahr',
       'Nicht gezählt: Tage ohne Einträge zählen automatisch nicht mit',
+      'KI-Schätzung: Gewicht lässt sich jetzt auch eintippen',
     ],
   },
   {
