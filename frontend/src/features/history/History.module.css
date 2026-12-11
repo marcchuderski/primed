@@ -631,15 +631,17 @@ button.dayHead {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 58px;
-  padding: 6px;
-  border-radius: 12px;
+  align-items: center;
+  gap: 4px;
+  /* Compact cell as in the draft (verlauf-tageszeile/gesamt.html `.cd`): number, then the short stripe. */
+  padding: 6px 0;
+  border-radius: 10px;
 }
 
 .cell .num {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 500;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -656,7 +658,7 @@ button.dayHead {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 16px;
+  height: 5px;
   font-size: 10px;
   font-weight: 700;
 }
@@ -667,6 +669,7 @@ button.dayHead {
 
 .future,
 .cell.empty {
+  padding: 5px 0;
   border: 1px dashed var(--input-border);
 }
 
@@ -682,7 +685,7 @@ button.dayHead {
 }
 
 .cell.running {
-  padding: 4px 6px;
+  padding: 4px 0;
   border: 2px solid var(--text);
   background: var(--bg);
 }
@@ -805,7 +808,7 @@ button.dayHead {
   inset: 0;
   z-index: 1;
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   background: transparent;
   cursor: pointer;
 }

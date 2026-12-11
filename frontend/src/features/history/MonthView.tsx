@@ -43,6 +43,7 @@ export function MonthView({
           return (
             <div key={date} className={`${styles['cell'] ?? ''} ${styles['future'] ?? ''}`} role="gridcell">
               <span className={styles['num']}>{n}</span>
+              <span className={styles['cellMark']} aria-hidden="true" />
             </div>
           );
         }
