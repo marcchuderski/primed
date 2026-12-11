@@ -24,8 +24,8 @@ import { ActivityCard } from './ActivityCard.tsx';
 import { activitySummary, compareMonths } from '../../domain/activity.ts';
 import { BalanceCard } from './BalanceCard.tsx';
 import { FocusCard, FocusPlaceholder } from './Insights.tsx';
-import { buildInsights, focusPending } from '../../domain/insights.ts';
-import { ProcessingCard } from './ProcessingCard.tsx';
+import { buildInsights, focusPending, processingRow } from '../../domain/insights.ts';
+import { ProcessingDetails } from './ProcessingDetails.tsx';
 import { summarizeProcessing, topUpfSources } from '../../domain/processing.ts';
 import { MonthView } from './MonthView.tsx';
 import { StripeLegend, WeekView } from './WeekView.tsx';
@@ -328,6 +328,17 @@ export function HistoryScreen({
             summary={summary}
             proteinTarget={proteinTarget}
             tiles={view !== 'week'}
+            processing={
+              settings?.processingEnabled === false
+                ? null
+                : {
+                    row: processingRow(processing, key),
+                    details:
+                      processing === null ? null : (
+                        <ProcessingDetails summary={processing} sources={upfSources} />
+                      ),
+                  }
+            }
           />
           <ActivityCard
             scope={view}
@@ -362,10 +373,6 @@ export function HistoryScreen({
           {view === 'year' && <MonthList months={months} />}
           {/* The colour legend under the calendar, as under the week days (D-225 draft); not in the year (17.5). */}
           {view === 'month' && <StripeLegend gaining={gaining} />}
-          {/* Order of the approved draft (D-225): days or calendar, then processing. */}
-          {settings?.processingEnabled !== false && (
-            <ProcessingCard summary={processing} periodKey={key} sources={upfSources} />
-          )}
         </>
       )}
       <Footer />

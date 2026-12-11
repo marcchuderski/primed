@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Hamburger, Moon, PersonRunning } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   FOCUS_PLACEHOLDER,
   type InsightRow,
@@ -66,6 +66,8 @@ function ToneMark({ tone }: { tone: Tone }) {
         <Check size={12} strokeWidth={3.2} />
       ) : tone === 'low' ? (
         '↓'
+      ) : tone === 'mid' ? (
+        '–'
       ) : tone === 'high' ? (
         '↑'
       ) : (
@@ -110,7 +112,17 @@ function ScaleBar({ scale }: { scale: Scale }) {
   );
 }
 
-function Row({ row, open, onToggle }: { row: InsightRow; open: boolean; onToggle: () => void }) {
+function Row({
+  row,
+  open,
+  onToggle,
+  extra,
+}: {
+  row: InsightRow;
+  open: boolean;
+  onToggle: () => void;
+  extra?: ReactNode;
+}) {
   const panelId = useId();
   return (
     <li className={styles['row']}>
@@ -145,6 +157,7 @@ function Row({ row, open, onToggle }: { row: InsightRow; open: boolean; onToggle
               <strong>Tipp:</strong> {row.tip}
             </p>
           )}
+          {extra}
           {row.detail !== undefined && row.detail !== null && <p className={styles['calc']}>{row.detail}</p>}
         </div>
       )}
@@ -156,7 +169,14 @@ function Row({ row, open, onToggle }: { row: InsightRow; open: boolean; onToggle
  * The values of the balance card with verdict, scale (recommended range as band, your value as marker) and, on tap,
  * meaning and tip (D-215). All rows start closed (D-222).
  */
-export function InsightRows({ rows }: { rows: InsightRow[] }) {
+export function InsightRows({
+  rows,
+  extras = {},
+}: {
+  rows: InsightRow[];
+  /** More content inside an open row, after statement and tip (the processing shares, 17.2). */
+  extras?: Partial<Record<InsightRow['key'], ReactNode>>;
+}) {
   const [open, setOpen] = useState<InsightRow['key'] | null>(null);
   return (
     <ul className={styles['rows']} aria-label="Werte im Überblick">
@@ -165,6 +185,7 @@ export function InsightRows({ rows }: { rows: InsightRow[] }) {
           key={row.key}
           row={row}
           open={open === row.key}
+          extra={extras[row.key]}
           onToggle={() => {
             setOpen((current) => (current === row.key ? null : row.key));
           }}

@@ -151,7 +151,8 @@
   color: var(--status-ok-fg);
 }
 
-.verdict.low {
+.verdict.low,
+.verdict.mid {
   color: var(--status-low-fg);
 }
 
@@ -167,7 +168,8 @@
   background: var(--status-ok-bg);
 }
 
-.mark.low {
+.mark.low,
+.mark.mid {
   background: var(--status-low-bg);
 }
 

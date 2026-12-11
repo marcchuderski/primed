@@ -1,6 +1,12 @@
 import type { HistoryDay } from './history.ts';
 import { ZERO_PROCESSING } from './processing.ts';
-import { buildInsights, focusPending, restingEnergy, type InsightSettings } from './insights.ts';
+import {
+  buildInsights,
+  focusPending,
+  processingRow,
+  restingEnergy,
+  type InsightSettings,
+} from './insights.ts';
 
 const settings: InsightSettings = {
   tolerancePct: 5,
@@ -405,5 +411,37 @@ describe('buildInsights', () => {
     // Without body data no sentence against the target any more.
     const plain = buildInsights(year, withWeight, 'year', 2026);
     expect(plain?.focus.sentences.some((x) => x.startsWith('Rechnerisch'))).toBe(false);
+  });
+});
+
+describe('processingRow (17.2)', () => {
+  const summary = {
+    totalKcal: 2000,
+    ratedKcal: 1800,
+    sportKcal: 0,
+    minPct: 30,
+    procPct: 25,
+    upfPct: 45,
+    coveragePct: 90,
+    level: 'high' as const,
+  };
+
+  it('rates the ultra-processed share in three levels as in D-190: wenig, mittel, viel', () => {
+    expect(processingRow({ ...summary, upfPct: 12, level: 'low' }, 'k')).toMatchObject({
+      verdict: 'wenig',
+      tone: 'ok',
+    });
+    expect(processingRow({ ...summary, upfPct: 30, level: 'medium' }, 'k')).toMatchObject({
+      verdict: 'mittel',
+      tone: 'mid',
+    });
+    const high = processingRow(summary, 'k');
+    expect(high).toMatchObject({ verdict: 'viel', tone: 'high', value: '45 % hochverarbeitet' });
+    expect(high.detail).toContain('Grundlage: 90 %');
+  });
+
+  it('caps the marker at the end of the scale and has a note without data', () => {
+    expect(processingRow({ ...summary, upfPct: 75 }, 'k').scale).toMatchObject({ value: 60, label: '75 %' });
+    expect(processingRow(null, 'k')).toMatchObject({ verdict: 'keine Angaben', tone: 'none', scale: null });
   });
 });

@@ -755,12 +755,6 @@ button.dayHead {
 }
 
 /* Degree of processing (D-190) */
-.processingHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
 
 .pill {
   display: inline-flex;
@@ -805,15 +799,15 @@ button.dayHead {
 }
 
 .processingLegend dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
 .processingLegend dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 2px 0 0;
   font-size: 18px;
   font-weight: 800;
@@ -825,11 +819,6 @@ button.dayHead {
   width: 10px;
   height: 10px;
   border-radius: 3px;
-}
-
-.processingHint {
-  font-size: 15px;
-  line-height: 1.45;
 }
 
 .upfSources {
@@ -876,10 +865,4 @@ button.dayHead {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.processingNote {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--text-muted);
 }

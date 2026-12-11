@@ -39,6 +39,7 @@ export {
   SUGAR_MAX,
   WEEK_FOCUS_MIN_DAYS,
 } from './insightsBase.ts';
+export { processingRow } from './insightRows.ts';
 export type {
   InsightKey,
   InsightRow,

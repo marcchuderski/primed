@@ -15,6 +15,13 @@ import {
   type Tone,
   type InsightRow,
 } from './insightsBase.ts';
+import {
+  HIGH_FROM_PCT,
+  LOW_BELOW_PCT,
+  MIN_COVERAGE_PCT,
+  processingHint,
+  type ProcessingSummary,
+} from './processing.ts';
 
 export function preworkoutRow(checked: number, hits: number, trainingDays: number): InsightRow {
   const base = { key: 'preworkout' as const, name: 'Vor dem Training' };
@@ -348,4 +355,53 @@ export function energyHeadline(e: EnergyBalance): string {
     return 'Du nimmst sehr schnell ab.';
   }
   return 'Waage und Rechnung gehen auseinander.';
+}
+
+/** Upper end of the processing scale; higher shares sit at its end. */
+const PROCESSING_SCALE_MAX = 60;
+
+/**
+ * Degree of processing as the last row of the balance card (17.2, D-190): share of ultra-processed kcal (NOVA 4)
+ * against the range below 20 %. Three levels with the colours of D-190: wenig (olive ✓), mittel (ochre –), viel
+ * (old rose ↑).
+ */
+export function processingRow(summary: ProcessingSummary | null, periodKey: string): InsightRow {
+  const base = { key: 'processing' as const, name: 'Verarbeitung', tip: null };
+  if (summary === null) {
+    return {
+      ...base,
+      verdict: 'keine Angaben',
+      tone: 'none',
+      value: '–',
+      scale: null,
+      meaning:
+        'Noch keine Angaben. Produkte per Barcode oder aus der Online-Suche bringen den Verarbeitungsgrad mit, bei eigenen Produkten wählst du ihn im Formular.',
+    };
+  }
+  const upf = summary.upfPct;
+  return {
+    ...base,
+    verdict: summary.level === 'low' ? 'wenig' : summary.level === 'medium' ? 'mittel' : 'viel',
+    tone: summary.level === 'low' ? 'ok' : summary.level === 'medium' ? 'mid' : 'high',
+    value: `${String(upf)} % hochverarbeitet`,
+    scale: {
+      min: 0,
+      max: PROCESSING_SCALE_MAX,
+      bandMin: 0,
+      bandMax: LOW_BELOW_PCT,
+      value: Math.min(upf, PROCESSING_SCALE_MAX),
+      label: `${String(upf)} %`,
+      from: '0',
+      to: `${String(PROCESSING_SCALE_MAX)} % der kcal`,
+    },
+    meaning: processingHint(summary, periodKey),
+    detail:
+      (summary.coveragePct < MIN_COVERAGE_PCT
+        ? `Nur ${String(summary.coveragePct)} % deiner Kalorien haben eine Angabe, die Einordnung ist unsicher. `
+        : `Grundlage: ${String(summary.coveragePct)} % deiner Kalorien mit Angabe. `) +
+      (summary.sportKcal > 0
+        ? `Proteinpulver und Supplements (${formatInt(summary.sportKcal)} kcal) zählen nicht mit. `
+        : '') +
+      `Einordnung nach NOVA (Open Food Facts oder deine Angabe im Produkt); unter ${String(LOW_BELOW_PCT)} % gilt als wenig, ab ${String(HIGH_FROM_PCT)} % als viel.`,
+  };
 }

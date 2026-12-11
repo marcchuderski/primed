@@ -1,7 +1,8 @@
 import { formatSigned, periodAverages, type PeriodSummary } from '../../domain/history.ts';
 import { fatReference } from '../../domain/targets.ts';
 import { formatInt } from '../../domain/format.ts';
-import type { Insights } from '../../domain/insights.ts';
+import type { InsightRow, Insights } from '../../domain/insights.ts';
+import type { ReactNode } from 'react';
 import { InsightRows } from './Insights.tsx';
 import styles from './History.module.css';
 
@@ -15,6 +16,7 @@ export function BalanceCard({
   proteinTarget,
   tiles = false,
   insights = null,
+  processing = null,
 }: {
   title: string;
   summary: PeriodSummary;
@@ -24,7 +26,11 @@ export function BalanceCard({
   tiles?: boolean;
   /** Rated values (D-215); without them (fewer than 3 counted days) the plain averages are shown. */
   insights?: Insights | null;
+  /** Degree of processing as the last row (17.2), with the shares and sources inside; null when switched off. */
+  processing?: { row: InsightRow; details: ReactNode } | null;
 }) {
+  const extra = processing === null ? [] : [processing.row];
+  const extras = processing === null ? {} : { processing: processing.details };
   return (
     <section className={styles['card']} aria-label={title}>
       <h2 className={styles['cardTitle']}>{title}</h2>
@@ -50,7 +56,10 @@ export function BalanceCard({
           </div>
           {tiles && <DayTiles summary={summary} />}
           {/* Every average with verdict, scale, meaning and tip (D-215); plain averages as fallback (D-211). */}
-          {insights === null ? <Averages summary={summary} /> : <InsightRows rows={insights.rows} />}
+          {insights === null && <Averages summary={summary} />}
+          {(insights !== null || extra.length > 0) && (
+            <InsightRows rows={[...(insights?.rows ?? []), ...extra]} extras={extras} />
+          )}
         </>
       )}
     </section>

@@ -85,14 +85,17 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(card).toHaveTextContent('Ø Fett60 / ~67 g');
     expect(card).not.toHaveTextContent('im Rahmen');
 
-    // Order of the approved draft (D-225): days, their stripe legend, then processing.
-    const processing = screen.getByRole('region', { name: 'Verarbeitung' });
+    // Processing is the last row of the balance card (17.2); the card itself is gone.
+    expect(screen.queryByRole('region', { name: 'Verarbeitung' })).not.toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Tage der Woche' });
-    const legend = screen.getByText('Gönnertag, nicht gezählt');
-    expect(list.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(legend.compareDocumentPosition(processing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Gönnertag, nicht gezählt')).toBeInTheDocument();
     expect(screen.queryByText(/^passt, bis ±/)).not.toBeInTheDocument();
+    const rows = within(card).getAllByRole('listitem');
+    const processing = rows.at(-1);
+    expect(processing).toHaveTextContent('Verarbeitung');
     expect(processing).toHaveTextContent('mittel');
+    expect(processing).toHaveTextContent('26 % hochverarbeitet');
+    await userEvent.click(within(card).getByRole('button', { name: /^Verarbeitung:/ }));
     expect(processing).toHaveTextContent('hochverarbeitet26 %');
     // 14.3: where the share comes from, as shares of the rated kcal (300 and 150 of 1750).
     expect(processing).toHaveTextContent('Woher die 26 % kommen');
@@ -132,9 +135,9 @@ describe('HistoryScreen (6.2–6.4)', () => {
   it('shows a note instead of shares when no NOVA data exists (D-190)', async () => {
     render(<HistoryScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Vorherige Woche' }));
-    expect(await screen.findByRole('region', { name: 'Verarbeitung' })).toHaveTextContent(
-      'Noch keine Angaben.',
-    );
+    const row = await screen.findByRole('button', { name: /^Verarbeitung: keine Angaben/ });
+    await userEvent.click(row);
+    expect(row.closest('li')).toHaveTextContent('Noch keine Angaben.');
   });
 
   it('opens a day from its unfolded row; days older than the edit window are only viewed (D-178)', async () => {

@@ -6,8 +6,10 @@ import { toLogicalMinute } from './time.ts';
 import type { CheckpointRule } from './types.ts';
 import type { ActivityLevel, Weighing } from './weight.ts';
 
-export type Tone = 'ok' | 'low' | 'high' | 'none';
-export type InsightKey = 'preworkout' | 'carbs' | 'sugar' | 'fat' | 'protein' | 'kcal' | 'energy';
+/** `mid` only for processing: medium share, ochre with a dash as in D-190. */
+export type Tone = 'ok' | 'low' | 'mid' | 'high' | 'none';
+export type InsightKey =
+  'preworkout' | 'carbs' | 'sugar' | 'fat' | 'protein' | 'kcal' | 'energy' | 'processing';
 
 export interface Scale {
   min: number;
