@@ -524,7 +524,7 @@ function kcalRow(dev: number, perDay: number, tol: number, gaining: boolean): In
     meaning:
       tone === 'ok'
         ? `Im Schnitt ${formatInt(Math.abs(perDay))} kcal ${side} deinem Soll, innerhalb deiner Toleranz von ±${String(tol)} %.`
-        : `Im Schnitt ${formatInt(Math.abs(perDay))} kcal ${side} deinem Soll: ${label}. Unter Soll ist kein Fehler, wenn du gerade abnehmen willst.`,
+        : `Im Schnitt ${formatInt(Math.abs(perDay))} kcal ${side} deinem Soll, außerhalb deiner Toleranz von ±${String(tol)} %. Unter Soll ist kein Fehler, wenn du gerade abnehmen willst.`,
     tip: null,
   };
 }
@@ -701,8 +701,8 @@ function buildFocus(input: FocusInput): Insights['focus'] {
       blocks.push({
         key: 'kcal',
         keep: true,
-        headline: 'Defizit an den richtigen Tagen.',
-        sentence: 'An Trainingstagen lagst du im Rahmen, das Defizit kommt von den Ruhetagen.',
+        headline: 'Unter Soll an den richtigen Tagen.',
+        sentence: 'An Trainingstagen lagst du im Rahmen, unter Soll lagst du an den Ruhetagen.',
       });
     } else if (rsDev > tol) {
       blocks.push({

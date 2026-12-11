@@ -201,20 +201,20 @@ Aus Gerichten und Bibliothek die Optionen wählen, die die offenen Werte (bis Ch
 
 **Bewertung:** ausschließlich kcal-Ist gegen kcal-Soll, Toleranz **±5 %**. Drei Zustände: ✓ im Rahmen · ↓ unter Soll · ↑ über Soll. Unter Soll ist kein Fehler (Defizit ist gewollt). Protein wird angezeigt, fließt aber nicht in die Bewertung ein.
 
-**Bilanz-Einordnung** (Abweichung der kcal-Summe vom Soll-Summe des Zeitraums, in %):
+**Bilanz-Einordnung** (Abweichung der kcal-Summe vom Soll-Summe des Zeitraums, in %; Wörter gegen das Soll, D-238):
 
 | Abweichung | Text |
 |---|---|
-| innerhalb ±5 % | ausgeglichen |
-| −5 bis −15 % | leichtes Defizit |
-| unter −15 % | Defizit |
-| +5 bis +10 % | leichter Überschuss |
-| über +10 % | Überschuss |
+| innerhalb ±5 % | im Soll |
+| −5 bis −15 % | leicht unter Soll |
+| unter −15 % | unter Soll |
+| +5 bis +10 % | leicht über Soll |
+| über +10 % | über Soll |
 
 **Tage ohne Einträge** zeigen „/“, sind ausgegraut und fließen weder in Bewertung noch in Durchschnitte oder Summen ein. **Der laufende Tag** erscheint als „läuft“ und wird erst ab dem Folgetag bewertet und eingerechnet.
 
 **Woche** (Start Montag, Kalenderwoche nach ISO 8601)
-- Bilanzkarte: kcal-Bilanz vs. Soll groß links mit Einordnung (z. B. „leichtes Defizit“), Ø Protein groß rechts, darunter Ø KH, Ø Zucker, Ø Fett je gezähltem Tag (D-209).
+- Bilanzkarte: kcal-Bilanz vs. Soll groß links mit Einordnung (z. B. „leicht unter Soll“; „Defizit“ und „Überschuss“ nur in der Energiebilanz gegen den Verbrauch, D-238), Ø Protein groß rechts, darunter Ø KH, Ø Zucker, Ø Fett je gezähltem Tag (D-209).
 - Danach die Karte „Verarbeitung“, dann eine Zeile je Tag (Tagesart, kcal, Protein, Status), aufklappbar mit Details und „Tag öffnen“; letzte Zeile Σ (D-209). Legende ganz unten (D-213).
 
 **Monat:** Bilanzkarte mit Durchschnittswerten und drei Kacheln (im Rahmen / unter / über), Kalender auf einer Karte mit Statusfarbe pro Tag, Markierung für Trainingstage und heute.

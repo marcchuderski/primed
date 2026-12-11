@@ -86,8 +86,8 @@ export function rates(day: HistoryDay): boolean {
   return counts(day) && day.flexDay !== true;
 }
 
-export type BalanceLabel =
-  'ausgeglichen' | 'leichtes Defizit' | 'Defizit' | 'leichter Überschuss' | 'Überschuss';
+/** Against the target, never "Defizit"/"Überschuss": those words belong to the energy balance (12.32). */
+export type BalanceLabel = 'im Soll' | 'leicht unter Soll' | 'unter Soll' | 'leicht über Soll' | 'über Soll';
 
 /**
  * Balance classification of a period (D-044): within the tolerance balanced, down to −15 % a slight deficit,
@@ -95,12 +95,12 @@ export type BalanceLabel =
  */
 export function classifyBalance(deviationPct: number, tolerancePct: number): BalanceLabel {
   if (Math.abs(deviationPct) <= tolerancePct) {
-    return 'ausgeglichen';
+    return 'im Soll';
   }
   if (deviationPct < 0) {
-    return deviationPct >= -15 ? 'leichtes Defizit' : 'Defizit';
+    return deviationPct >= -15 ? 'leicht unter Soll' : 'unter Soll';
   }
-  return deviationPct <= 10 ? 'leichter Überschuss' : 'Überschuss';
+  return deviationPct <= 10 ? 'leicht über Soll' : 'über Soll';
 }
 
 export interface PeriodSummary {

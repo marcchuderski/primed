@@ -72,7 +72,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // Only Monday counts this week (today is running): 1950 vs 2000.
     const card = await screen.findByRole('region', { name: 'Wochenbilanz' });
     expect(card).toHaveTextContent('−50 kcal');
-    expect(card).toHaveTextContent('ausgeglichen');
+    expect(card).toHaveTextContent('im Soll');
     // Averages of the counted days; fat and sugar against their reference values like on "Heute".
     expect(card).toHaveTextContent('Ø KH180 / 200 g');
     expect(card).toHaveTextContent('Ø Zucker40 / ~50 g');

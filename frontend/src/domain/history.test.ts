@@ -57,14 +57,14 @@ describe('history (6.1)', () => {
   });
 
   it('classifies balances (D-044)', () => {
-    expect(classifyBalance(-5, 5)).toBe('ausgeglichen');
-    expect(classifyBalance(5, 5)).toBe('ausgeglichen');
-    expect(classifyBalance(-5.1, 5)).toBe('leichtes Defizit');
-    expect(classifyBalance(-15, 5)).toBe('leichtes Defizit');
-    expect(classifyBalance(-15.1, 5)).toBe('Defizit');
-    expect(classifyBalance(10, 5)).toBe('leichter Überschuss');
-    expect(classifyBalance(10.1, 5)).toBe('Überschuss');
-    expect(classifyBalance(8, 10)).toBe('ausgeglichen');
+    expect(classifyBalance(-5, 5)).toBe('im Soll');
+    expect(classifyBalance(5, 5)).toBe('im Soll');
+    expect(classifyBalance(-5.1, 5)).toBe('leicht unter Soll');
+    expect(classifyBalance(-15, 5)).toBe('leicht unter Soll');
+    expect(classifyBalance(-15.1, 5)).toBe('unter Soll');
+    expect(classifyBalance(10, 5)).toBe('leicht über Soll');
+    expect(classifyBalance(10.1, 5)).toBe('über Soll');
+    expect(classifyBalance(8, 10)).toBe('im Soll');
   });
 
   it('summarizes only finished days with entries', () => {
@@ -83,7 +83,7 @@ describe('history (6.1)', () => {
     expect(s.targets.kcal).toBe(6000);
     expect(s.balanceKcal).toBe(100);
     expect(s.deviationPct).toBeCloseTo(1.667, 2);
-    expect(s.label).toBe('ausgeglichen');
+    expect(s.label).toBe('im Soll');
     expect(s.avgProtein).toBe(140);
     expect([s.ok, s.low, s.high]).toEqual([2, 0, 1]);
     expect(s.excludedDays).toBe(1); // finished without entries counts as not counted (D-228)
@@ -136,7 +136,7 @@ describe('periodAverages', () => {
     targets: { kcal: 4200, protein: 300, carbs: 520, sugar: 100 },
     balanceKcal: -200,
     deviationPct: -4.8,
-    label: 'ausgeglichen',
+    label: 'im Soll',
     avgProtein: 150,
     primed: 0,
     ok: 2,
