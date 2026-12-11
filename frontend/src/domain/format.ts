@@ -7,6 +7,11 @@ export function formatInt(value: number): string {
   return text.replace('-', '−');
 }
 
+/** Exactly one decimal with comma (4,0), for averages in sentences. */
+export function formatFixed1(value: number): string {
+  return (Math.round(value * 10) / 10).toFixed(1).replace('.', ',');
+}
+
 /** Up to one decimal (0,5 g); integers stay integers. */
 export function formatDecimal(value: number): string {
   return oneDecimal.format(value).replace('-', '−');

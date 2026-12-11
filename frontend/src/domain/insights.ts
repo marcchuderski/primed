@@ -10,7 +10,7 @@
  * - EFSA 2010: fat 20–35 % of energy. Mifflin & St Jeor 1990: resting energy expenditure.
  */
 import { checkpointFor, intensityOf, type Intensity } from './checkpoint.ts';
-import { formatInt } from './format.ts';
+import { formatFixed1, formatInt } from './format.ts';
 import {
   BAND,
   directionOf,
@@ -116,7 +116,6 @@ export const PROTEIN_RANGE = [1.2, 2.0] as const;
 export const FAT_RANGE = [20, 35] as const;
 export const SUGAR_MAX = 10;
 
-const dec1 = (x: number): string => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',');
 const range = (r: readonly [number, number]): string => `${String(r[0])}–${String(r[1])}`;
 
 /** Resting energy expenditure (Mifflin-St Jeor 1990) or null without all four values. */
@@ -344,20 +343,22 @@ function carbsRow(facts: DayFacts[], avgG: number, avgTarget: number, kg: number
     ...base,
     verdict: ok ? 'passt' : tone === 'low' ? 'knapp' : tone === 'high' ? 'über Bedarf' : 'gemischt',
     tone,
-    value: `Ø ${formatInt(avgG)} g · ${dec1(value)} g/kg`,
+    value: `Ø ${formatInt(avgG)} g · ${formatFixed1(value)} g/kg`,
     scale: {
       min: 0,
       max: 10,
       bandMin: r[0],
       bandMax: r[1],
       value,
-      label: dec1(value),
+      label: formatFixed1(value),
       from: '0',
       to: '10 g/kg',
     },
     meaning:
-      `${where[0]?.toUpperCase() ?? ''}${where.slice(1)} ${dec1(value)} g pro kg, empfohlen sind ${range(r)} g/kg für diese Belastung (ACSM).` +
-      (restAvg === null ? '' : ` An Ruhetagen ${dec1(restAvg)} g/kg, empfohlen ${range(CARB_RANGE.rest)}.`),
+      `${where[0]?.toUpperCase() ?? ''}${where.slice(1)} ${formatFixed1(value)} g pro kg, empfohlen sind ${range(r)} g/kg für diese Belastung (ACSM).` +
+      (restAvg === null
+        ? ''
+        : ` An Ruhetagen ${formatFixed1(restAvg)} g/kg, empfohlen ${range(CARB_RANGE.rest)}.`),
     tip:
       tone === 'low'
         ? 'Mehr Kohlenhydrate an Trainingstagen, vor allem in den Stunden vor der Einheit: Reis, Nudeln, Brot, Obst.'
@@ -476,23 +477,23 @@ function proteinRow(days: HistoryDay[], avgG: number, kg: number | null): Insigh
     ...base,
     verdict: gkg < PROTEIN_RANGE[0] ? 'zu wenig' : gkg > PROTEIN_RANGE[1] ? 'reichlich' : 'im Rahmen',
     tone,
-    value: `Ø ${formatInt(avgG)} g · ${dec1(gkg)} g/kg`,
+    value: `Ø ${formatInt(avgG)} g · ${formatFixed1(gkg)} g/kg`,
     scale: {
       min: 0,
       max: 3,
       bandMin: PROTEIN_RANGE[0],
       bandMax: PROTEIN_RANGE[1],
       value: Math.min(gkg, 3),
-      label: dec1(gkg),
+      label: formatFixed1(gkg),
       from: '0',
       to: '3 g/kg',
     },
     meaning:
       gkg < PROTEIN_RANGE[0]
-        ? `Mit ${dec1(gkg)} g pro kg liegst du unter den 1,2–2,0 g/kg, die für Sportler empfohlen werden. Für Muskelaufbau und Regeneration fehlt dir Protein.`
+        ? `Mit ${formatFixed1(gkg)} g pro kg liegst du unter den 1,2–2,0 g/kg, die für Sportler empfohlen werden. Für Muskelaufbau und Regeneration fehlt dir Protein.`
         : gkg > PROTEIN_RANGE[1]
-          ? `${dec1(gkg)} g pro kg ist mehr als die üblichen 1,2–2,0 g/kg. Bei gesunden Sportlern sind keine Nachteile bekannt; im Defizit hilft es, Muskeln zu halten.`
-          : `${dec1(gkg)} g pro kg, im empfohlenen Bereich von 1,2–2,0 g/kg für Sportler (ACSM, ISSN).`,
+          ? `${formatFixed1(gkg)} g pro kg ist mehr als die üblichen 1,2–2,0 g/kg. Bei gesunden Sportlern sind keine Nachteile bekannt; im Defizit hilft es, Muskeln zu halten.`
+          : `${formatFixed1(gkg)} g pro kg, im empfohlenen Bereich von 1,2–2,0 g/kg für Sportler (ACSM, ISSN).`,
     tip:
       tone === 'low'
         ? '20–40 g Protein pro Mahlzeit, zum Beispiel Skyr, Quark oder ein Shake nach dem Training.'
@@ -529,7 +530,7 @@ function kcalRow(dev: number, perDay: number, tol: number, gaining: boolean): In
   };
 }
 
-const signedKg = (kg: number) => `${kg < 0 ? '−' : kg > 0 ? '+' : '±'}${dec1(Math.abs(kg))} kg`;
+const signedKg = (kg: number) => `${kg < 0 ? '−' : kg > 0 ? '+' : '±'}${formatFixed1(Math.abs(kg))} kg`;
 const round50 = (x: number) => Math.round(x / 50) * 50;
 
 /** kcal range per day for a band, rounded to 50, e.g. "300–600". */
@@ -583,7 +584,7 @@ function energyRow(e: EnergyBalance): InsightRow {
       from: '−1,5 %',
       to: '+1,5 % pro Woche',
     },
-    meaning: `Gegen deinen geschätzten Verbrauch hast du im Schnitt ${formatInt(Math.abs(e.perDay))} kcal pro Tag ${side} gegessen, Gönnertage eingerechnet. Rechnerisch etwa ${dec1(Math.abs(e.kg))} kg ${e.kg < 0 ? 'weniger' : 'mehr'}${scaleText}.`,
+    meaning: `Gegen deinen geschätzten Verbrauch hast du im Schnitt ${formatInt(Math.abs(e.perDay))} kcal pro Tag ${side} gegessen, Gönnertage eingerechnet. Rechnerisch etwa ${formatFixed1(Math.abs(e.kg))} kg ${e.kg < 0 ? 'weniger' : 'mehr'}${scaleText}.`,
     tip: tone === 'ok' || tone === 'none' ? null : energyTip(e, verdict),
     detail: `Verbrauch Ø ${formatInt(e.expenditureAvg)} kcal = Grundumsatz ${formatInt(e.restingAvg)} × ${String(e.factor).replace('.', ',')} (${e.activityLabel}) + Training Ø ${formatInt(e.trainingAvg)} · gegessen Ø ${formatInt(e.eatenAvg)} kcal`,
   };
@@ -746,7 +747,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'energy',
       keep: true,
       headline: energyHeadline(energy),
-      sentence: `Im Schnitt ${formatInt(Math.abs(energy.perDay))} kcal pro Tag ${energy.perDay < 0 ? 'unter' : 'über'} deinem geschätzten Verbrauch, rechnerisch etwa ${dec1(Math.abs(energy.kg))} kg ${energy.kg < 0 ? 'weniger' : 'mehr'}.`,
+      sentence: `Im Schnitt ${formatInt(Math.abs(energy.perDay))} kcal pro Tag ${energy.perDay < 0 ? 'unter' : 'über'} deinem geschätzten Verbrauch, rechnerisch etwa ${formatFixed1(Math.abs(energy.kg))} kg ${energy.kg < 0 ? 'weniger' : 'mehr'}.`,
     });
   }
 
@@ -922,10 +923,10 @@ function turningPoint(months: [string, HistoryDay[]][], s: InsightSettings): str
     const after = perMonth.slice(i);
     const since = monthName(`${perMonth[i]?.m ?? ''}-01`);
     if (before.every((x) => x.state === 'low') && after.every((x) => x.state === 'ok')) {
-      return `Seit ${since} liegen die Kohlenhydrate an Trainingstagen im empfohlenen Bereich, davor im Schnitt bei ${dec1(avg(before.map((x) => x.value)))} g/kg.`;
+      return `Seit ${since} liegen die Kohlenhydrate an Trainingstagen im empfohlenen Bereich, davor im Schnitt bei ${formatFixed1(avg(before.map((x) => x.value)))} g/kg.`;
     }
     if (before.every((x) => x.state === 'ok') && after.every((x) => x.state === 'low')) {
-      return `Seit ${since} liegen die Kohlenhydrate an Trainingstagen unter dem Bereich (${dec1(avg(after.map((x) => x.value)))} g/kg).`;
+      return `Seit ${since} liegen die Kohlenhydrate an Trainingstagen unter dem Bereich (${formatFixed1(avg(after.map((x) => x.value)))} g/kg).`;
     }
   }
   return null;
@@ -1019,7 +1020,7 @@ function yearClosing(energy: EnergyBalance | null): string | null {
     return null;
   }
   const kgDelta = Math.abs(energy.kg);
-  return `Rechnerisch entspricht deine Energiebilanz im Jahr etwa ${dec1(kgDelta)} kg ${energy.kg < 0 ? 'weniger' : 'mehr'}${kgDelta < 1 ? ', also praktisch gehalten' : ''}.`;
+  return `Rechnerisch entspricht deine Energiebilanz im Jahr etwa ${formatFixed1(kgDelta)} kg ${energy.kg < 0 ? 'weniger' : 'mehr'}${kgDelta < 1 ? ', also praktisch gehalten' : ''}.`;
 }
 
 function monthPatterns(input: FocusInput): string[] {

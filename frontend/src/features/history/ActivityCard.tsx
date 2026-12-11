@@ -1,6 +1,6 @@
 import { Calendar, CalendarCheck, CircleSlash2, Hamburger, Moon, PersonRunning } from 'lucide-react';
 import { formatInt } from '../../domain/format.ts';
-import type { HistoryDay } from '../../domain/history.ts';
+import { isoWeekday, type HistoryDay } from '../../domain/history.ts';
 import {
   activeByWeek,
   activitySummary,
@@ -140,12 +140,6 @@ function Figure({
       </dd>
     </div>
   );
-}
-
-/** ISO weekday of a date (1 = Monday). */
-function isoWeekday(date: string): number {
-  const sunday0 = new Date(`${date}T12:00:00Z`).getUTCDay();
-  return sunday0 === 0 ? 7 : sunday0;
 }
 
 /**

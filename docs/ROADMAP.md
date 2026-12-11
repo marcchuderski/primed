@@ -219,7 +219,7 @@ Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile a
 | 16.2 | Einstellungen „Shakes“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | in Arbeit (Entwurf `design/proposals/einstellungen-aufraeumen/`, wartet auf Freigabe) |
 | 16.3 | `domain/insights.ts` aufteilen (Einordnung, „Das Wichtigste“, Satzregeln) | geplant (freigegeben, D-237) |
 | 16.4 | `TodayScreen.tsx` verkleinern: Balken, Symbole, Tagesbilanz als eigene Komponenten | geplant (freigegeben, D-237) |
-| 16.5 | Doppelungen zusammenführen: Monatsnamen, KW-Berechnung, Zahlenformat mit Komma (`activity.ts`, `history.ts`, `insights.ts`) | geplant (freigegeben, D-237) |
+| 16.5 | Doppelungen zusammenführen: Monatsnamen, KW-Berechnung, Zahlenformat mit Komma (`activity.ts`, `history.ts`, `insights.ts`) | fertig (Monatsnamen und ISO-Woche aus `history.ts`, `formatFixed1` in `format.ts`, ISO-Wochentag in `WeekView`/`ActivityCard` aus `history.ts`) |
 | 16.6 | `AiPhotoSheet.tsx` und `AddSheet.tsx` prüfen und vereinfachen | geplant (freigegeben, D-237) |
 
 ## Phase 14 – Verarbeitung (NOVA) prüfen und verbessern (Version 2.5.0)

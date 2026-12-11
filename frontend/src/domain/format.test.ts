@@ -1,4 +1,4 @@
-import { formatDecimal, formatInt, formatRemaining } from './format.ts';
+import { formatDecimal, formatFixed1, formatInt, formatRemaining } from './format.ts';
 import { formatClock, toLogicalMinute } from './time.ts';
 
 describe('formatInt / formatDecimal', () => {
@@ -62,5 +62,13 @@ describe('berlinLogicalDate', () => {
   it('keeps the previous day until the boundary', () => {
     expect(berlinLogicalDate(new Date('2026-10-20T22:30:00Z'), 120)).toBe('2026-10-20'); // 00:30 Berlin
     expect(berlinLogicalDate(new Date('2026-10-21T00:00:00Z'), 120)).toBe('2026-10-21'); // 02:00 Berlin
+  });
+});
+
+describe('formatFixed1', () => {
+  it('always shows one decimal with a comma', () => {
+    expect(formatFixed1(4)).toBe('4,0');
+    expect(formatFixed1(3.25)).toBe('3,3');
+    expect(formatFixed1(0.04)).toBe('0,0');
   });
 });

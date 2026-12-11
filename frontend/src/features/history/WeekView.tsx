@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { formatInt } from '../../domain/format.ts';
 import {
   dayStatus,
+  isoWeekday,
   STATUS_LABEL,
   type DayStatus,
   type HistoryDay,
@@ -11,12 +12,6 @@ import {
 import { formatDayMonth, formatWeekday, isInWindow, kcalDeviationPct } from '../../domain/pastDay.ts';
 import { fatReference } from '../../domain/targets.ts';
 import styles from './History.module.css';
-
-/** ISO weekday of a date (1 = Monday). */
-function isoWeekday(date: string): number {
-  const sunday0 = new Date(`${date}T12:00:00Z`).getUTCDay();
-  return sunday0 === 0 ? 7 : sunday0;
-}
 
 /**
  * The one word under the date (D-225, D-228): Aktivität or Ruhetag, Gönnertag or nicht gezählt.

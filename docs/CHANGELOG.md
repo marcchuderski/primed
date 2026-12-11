@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 – Aufräumen (2.4.0): Doppelungen, Entwurf Einstellungen
+- 16.5: Monatsnamen, ISO-Woche und ISO-Wochentag nur noch in `domain/history.ts`, Zahl mit genau einer Nachkommastelle als `formatFixed1` in `domain/format.ts`; Verhalten unverändert, Test für eine ISO-Woche über den Jahreswechsel.
+- 16.1, 16.2: Entwurf `design/proposals/einstellungen-aufraeumen/` (Körperdaten K1–K4, Shakes S1–S3) zur Freigabe; `npm run shots -- koerperdaten shakes`.
+
 ## 2026-12-11 – Version 2.3.0 fertig: Nacharbeit Verlauf, Tests, Audit, Paket
 - „Das Wichtigste“: Woche erst ab 4 erfassten Tagen, vorher Platzhalter; Gönnertag-Hinweis ab 7 Tagen (12.25, D-230). Passend zum Zeitraum: Woche konkret, Monat und Jahr nur Schnitte und Anzahl, höchstens drei kurze Sätze, ein Satz je Thema (12.28, D-234). Einfache Zeile Aktivität · Ruhetage · Gönnertage (12.17, 12.34).
 - Aktivitätskarte: Monat mit Vergleich zum Vormonat (zusätzlicher Abruf des Vormonats) und aktivster/ruhigster Woche ab 2 Tagen Unterschied, Jahr mit Phasen (12.16, D-232); Zeile Kalendertage · Erfasst · Nicht erfasst, Anteile klein neben den Zahlen, Basis Kalendertage bis gestern (12.26, D-233, D-240).

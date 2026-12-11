@@ -1,4 +1,5 @@
-import { counts, type HistoryDay } from './history.ts';
+import { formatFixed1 } from './format.ts';
+import { counts, isoWeek, monthName, type HistoryDay } from './history.ts';
 
 /**
  * Activity in a period (D-225): training days ("Aktivität"), rest days, Gönnertage. Only days that count take part
@@ -62,7 +63,8 @@ export function perWeek(part: number, tracked: number): number | null {
 export function activeByWeek(days: HistoryDay[]): { label: string; active: number; tracked: number }[] {
   const weeks = new Map<string, { active: number; tracked: number }>();
   for (const day of days) {
-    const key = isoWeekKey(day.date);
+    const { year, week } = isoWeek(day.date);
+    const key = `${String(year)}-W${String(week).padStart(2, '0')}`;
     const entry = weeks.get(key) ?? { active: 0, tracked: 0 };
     const s = activitySummary([day]);
     entry.active += s.active;
@@ -177,7 +179,7 @@ export function monthSentence(
       );
     }
   }
-  return parts.length > 0 ? parts.join(' ') : `Im Schnitt ${formatAvg(avg)} Aktivitätstage pro Woche.`;
+  return parts.length > 0 ? parts.join(' ') : `Im Schnitt ${formatFixed1(avg)} Aktivitätstage pro Woche.`;
 }
 
 export interface Phase {
@@ -261,14 +263,14 @@ export function yearSentence(series: { month: string; active: number; tracked: n
   const span = (ph: Phase) => `${monthName(ph.from)} bis ${monthName(ph.to)}`;
   const parts: string[] = [];
   if (p.active !== null) {
-    parts.push(`Aktivste Phase: ${span(p.active)} mit Ø ${formatAvg(p.active.avg)} Tagen pro Woche.`);
+    parts.push(`Aktivste Phase: ${span(p.active)} mit Ø ${formatFixed1(p.active.avg)} Tagen pro Woche.`);
   }
   if (p.quiet !== null) {
-    parts.push(`Ruhigste Phase: ${span(p.quiet)} mit Ø ${formatAvg(p.quiet.avg)}.`);
+    parts.push(`Ruhigste Phase: ${span(p.quiet)} mit Ø ${formatFixed1(p.quiet.avg)}.`);
   }
   return parts.length > 0
     ? parts.join(' ')
-    : `Gleichmäßig übers Jahr, ohne längere aktive oder ruhige Phase. Im Schnitt ${formatAvg(p.avg)} Aktivitätstage pro Woche.`;
+    : `Gleichmäßig übers Jahr, ohne längere aktive oder ruhige Phase. Im Schnitt ${formatFixed1(p.avg)} Aktivitätstage pro Woche.`;
 }
 
 function sumOf<K extends 'active' | 'tracked'>(xs: Record<K, number>[], key: K): number {
@@ -287,41 +289,4 @@ export function previousMonth(yyyyMm: string): string {
 
 function weekNr(label: string): string {
   return String(Number(label));
-}
-
-function formatAvg(n: number): string {
-  return n.toFixed(1).replace('.', ',');
-}
-
-const MONTHS = [
-  'Januar',
-  'Februar',
-  'März',
-  'April',
-  'Mai',
-  'Juni',
-  'Juli',
-  'August',
-  'September',
-  'Oktober',
-  'November',
-  'Dezember',
-];
-
-function monthName(yyyyMm: string): string {
-  return MONTHS[Number(yyyyMm.slice(5, 7)) - 1] ?? yyyyMm;
-}
-
-/** "2026-W49"-like key from the date, the Thursday of its ISO week decides the year (only used to group). */
-function isoWeekKey(date: string): string {
-  const d = new Date(`${date}T12:00:00Z`);
-  const dayNr = (d.getUTCDay() + 6) % 7;
-  d.setUTCDate(d.getUTCDate() - dayNr + 3);
-  const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
-  const week =
-    1 +
-    Math.round(
-      ((d.getTime() - firstThursday.getTime()) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7,
-    );
-  return `${String(d.getUTCFullYear())}-W${String(week).padStart(2, '0')}`;
 }

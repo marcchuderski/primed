@@ -65,6 +65,19 @@ describe('activitySummary (D-225)', () => {
     expect(weeks.map((w) => w.tracked)).toEqual([2, 1]);
   });
 
+  it('keeps an ISO week together across the turn of the year', () => {
+    // 2026-12-31 (Thu) and 2027-01-03 (Sun) both belong to ISO week 53 of 2026.
+    const weeks = activeByWeek([
+      day('2026-12-31', { isTraining: true }),
+      day('2027-01-03', { isTraining: true }),
+      day('2027-01-04', { isTraining: true }),
+    ]);
+    expect(weeks.map((w) => [w.label, w.active])).toEqual([
+      ['53', 2],
+      ['01', 1],
+    ]);
+  });
+
   it('writes the week sentence by the rules, and nothing without tracked days', () => {
     expect(weekSentence({ active: 6, rest: 1, flex: 0, tracked: 7, notCounted: 0 })).toMatch(
       /Viel Belastung/,
