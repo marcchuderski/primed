@@ -1,6 +1,5 @@
 /** Sentence rules of "Das Wichtigste" over a month or a year: patterns, seasons, turning points (D-220, D-234). */
 import { formatFixed1, formatInt } from './format.ts';
-import { type EnergyBalance } from './energy.ts';
 import { isoWeek, monthName, rates, type HistoryDay } from './history.ts';
 import {
   CARB_RANGE,
@@ -161,15 +160,6 @@ export function yearPatterns(input: FocusInput, trainingRestSaid: boolean, carbs
     }
   }
   return out;
-}
-
-/** Weight effect over the year against the estimated expenditure (D-218); always the last sentence of the year. */
-export function yearClosing(energy: EnergyBalance | null): string | null {
-  if (energy === null) {
-    return null;
-  }
-  const kgDelta = Math.abs(energy.kg);
-  return `Rechnerisch entspricht deine Energiebilanz im Jahr etwa ${formatFixed1(kgDelta)} kg ${energy.kg < 0 ? 'weniger' : 'mehr'}${kgDelta < 1 ? ', also praktisch gehalten' : ''}.`;
 }
 
 export function monthPatterns(input: FocusInput): string[] {

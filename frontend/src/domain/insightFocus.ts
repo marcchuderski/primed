@@ -1,7 +1,7 @@
 /** "Das Wichtigste": findings by relevance, at most FOCUS_MAX short sentences per period (D-215, D-234, D-249). */
-import { formatFixed1, formatInt } from './format.ts';
-import { directionOf, energyIsNotable } from './energy.ts';
-import { addDays, counts, summarize, type HistoryDay } from './history.ts';
+import { formatInt } from './format.ts';
+import { directionOf, energyIsNotable, energyVerdict, type EnergyBalance } from './energy.ts';
+import { addDays, counts, isoWeekday, monthName, summarize, type HistoryDay } from './history.ts';
 import { HIGH_FROM_PCT, MIN_COVERAGE_PCT } from './processing.ts';
 import { formatShortDay } from './pastDay.ts';
 import {
@@ -19,9 +19,10 @@ import {
   type InsightKey,
   type InsightRow,
   type Insights,
+  type Period,
 } from './insightsBase.ts';
 import { energyHeadline, energyShort } from './insightRows.ts';
-import { yearPatterns, yearClosing, monthPatterns } from './insightPatterns.ts';
+import { yearPatterns, monthPatterns } from './insightPatterns.ts';
 
 interface Block {
   key: InsightKey | null;
@@ -69,12 +70,49 @@ function rowExtent(row: InsightRow): number {
 
 /** Month and year mention pre-workout carbs only from this share of missed sessions on (D-249). */
 export const PREWORKOUT_FOCUS_SHARE = 0.5;
-/** Share of rated days in the kcal range for "Starker" / "Solider" month or year (D-249). */
+/**
+ * Verdict of a period by the share of rated days within the kcal range (D-249): from 90 % with protein fine and at
+ * least 70 % Primed-Tage "Ausgezeichnet", from 80 % with protein fine "Stark", from 60 % "Solide", from 40 %
+ * "Durchwachsen", below "Schwierig".
+ */
+const EXCELLENT_SHARE = 0.9;
+const EXCELLENT_PRIMED = 0.7;
 const STRONG_SHARE = 0.8;
 const SOLID_SHARE = 0.6;
+const MIXED_SHARE = 0.4;
+/** A running month below this many rated days is a "Start" (D-249). */
+const START_DAYS = 10;
+/** The positive headline names the Primed-Tage from this share on (D-249). */
+const PRIMED_NAME_SHARE = 0.5;
+
+type Level = 'excellent' | 'strong' | 'solid' | 'mixed' | 'hard';
+const GOOD: readonly Level[] = ['excellent', 'strong', 'solid'];
+const VERDICT: Record<Period, Record<Level, string>> = {
+  week: {
+    excellent: 'Ausgezeichnete Woche',
+    strong: 'Starke Woche',
+    solid: 'Solide Woche',
+    mixed: 'Durchwachsene Woche',
+    hard: 'Schwierige Woche',
+  },
+  month: {
+    excellent: 'Ausgezeichneter Monat',
+    strong: 'Starker Monat',
+    solid: 'Solider Monat',
+    mixed: 'Durchwachsener Monat',
+    hard: 'Schwieriger Monat',
+  },
+  year: {
+    excellent: 'Ausgezeichnetes Jahr',
+    strong: 'Starkes Jahr',
+    solid: 'Solides Jahr',
+    mixed: 'Durchwachsenes Jahr',
+    hard: 'Schwieriges Jahr',
+  },
+};
 
 export function buildFocus(input: FocusInput): Insights['focus'] {
-  const { facts, rows, s, period, year, eatenKcalAvg, dev, kcalPerDay, energy, allDays, processing } = input;
+  const { facts, rows, s, period, year, eatenKcalAvg, dev, energy, allDays, processing } = input;
   const row = (k: InsightKey) => rows.find((r) => r.key === k);
   const tol = s.tolerancePct;
   const blocks: Block[] = [];
@@ -86,7 +124,7 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'kcal',
       headline: 'Du isst weniger als dein Grundumsatz.',
       short: 'du isst weniger als dein Grundumsatz',
-      sentence: `Im Schnitt ${formatInt(eatenKcalAvg)} kcal, weniger als dein geschätzter Grundumsatz von ${formatInt(ree)} kcal. Iss an Trainingstagen mindestens bis zum Soll.`,
+      sentence: `Im Schnitt ${formatInt(eatenKcalAvg)} kcal, weniger als dein geschätzter Grundumsatz von ${formatInt(ree)} kcal. Auf Dauer kostet das Muskeln und Leistung, iss an Trainingstagen mindestens bis zum Soll.`,
       score: WEIGHT.ree,
     });
   } else if (ree !== null) {
@@ -96,7 +134,7 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
         key: 'kcal',
         headline: 'Dein Soll liegt unter deinem Grundumsatz.',
         short: 'dein Soll liegt unter dem Grundumsatz',
-        sentence: `Dein Soll für ${low.day.dayTypeName} liegt unter deinem geschätzten Grundumsatz (${formatInt(ree)} kcal). Prüf es unter Einstellungen › Tagesarten & Sollwerte.`,
+        sentence: `Dein Soll für ${low.day.dayTypeName} liegt unter deinem geschätzten Grundumsatz (${formatInt(ree)} kcal). An diesen Tagen fehlt Energie für Training und Erholung, prüf es unter Einstellungen › Tagesarten & Sollwerte.`,
         score: WEIGHT.reeTarget,
       });
     }
@@ -114,7 +152,7 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'preworkout',
       headline: 'Vor dem Training fehlen dir Kohlenhydrate.',
       short: 'vor dem Training fehlen oft Kohlenhydrate',
-      sentence: `An ${String(missed)} von ${String(checked.length)} Trainingstagen hast du das Ziel bis zum Checkpoint verfehlt. Eine Banane eine Stunde vorher reicht oft.`,
+      sentence: missedWhen(checked, period),
       score: WEIGHT.carbs * extent(missedShare),
     });
   }
@@ -219,7 +257,7 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'energy',
       headline: energyHeadline(energy),
       short: energyShort(energy),
-      sentence: `Im Schnitt ${formatInt(Math.abs(energy.perDay))} kcal pro Tag ${energy.perDay < 0 ? 'unter' : 'über'} deinem geschätzten Verbrauch, rechnerisch etwa ${formatFixed1(Math.abs(energy.kg))} kg ${energy.kg < 0 ? 'weniger' : 'mehr'}.`,
+      sentence: energySentence(energy),
       score: WEIGHT.energy,
     });
   }
@@ -230,7 +268,7 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'protein',
       headline: 'Protein fehlt.',
       short: 'zu wenig Protein',
-      sentence: firstSentence(protein.meaning),
+      sentence: proteinSentence(facts),
       score: WEIGHT.protein * rowExtent(protein),
     });
   }
@@ -241,7 +279,11 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'processing',
       headline: 'Viel Hochverarbeitetes.',
       short: 'viel Hochverarbeitetes',
-      sentence: `${String(processing.upfPct)} % deiner Kalorien kamen aus hochverarbeiteten Lebensmitteln, ab ${String(HIGH_FROM_PCT)} % gilt als viel. Ein Fertigprodukt am Tag weniger senkt den Anteil am schnellsten.`,
+      sentence:
+        `Mehr als ${String(HIGH_FROM_PCT)} % deiner Kalorien kamen aus Fertigprodukten und anderem Hochverarbeiteten.` +
+        (dev > tol
+          ? ' Das passt zum Überschuss: Damit isst man leicht mehr, als man merkt.'
+          : ' Am schnellsten sinkt der Anteil, wenn du die größten Quellen gezielt tauschst.'),
       score: WEIGHT.processing * extent(0.6 + (processing.upfPct - HIGH_FROM_PCT) / 40),
     });
   }
@@ -254,7 +296,7 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'carbs',
       headline: 'An Trainingstagen fehlen Kohlenhydrate.',
       short: 'an Trainingstagen fehlen Kohlenhydrate',
-      sentence: firstSentence(carbs.meaning),
+      sentence: carbsSentence(tr),
       score: WEIGHT.carbs * rowExtent(carbs),
     });
   }
@@ -264,7 +306,7 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'sugar',
       headline: 'Der Zucker ist etwas hoch.',
       short: 'etwas viel Zucker',
-      sentence: `Zucker machte ${sugar.scale.label} deiner Kalorien aus, empfohlen sind höchstens 10 %. Süßes passt am besten rund ums Training.`,
+      sentence: shareSentence('Zucker', true, tr, rs, (d) => d.eaten.sugar * 4),
       score: WEIGHT.sugar * rowExtent(sugar),
     });
   }
@@ -274,7 +316,7 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
       key: 'fat',
       headline: fat.tone === 'low' ? 'Wenig Fett.' : 'Viel Fett.',
       short: fat.tone === 'low' ? 'wenig Fett' : 'viel Fett',
-      sentence: firstSentence(fat.meaning),
+      sentence: shareSentence('Fett', fat.tone === 'high', tr, rs, (d) => d.eaten.fat * 9),
       score: WEIGHT.fat * rowExtent(fat),
     });
   }
@@ -283,23 +325,24 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
     blocks.push({
       key: 'kcal',
       headline: 'Über dem Soll.',
-      short: 'über dem Soll',
-      sentence: `Im Schnitt ${formatInt(kcalPerDay)} kcal über Soll. An Ruhetagen reicht etwas weniger.`,
+      short: 'oft über dem Soll',
+      sentence: surplusSentence(tr, rs, trDev, rsDev),
       score: WEIGHT.surplus * offBy(dev),
     });
   }
 
-  // Most relevant first (D-249); equal scores keep the order above.
+  // Most relevant first (D-249); equal scores keep the order above. One paragraph per topic (D-234): of the carb
+  // findings (pre-workout, eve, training days) only the strongest stays.
+  const carbFamily = (b: Block) => b.key === 'preworkout' || b.key === 'carbs';
   const ranked = blocks
     .map((b, i) => ({ b, i }))
     .sort((a, b) => b.b.score - a.b.score || a.i - b.i)
-    .map((x) => x.b);
+    .map((x) => x.b)
+    .filter((b, i, all) => !carbFamily(b) || all.findIndex(carbFamily) === i);
 
-  // The year closes with the weight effect (D-218), unless the energy finding leads and says it already.
-  const energyLeads = ranked.slice(0, FOCUS_MAX - 1).some((b) => b.key === 'energy');
-  const closing = period === 'year' && !energyLeads ? yearClosing(energy) : null;
-  const end = closing === null ? [] : [closing];
-  // At most FOCUS_MAX sentences (D-234); the year keeps its closing and at least one pattern.
+  // No closing weight sentence in the year any more: the energy row shows it (no doubles, D-249).
+  const end: string[] = [];
+  // At most FOCUS_MAX finding paragraphs (D-234); the year keeps at least one pattern.
   const room = FOCUS_MAX - end.length;
 
   // Carb patterns only when carbs are one of the findings said (D-249).
@@ -318,38 +361,243 @@ export function buildFocus(input: FocusInput): Insights['focus'] {
   const blockRoom = Math.max(1, room - (period === 'year' ? Math.min(1, patterns.length) : 0));
   const kept = ranked.slice(0, blockRoom);
   const first = kept[0];
-  const sentences =
-    first === undefined && patterns.length === 0 && closing === null
-      ? ['Alle Werte liegen im empfohlenen Bereich.']
-      : [...kept.map((b) => b.sentence), ...patterns].slice(0, room);
+  const sentences = [...kept.map((b) => b.sentence), ...patterns].slice(0, room);
+  // Strengths (D-249): without findings the first one is in the headline, then the next one is the sentence.
+  const good = strengths(input, new Set(ranked.map((b) => b.key)));
+  const praise = first === undefined ? good[1] : good[0];
+  // The week stays concrete with its finding; without one it gets a verdict like month and year (D-249).
   const headline =
-    period === 'week' ? (first?.headline ?? 'Rundum gut versorgt.') : periodHeadline(period, input, first);
-  return { headline, sentences: [...sentences, ...end], key: first?.key ?? null };
+    period === 'week' && first !== undefined
+      ? first.headline
+      : periodHeadline(period, input, first, good[0]?.short ?? 'alle Werte im Bereich');
+  const all = [...sentences, ...end, ...(praise === undefined ? [] : [praise.sentence])];
+  return {
+    headline,
+    sentences: all.length === 0 ? ['Alle Werte liegen im empfohlenen Bereich.'] : all,
+    key: first?.key ?? null,
+  };
 }
 
 /**
- * Month and year start with a verdict of the whole period (D-249): "Starker", "Solider" or "Durchwachsener" by the
- * share of rated days within the kcal range, then the most relevant finding, or without one the Primed-Tage.
- * Eating below the resting energy keeps its own headline (safety).
+ * Verdict of the whole period (D-249) in five levels, then the most relevant finding ("…, aber viel
+ * Hochverarbeitetes.") or, without one, the strongest good thing. A running month with few rated days is a start
+ * ("Guter Start in den Dezember"). Eating below the resting energy keeps its own headline (safety).
  */
-function periodHeadline(period: 'month' | 'year', input: FocusInput, first: Block | undefined): string {
+function periodHeadline(period: Period, input: FocusInput, first: Block | undefined, best: string): string {
   if (first !== undefined && first.score >= WEIGHT.ree) {
     return first.headline;
   }
   const { s, allDays, rows } = input;
   const gaining = directionOf(s.bodyWeightKg, s.goalWeightKg ?? null) === 'gain';
   const sum = summarize([...allDays], s.tolerancePct, gaining);
-  const share = sum.rated.days === 0 ? 0 : sum.ok / sum.rated.days;
+  const rated = sum.rated.days;
+  const share = rated === 0 ? 0 : sum.ok / rated;
+  const primedShare = rated === 0 ? 0 : sum.primed / rated;
   const proteinOk = rows.find((r) => r.key === 'protein')?.tone !== 'low';
-  const level = share >= STRONG_SHARE && proteinOk ? 'strong' : share >= SOLID_SHARE ? 'solid' : 'mixed';
-  const word = {
-    month: { strong: 'Starker Monat', solid: 'Solider Monat', mixed: 'Durchwachsener Monat' },
-    year: { strong: 'Starkes Jahr', solid: 'Solides Jahr', mixed: 'Durchwachsenes Jahr' },
-  }[period][level];
+  // "Ausgezeichnet" only without a finding; with one the period is at best "Stark".
+  const level: Level =
+    share >= EXCELLENT_SHARE && proteinOk && primedShare >= EXCELLENT_PRIMED && first === undefined
+      ? 'excellent'
+      : share >= STRONG_SHARE && proteinOk
+        ? 'strong'
+        : share >= SOLID_SHARE
+          ? 'solid'
+          : share >= MIXED_SHARE
+            ? 'mixed'
+            : 'hard';
+  const good = GOOD.includes(level);
+  const running = allDays.some((d) => d.isToday);
+  const firstDate = allDays[0]?.date;
+  const word =
+    period === 'month' && running && rated < START_DAYS && firstDate !== undefined
+      ? `${good ? 'Guter' : 'Holpriger'} Start in den ${monthName(firstDate)}`
+      : VERDICT[period][level];
   if (first !== undefined) {
-    return level === 'mixed' ? `${word}: ${first.short}.` : `${word}, aber ${first.short}.`;
+    return good ? `${word}, aber ${first.short}.` : `${word}: ${first.short}.`;
   }
-  return `${word}: ${String(sum.primed)} von ${String(sum.rated.days)} Tagen Primed.`;
+  return `${word}: ${best}.`;
+}
+
+interface Strength {
+  /** Phrase for the headline without findings ("Starker Monat: …"). */
+  short: string;
+  /** The positive sentence after the findings, with its number (D-249). */
+  sentence: string;
+}
+
+/** Share of the period from which a value counts as a strength (D-249). */
+const STRENGTH_SHARE = 0.8;
+
+/**
+ * Good things of a period, strongest first (D-249): Primed-Tage, protein, low processing, energy balance in line
+ * with the goal, pre-workout. Topics with a finding are left out.
+ */
+function strengths(input: FocusInput, findings: Set<InsightKey | null>): Strength[] {
+  const { facts, s, allDays, processing, energy } = input;
+  const out: Strength[] = [];
+  const gaining = directionOf(s.bodyWeightKg, s.goalWeightKg ?? null) === 'gain';
+  const sum = summarize([...allDays], s.tolerancePct, gaining);
+  const rated = sum.rated.days;
+  // Month and year show the Primed-Tage as a tile right below, so only the week names them (no doubles).
+  if (input.period === 'week' && rated > 0 && sum.primed / rated >= PRIMED_NAME_SHARE) {
+    out.push({
+      short: `${String(sum.primed)} von ${String(rated)} Tagen Primed`,
+      sentence: `Gut lief: ${String(sum.primed)} von ${String(rated)} Tagen waren Primed-Tage, Kalorien und Protein haben gepasst.`,
+    });
+  }
+  const proteinHit = facts.filter((f) => f.day.eaten.protein >= f.day.targets.protein).length;
+  if (!findings.has('protein') && facts.length > 0 && proteinHit / facts.length >= STRENGTH_SHARE) {
+    out.push({
+      short: 'Protein fast immer erreicht',
+      // Without body weight the protein row counts these days itself, so no number then.
+      sentence:
+        s.bodyWeightKg === null
+          ? 'Gut lief das Protein: Du hast dein Soll fast immer erreicht.'
+          : `Gut lief das Protein: an ${String(proteinHit)} von ${String(facts.length)} Tagen erreicht.`,
+    });
+  }
+  if (processing !== null && processing.level === 'low' && processing.coveragePct >= MIN_COVERAGE_PCT) {
+    out.push({
+      short: 'wenig Hochverarbeitetes',
+      // The share itself is in the row (no doubles).
+      sentence:
+        'Gut lief die Verarbeitung: Du hast überwiegend unverarbeitet oder wenig verarbeitet gegessen.',
+    });
+  }
+  if (energy?.direction != null && !findings.has('energy') && energyVerdict(energy).tone === 'ok') {
+    out.push({
+      short: 'Energiebilanz im Plan',
+      sentence: 'Gut lief die Energiebilanz: Richtung und Tempo passen zu deinem Ziel.',
+    });
+  }
+  const checked = facts.filter((f) => f.preworkoutReached !== null);
+  const hits = checked.filter((f) => f.preworkoutReached === true).length;
+  // No praise for carbs next to a carb finding (eve or training days).
+  if (
+    !findings.has('preworkout') &&
+    !findings.has('carbs') &&
+    checked.length >= 3 &&
+    hits / checked.length >= STRENGTH_SHARE
+  ) {
+    out.push({
+      short: 'vor dem Training gut versorgt',
+      sentence: `Gut lief die Vorbereitung: Vor ${String(hits)} von ${String(checked.length)} Einheiten hattest du genug Kohlenhydrate.`,
+    });
+  }
+  return out;
+}
+
+/** "Di", "Di und Do", "Mo, Di und Do". */
+const list = (xs: string[]): string =>
+  xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} und ${xs.at(-1) ?? ''}`;
+
+const WEEKDAY_LONG = ['montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags', 'sonntags'];
+
+/** Which sessions missed the pre-workout target (D-249): weekdays in the week, the most common weekday otherwise. */
+function missedWhen(checked: DayFacts[], period: Period): string {
+  const missed = checked.filter((f) => f.preworkoutReached === false);
+  const tip = ' Plan vor diesen Einheiten einen kleinen Snack mit Kohlenhydraten fest ein.';
+  if (period === 'week') {
+    return `Vor dem Training fehlten die Kohlenhydrate am ${list(missed.map((f) => weekday(f.day.date)))}.${tip}`;
+  }
+  const byDay = new Map<number, number>();
+  for (const f of missed) {
+    const wd = isoWeekday(f.day.date);
+    byDay.set(wd, (byDay.get(wd) ?? 0) + 1);
+  }
+  const [top] = [...byDay.entries()].sort((a, b) => b[1] - a[1]);
+  if (top !== undefined && top[1] >= 2 && top[1] * 2 >= missed.length) {
+    return `Vor dem Training fehlten die Kohlenhydrate am häufigsten ${WEEKDAY_LONG[top[0] - 1] ?? ''} (${String(top[1])} von ${String(missed.length)} Mal).${tip}`;
+  }
+  return `Vor dem Training fehlten die Kohlenhydrate an verschiedenen Wochentagen, es liegt also eher am Ablauf davor als an einem festen Termin.${tip}`;
+}
+
+/** Why the energy balance stands out, without its numbers (they are in the row, D-249). */
+function energySentence(e: EnergyBalance): string {
+  const { verdict } = energyVerdict(e);
+  if (verdict === 'Zunahme statt Abnahme') {
+    return 'Dein Ziel ist abnehmen, laut Energiebilanz hast du aber mehr gegessen als verbraucht. Prüf, ob dein Soll unter dem Verbrauch liegt.';
+  }
+  if (verdict === 'Abnahme statt Aufbau') {
+    return 'Dein Ziel ist aufbauen, laut Energiebilanz hast du aber weniger gegessen als verbraucht. Ohne Überschuss wächst kaum Muskulatur.';
+  }
+  if (e.pctPerWeek < -1) {
+    return 'Laut Energiebilanz verlierst du mehr als 1 % deines Gewichts pro Woche, dabei geht leicht Muskelmasse verloren. Ein etwas kleineres Defizit schützt sie.';
+  }
+  return 'Bei der Energiebilanz weicht die Waage mehr als 1 kg von der Rechnung ab. Meist liegt das am geschätzten Alltagsverbrauch oder an Essen, das nicht eingetragen ist.';
+}
+
+/** On which kind of day protein was missed (D-249); the row only shows the overall value. */
+function proteinSentence(facts: DayFacts[]): string {
+  const reached = (fs: DayFacts[]) =>
+    fs.length === 0
+      ? null
+      : fs.filter((f) => f.day.eaten.protein >= f.day.targets.protein).length / fs.length;
+  const tr = reached(facts.filter((f) => f.training));
+  const rs = reached(facts.filter((f) => !f.training));
+  const tip =
+    ' Eine eiweißreiche Mahlzeit mehr am Tag, etwa Quark, Skyr oder ein Shake, schließt die Lücke meist.';
+  if (tr !== null && rs !== null && Math.abs(tr - rs) >= 0.2) {
+    return `Beim Protein wurde es vor allem an ${tr < rs ? 'Trainingstagen' : 'Ruhetagen'} knapp, dort hast du das Soll seltener erreicht.${tip}`;
+  }
+  return `Beim Protein betraf es Trainings- und Ruhetage ähnlich oft.${tip}`;
+}
+
+/** Training days with too few carbs: at which load the gap was largest (D-249). */
+function carbsSentence(tr: DayFacts[]): string {
+  const gap = new Map<string, number[]>();
+  for (const f of tr) {
+    if (f.day.targets.carbs > 0) {
+      gap.set(f.intensity, [...(gap.get(f.intensity) ?? []), f.day.eaten.carbs / f.day.targets.carbs]);
+    }
+  }
+  const name: Record<string, string> = { light: 'leichten', moderate: 'mittleren', hard: 'intensiven' };
+  const worst = [...gap.entries()].map(([k, v]) => [k, avg(v)] as const).sort((a, b) => a[1] - b[1])[0];
+  return gap.size >= 2 && worst !== undefined
+    ? `Bei den Kohlenhydraten war die Lücke an ${name[worst[0]] ?? ''} Trainingstagen am größten. Dort brauchst du sie als Treibstoff am meisten.`
+    : 'Kohlenhydrate sind der Treibstoff für die Einheit, gerade gegen Ende. Eine Beilage mehr am Trainingstag reicht oft.';
+}
+
+/** Share of a nutrient on training vs. rest days (D-249); the row shows only the overall share. */
+function shareSentence(
+  label: 'Zucker' | 'Fett',
+  /** Too much: names the kind of day with the higher share; too little: the one with the lower share. */
+  high: boolean,
+  tr: DayFacts[],
+  rs: DayFacts[],
+  kcalOf: (d: HistoryDay) => number,
+): string {
+  const share = (fs: DayFacts[]) => {
+    const kcal = fs.reduce((a, f) => a + f.day.eaten.kcal, 0);
+    return kcal > 0 ? (fs.reduce((a, f) => a + kcalOf(f.day), 0) / kcal) * 100 : null;
+  };
+  const a = share(tr);
+  const b = share(rs);
+  if (a === null || b === null || Math.abs(a - b) < 2) {
+    return `Beim ${label} lag der Anteil an Trainings- und Ruhetagen ähnlich hoch.`;
+  }
+  const restMore = b > a;
+  const day = restMore === high ? 'Ruhetagen' : 'Trainingstagen';
+  const [x, y] = high ? [Math.max(a, b), Math.min(a, b)] : [Math.min(a, b), Math.max(a, b)];
+  const why =
+    label === 'Zucker'
+      ? restMore
+        ? ' Dort nützt er am wenigsten, rund ums Training ist Süßes besser aufgehoben.'
+        : ' Rund um die Einheit ist das in Ordnung, über den Tag verteilt lieber Obst und Vollkorn.'
+      : high
+        ? ''
+        : ' Dort fehlt es am ehesten, eine Handvoll Nüsse oder etwas Öl im Essen gleicht das aus.';
+  return `Beim ${label} war der Anteil an ${day} am ${high ? 'höchsten' : 'niedrigsten'} (${formatInt(x)} % gegenüber ${formatInt(y)} % der Kalorien).${why}`;
+}
+
+/** Where a surplus came from (D-249); the kcal row shows only the average. */
+function surplusSentence(tr: DayFacts[], rs: DayFacts[], trDev: number, rsDev: number): string {
+  if (tr.length > 0 && rs.length > 0 && Math.abs(trDev - rsDev) >= 3) {
+    return rsDev > trDev
+      ? `Der Kalorienüberschuss kam vor allem an Ruhetagen (im Schnitt ${formatInt(rsDev)} % über Soll), dort reicht etwas weniger.`
+      : `Der Kalorienüberschuss kam vor allem an Trainingstagen (im Schnitt ${formatInt(trDev)} % über Soll). Rund ums Training ist etwas mehr in Ordnung, prüf aber die Portionen danach.`;
+  }
+  return 'Der Kalorienüberschuss verteilt sich auf Trainings- und Ruhetage. Kleinere Portionen bei den Hauptmahlzeiten wirken am einfachsten.';
 }
 
 /** Intensive days whose eve was tracked (the base of the eve count, D-234); 0 without weight. */
@@ -359,12 +607,6 @@ function eveChecked(facts: DayFacts[], allDays: readonly HistoryDay[], kg: numbe
   }
   const tracked = new Set(allDays.filter(counts).map((d) => d.date));
   return facts.filter((f) => f.intensity === 'hard' && tracked.has(addDays(f.day.date, -1))).length;
-}
-
-/** The first sentence of a row's meaning, for the short form in "Das Wichtigste". */
-function firstSentence(text: string): string {
-  const end = text.indexOf('. ');
-  return end === -1 ? text : text.slice(0, end + 1);
 }
 
 /**

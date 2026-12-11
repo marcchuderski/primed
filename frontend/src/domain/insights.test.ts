@@ -128,9 +128,9 @@ describe('buildInsights', () => {
     ).toBeNull();
   });
 
-  it('says "Rundum gut versorgt" when every value is in range', () => {
+  it('gives a week without findings a verdict (D-249)', () => {
     const r = buildInsights(goodWeek(), withWeight, 'week', 2026);
-    expect(r?.focus.headline).toBe('Rundum gut versorgt.');
+    expect(r?.focus.headline).toBe('Ausgezeichnete Woche: 5 von 5 Tagen Primed.');
     expect(r?.rows.map((x) => [x.key, x.tone])).toEqual([
       ['preworkout', 'ok'],
       ['carbs', 'ok'],
@@ -154,7 +154,8 @@ describe('buildInsights', () => {
     const r = buildInsights(week, withWeight, 'week', 2026);
     expect(r?.focus.headline).toBe('Vor dem Training fehlen dir Kohlenhydrate.');
     expect(r?.focus.key).toBe('preworkout');
-    expect(r?.focus.sentences[0]).toContain('An 2 von 3 Trainingstagen');
+    // The sentence says when, the row says how often (no doubles, D-249).
+    expect(r?.focus.sentences[0]).toContain('Vor dem Training fehlten die Kohlenhydrate am Mo und Mi.');
     const pre = row(r, 'preworkout');
     expect(pre?.tone).toBe('low');
     expect(pre?.value).toBe('1 von 3 Tagen');
@@ -184,7 +185,7 @@ describe('buildInsights', () => {
     expect(row(r, 'sugar')).toMatchObject({ tone: 'high', verdict: 'etwas viel' });
     expect(row(r, 'sugar')?.value).toContain('12 %');
     expect(row(r, 'fat')).toMatchObject({ tone: 'high', verdict: 'viel' });
-    expect(r?.focus.sentences.some((x) => x.includes('empfohlen sind höchstens 10 %'))).toBe(true);
+    expect(r?.focus.sentences.some((x) => x.startsWith('Beim Zucker'))).toBe(true);
   });
 
   it('treats generous protein as fine, low protein as a problem', () => {
@@ -196,9 +197,8 @@ describe('buildInsights', () => {
     const little = goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, protein: 80 } }));
     const r = buildInsights(little, withWeight, 'week', 2026);
     expect(row(r, 'protein')).toMatchObject({ tone: 'low', verdict: 'zu wenig' });
-    expect(r?.focus.sentences).toContain(
-      'Mit 1,0 g pro kg liegst du unter den 1,2–2,0 g/kg, die für Sportler empfohlen werden.',
-    );
+    // Where protein was missed, not the row's own sentence (D-249).
+    expect(r?.focus.sentences.some((x) => x.startsWith('Beim Protein'))).toBe(true);
   });
 
   it('notices calories landing on the wrong days', () => {
@@ -251,9 +251,8 @@ describe('buildInsights', () => {
     const over = goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, kcal: 4200 } }));
     const loud = buildInsights(over, { ...energySettings, goalWeightKg: 74 }, 'week', 2026);
     expect(row(loud, 'energy')?.verdict).toBe('Zunahme statt Abnahme');
-    expect(
-      loud?.focus.sentences.some((x) => x.includes('über deinem geschätzten Verbrauch, rechnerisch')),
-    ).toBe(true);
+    expect(loud?.focus.key).toBe('energy');
+    expect(loud?.focus.sentences[0]).toContain('Dein Ziel ist abnehmen, laut Energiebilanz');
   });
 
   it('notes many Gönnertage in "Das Wichtigste" (D-216)', () => {
@@ -334,7 +333,8 @@ describe('buildInsights', () => {
       'Vor 2 von 3 intensiven Tagen lagen die Kohlenhydrate am Vortag unter 6 g/kg. Lade schon am Vortag auf.',
     );
     // One sentence per topic: no second carbs sentence next to the eve.
-    expect(m?.focus.sentences.filter((x) => x.includes('Kohlenhydrat')).length).toBe(1);
+    const carbSentences = m?.focus.sentences.filter((x) => x.includes('Kohlenhydrat')) ?? [];
+    expect(carbSentences, carbSentences.join(' | ')).toHaveLength(1);
     expect(m?.focus.sentences.join(' ')).not.toMatch(/\d\d\.10\./);
     // Well fuelled the day before: no sentence; without weight none either.
     const fuelled = week.map((d) => (d.date === '2026-10-16' ? rest(d.date, { carbs: 500 }) : d));
@@ -344,13 +344,15 @@ describe('buildInsights', () => {
     expect(buildInsights(week, settings, 'week', 2026)?.focus.sentences.join(' ')).not.toContain('Vortag');
   });
 
-  it('says at most three sentences in every period (D-234)', () => {
+  it('says at most three findings and one good thing in every period (D-234, D-249)', () => {
     const bad = goodWeek().map((d) => ({
       ...d,
       eaten: { ...d.eaten, protein: 80, sugar: (d.eaten.kcal * 0.12) / 4, fat: (d.eaten.kcal * 0.4) / 9 },
     }));
     for (const period of ['week', 'month', 'year'] as const) {
-      expect(buildInsights(bad, withWeight, period, 2026)?.focus.sentences.length).toBeLessThanOrEqual(3);
+      const sentences = buildInsights(bad, withWeight, period, 2026)?.focus.sentences ?? [];
+      expect(sentences.filter((x) => !x.startsWith('Gut lief')).length).toBeLessThanOrEqual(3);
+      expect(sentences.filter((x) => x.startsWith('Gut lief')).length).toBeLessThanOrEqual(1);
     }
   });
 
@@ -402,15 +404,15 @@ describe('buildInsights', () => {
     expect(r?.focus.sentences.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('adds the weight effect of the energy balance in the year view (D-218)', () => {
+  it('leaves the weight effect of the year to the energy row (no doubles, D-249)', () => {
     const year = Array.from({ length: 12 }, (_, i) => training(`2026-03-${String(i + 10).padStart(2, '0')}`));
     const r = buildInsights(year, energySettings, 'year', 2026);
-    expect(r?.focus.sentences.at(-1)).toMatch(
-      /^Rechnerisch entspricht deine Energiebilanz im Jahr etwa \d+,\d kg (weniger|mehr)/,
+    expect(r?.focus.sentences.some((x) => x.startsWith('Rechnerisch'))).toBe(false);
+    // Without findings the strongest good thing heads the year, the next one follows with its number.
+    expect(r?.focus.headline).toMatch(/: Protein fast immer erreicht\.$/);
+    expect(r?.focus.sentences.at(-1)).toBe(
+      'Gut lief die Vorbereitung: Vor 12 von 12 Einheiten hattest du genug Kohlenhydrate.',
     );
-    // Without body data no sentence against the target any more.
-    const plain = buildInsights(year, withWeight, 'year', 2026);
-    expect(plain?.focus.sentences.some((x) => x.startsWith('Rechnerisch'))).toBe(false);
   });
 });
 
@@ -438,7 +440,7 @@ describe('"Das Wichtigste" by relevance (17.4, D-249)', () => {
     const r = buildInsights(days, withWeight, 'month', 2026);
     expect(row(r, 'preworkout')?.tone).toBe('low');
     expect(r?.focus.key).not.toBe('preworkout');
-    expect(r?.focus.headline).toBe('Starker Monat: 30 von 30 Tagen Primed.');
+    expect(r?.focus.headline).toBe('Ausgezeichneter Monat: Protein fast immer erreicht.');
     expect(r?.focus.sentences.join(' ')).not.toContain('Checkpoint');
   });
 
@@ -453,9 +455,9 @@ describe('"Das Wichtigste" by relevance (17.4, D-249)', () => {
     const r = buildInsights(days, withWeight, 'month', 2026, highUpf);
     expect(r?.focus.key).toBe('processing');
     expect(r?.focus.headline).toBe('Starker Monat, aber viel Hochverarbeitetes.');
-    expect(r?.focus.sentences[0]).toContain('55 % deiner Kalorien kamen aus hochverarbeiteten');
+    expect(r?.focus.sentences[0]).toContain('Mehr als 40 % deiner Kalorien kamen aus Fertigprodukten');
     // The carb finding follows as the second sentence.
-    expect(r?.focus.sentences[1]).toContain('Checkpoint');
+    expect(r?.focus.sentences[1]).toContain('Vor dem Training fehlten die Kohlenhydrate');
   });
 
   it('ranks missing protein above sugar in the week', () => {
@@ -465,10 +467,28 @@ describe('"Das Wichtigste" by relevance (17.4, D-249)', () => {
     expect(r?.focus.headline).toBe('Protein fehlt.');
   });
 
-  it('calls a period with many days off the target "durchwachsen"', () => {
-    const days = monthDays(10, () => ({ kcal: 3300 }));
-    const r = buildInsights(days, settings, 'month', 2026);
-    expect(r?.focus.headline).toMatch(/^Durchwachsener Monat: /);
+  it('grades the period in five levels by the share of days within the range', () => {
+    const over = (every: number) => monthDays(20, (i) => (i % every === 0 ? { kcal: 3500 } : {}));
+    // 15 of 20 within the range → solid; 10 of 20 → mixed; none → hard.
+    expect(buildInsights(over(4), settings, 'month', 2026)?.focus.headline).toMatch(/^Solider Monat/);
+    expect(buildInsights(over(2), settings, 'month', 2026)?.focus.headline).toMatch(
+      /^Durchwachsener Monat: /,
+    );
+    expect(buildInsights(over(1), settings, 'month', 2026)?.focus.headline).toMatch(/^Schwieriger Monat: /);
+  });
+
+  it('calls the first days of a running month a start', () => {
+    const days = monthDays(5).map((d, i, all) => (i === all.length - 1 ? { ...d, isToday: true } : d));
+    expect(buildInsights(days, withWeight, 'month', 2026)?.focus.headline).toBe(
+      'Guter Start in den November: Protein fast immer erreicht.',
+    );
+  });
+
+  it('names a missing value in a solid month instead of praising it', () => {
+    const days = monthDays(10, () => ({ protein: 130 }));
+    expect(buildInsights(days, settings, 'month', 2026)?.focus.headline).toBe(
+      'Solider Monat, aber zu wenig Protein.',
+    );
   });
 
   it('ignores the processed share with too little data', () => {
