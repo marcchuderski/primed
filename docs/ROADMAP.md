@@ -200,7 +200,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.28 | „Das Wichtigste“ passend zum Zeitraum: Woche konkret (einzelne Tage erlaubt), Monat und Jahr nur Schnitte und Anzahl Tage, nie einzelne Tage; höchstens kurze Zusammenfassung, Details bleiben in den Akkordeons (D-234) | fertig |
 | 12.29 | Primed-Tag bei Ziel „aufbauen“: Tag unter Soll mit erreichtem Protein zählt als Primed-Tag (BRIEFING §16 Punkt 12, D-233) | fertig (Regel und Text in Einstellungen › Bewertung; Demo-Konto ohne Ziel „aufbauen“, geprüft per Test) |
 | 12.30 | Tagesart-Chip auf Heute mit `PersonRunning` statt `Dumbbell` wie im Entwurf `heute2.html` (BRIEFING §16 Punkt 13, D-233) | fertig |
-| 12.31 | Woche: heute als Gönnertag oder nicht gezählt mit grauem Rahmen statt Füllstand (BRIEFING §16 Punkt 14, D-233) | geplant |
+| 12.31 | Woche: heute als Gönnertag oder nicht gezählt mit grauem Rahmen statt Füllstand (BRIEFING §16 Punkt 14, D-233) | fertig (gleicher grauer Rahmen wie Gönnertage, per Test geprüft) |
 | 12.32 | Bilanzkarte und Zeile „Kalorien“: Einordnung gegen das Soll („im Soll“, „leicht unter Soll“, „über Soll“ …) statt „Defizit“/„Überschuss“; diese Wörter nur noch in der Energiebilanz gegen den Verbrauch (D-238) | fertig |
 | 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus (D-231) | in Arbeit (umgesetzt, optisch noch nicht geprüft) |
 

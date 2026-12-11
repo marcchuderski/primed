@@ -287,6 +287,27 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(ranges()).toContain('2026-09-01..2026-09-30');
   });
 
+  it("fills today's stripe up to the target, but not when today is a Gönnertag (12.31)", async () => {
+    render(<HistoryScreen />);
+    const row = await screen.findByRole('button', { name: /^Heute, / });
+    expect(row.querySelector('i')).not.toBeNull();
+
+    const flexToday = october.map((d) => (d.isToday === true ? { ...d, flexDay: true } : d));
+    fetchMock.mockImplementation((input) => {
+      const url = new URL(urlOf(input), 'https://primed.test');
+      if (url.pathname.endsWith('/settings')) return respond({ settings: testSettings });
+      const from = url.searchParams.get('from') ?? '';
+      const to = url.searchParams.get('to') ?? '';
+      return respond({ today: '2026-10-20', days: flexToday.filter((d) => d.date >= from && d.date <= to) });
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Vorherige Woche' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Nächste Woche' }));
+    const marked = await screen.findByRole('button', { name: /^Heute, / });
+    await waitFor(() => {
+      expect(marked.querySelector('i')).toBeNull();
+    });
+  });
+
   it('shows the year as balance, then the bars, then the month list (D-209)', async () => {
     render(<HistoryScreen />);
     await screen.findByText('KW 43');

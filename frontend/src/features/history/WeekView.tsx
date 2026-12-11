@@ -34,7 +34,8 @@ function kindWord(day: HistoryDay): string {
 
 /**
  * The stripe on the left of a day row (D-225 K2): one meaning, the kcal status of the day by the colour roles of
- * D-224. Gönnertag and nicht gezählt: grey outline; today: grey outline filled up to the share of the target.
+ * D-224. Gönnertag and nicht gezählt: grey outline; today: grey outline filled up to the share of the target, unless
+ * today is a Gönnertag or left out (then the plain outline, D-233).
  */
 export function Stripe({
   status,
@@ -206,8 +207,10 @@ function DayRow({
       ? `${deviation > 0 ? '+' : '−'}${String(Math.abs(deviation))} %`
       : null;
   const values = empty ? '' : `, ${formatInt(day.eaten.kcal)} kcal`;
+  // Today as Gönnertag or left out keeps the plain grey outline, no fill level (D-233, 12.31).
+  const markedToday = day.flexDay === true || day.statsExcluded;
   const fillPct =
-    status === 'running' && day.targets.kcal > 0
+    status === 'running' && !markedToday && day.targets.kcal > 0
       ? Math.min(100, Math.round((day.eaten.kcal / day.targets.kcal) * 100))
       : undefined;
   const name = `${label}, ${dayMonth}, ${kind}${values}, ${STATUS_LABEL[status]}`;
