@@ -226,7 +226,7 @@ Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile a
 
 | ID | Item | Status |
 |---|---|---|
-| 14.1 | Diagnose: Leseabfrage auf dem Server (größte NOVA-4-Quellen, kcal ohne NOVA-Gruppe, Abdeckung); Nutzer empfindet den Anteil als zu hoch | geplant |
+| 14.1 | Diagnose: Leseabfrage auf dem Server (größte NOVA-4-Quellen, kcal ohne NOVA-Gruppe, Abdeckung); Nutzer empfindet den Anteil als zu hoch | in Arbeit (Abfrage `scripts/sql/nova-diagnose.sql`, wartet auf Ergebnis vom Server) |
 | 14.2 | Je nach Diagnose: E1 NOVA-Gruppe bei eigenen Produkten von Hand setzen (hebt Teil von D-190 auf), E2 „Woher kommt der Anteil?“ (größte NOVA-4-Quellen in der Karte); Grundlage bleibt der kcal-Anteil | geplant (Entscheidungen offen) |
 
 ## Phase 15 – Gerichte: Portionen oder Teilmenge (Version 2.6.0)
