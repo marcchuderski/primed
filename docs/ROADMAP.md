@@ -236,7 +236,7 @@ Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile a
 
 | ID | Item | Status |
 |---|---|---|
-| 15.1 | Gericht wahlweise „portionieren“ (wie bisher) oder „Gesamtmasse“ (z. B. Nudelsalat: beim Eintragen die entnommene Menge in g angeben); statt der Portions-Kacheln ein Balken für den Rest; Wechsel auch nachträglich (Rest portionieren oder Rest als Teilmasse entnehmen). Entwurf, Datenmodell und Migration vorher abstimmen | geplant (Entwurf und Fragen offen) |
+| 15.1 | Gericht wahlweise „portionieren“ (wie bisher) oder „Gesamtmasse“ (z. B. Nudelsalat: beim Eintragen die entnommene Menge in g angeben); statt der Portions-Kacheln ein Balken für den Rest; Wechsel auch nachträglich (Rest portionieren oder Rest als Teilmasse entnehmen). Entwurf, Datenmodell und Migration vorher abstimmen | in Arbeit (Entwurf `design/proposals/gerichte-gewicht/` vorgelegt, Fragen F1–F5 offen) |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.7.0)
 
