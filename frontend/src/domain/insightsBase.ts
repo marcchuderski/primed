@@ -95,6 +95,14 @@ export const CARB_RANGE: Record<Intensity | 'rest', readonly [number, number]> =
   hard: [6, 10],
 };
 export const PROTEIN_RANGE = [1.2, 2.0] as const;
+/** While losing weight (D-250): ISSN 2017, Morton et al. 2018 (1.6 g/kg), Helms et al. 2014 (more in a deficit). */
+export const PROTEIN_RANGE_LOSE = [1.6, 2.4] as const;
+/** Finer levels of the rows (D-250). */
+export const PROTEIN_CLEARLY_LOW = 1.0;
+/** Share of the lower carb bound below which carbs are "deutlich zu wenig". */
+export const CARB_CLEARLY_LOW = 0.7;
+export const FAT_CLEARLY_LOW = 15;
+export const FAT_CLEARLY_HIGH = 40;
 export const FAT_RANGE = [20, 35] as const;
 export const SUGAR_MAX = 10;
 

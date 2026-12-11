@@ -102,13 +102,8 @@ export function buildInsights(
     carbsRow(facts, eaten.carbs / n, target.carbs / n, kg),
     sugarRow(eaten.kcal > 0 ? ((eaten.sugar * 4) / eaten.kcal) * 100 : 0, eaten.sugar / n),
     fatRow(eaten.kcal > 0 ? ((eaten.fat * 9) / eaten.kcal) * 100 : 0, eaten.fat / n),
-    proteinRow(days, eaten.protein / n, kg),
-    kcalRow(
-      dev,
-      (eaten.kcal - target.kcal) / n,
-      tol,
-      directionOf(s.bodyWeightKg, s.goalWeightKg ?? null) === 'gain',
-    ),
+    proteinRow(days, eaten.protein / n, kg, directionOf(s.bodyWeightKg, s.goalWeightKg ?? null)),
+    kcalRow(dev, (eaten.kcal - target.kcal) / n, tol, directionOf(s.bodyWeightKg, s.goalWeightKg ?? null)),
   ];
   // Energy balance over all counted days, Gönnertage included (D-216, D-218).
   const energy =

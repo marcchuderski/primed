@@ -497,6 +497,78 @@ describe('"Das Wichtigste" by relevance (17.4, D-249)', () => {
   });
 });
 
+describe('finer levels of the rows (17.8, D-250)', () => {
+  const week = (o: (d: HistoryDay) => Partial<HistoryDay['eaten']>) =>
+    goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, ...o(d) } }));
+
+  it('grades sugar in four and fat in five levels', () => {
+    const sugar = (pct: number) =>
+      row(
+        buildInsights(
+          week((d) => ({ sugar: (d.eaten.kcal * pct) / 400 })),
+          withWeight,
+          'week',
+          2026,
+        ),
+        'sugar',
+      );
+    expect(sugar(8)?.verdict).toBe('im Rahmen');
+    expect(sugar(13)?.verdict).toBe('etwas viel');
+    expect(sugar(18)?.verdict).toBe('viel');
+    expect(sugar(24)?.verdict).toBe('sehr viel');
+    const fat = (pct: number) =>
+      row(
+        buildInsights(
+          week((d) => ({ fat: (d.eaten.kcal * pct) / 900 })),
+          withWeight,
+          'week',
+          2026,
+        ),
+        'fat',
+      );
+    expect(fat(12)?.verdict).toBe('sehr wenig');
+    expect(fat(17)?.verdict).toBe('wenig');
+    expect(fat(28)?.verdict).toBe('im Rahmen');
+    expect(fat(38)?.verdict).toBe('viel');
+    expect(fat(45)?.verdict).toBe('sehr viel');
+    expect(fat(45)?.tip).toContain('Frittiertes');
+  });
+
+  it('grades pre-workout carbs in four levels', () => {
+    const days = (missed: number) =>
+      [0, 1, 2, 3].map((i) => training(`2026-10-1${String(i + 2)}`, i < missed ? { carbsBefore: 100 } : {}));
+    const v = (missed: number) =>
+      row(buildInsights(days(missed), withWeight, 'week', 2026), 'preworkout')?.verdict;
+    expect(v(0)).toBe('immer versorgt');
+    expect(v(2)).toBe('oft zu wenig');
+    expect(v(3)).toBe('selten versorgt');
+  });
+
+  it('raises the protein lower bound to 1.6 g/kg while losing weight', () => {
+    // 77 kg, 100 g = 1.3 g/kg: fine without goal, too little when losing.
+    const days = week(() => ({ protein: 100 }));
+    expect(row(buildInsights(days, withWeight, 'week', 2026), 'protein')).toMatchObject({
+      verdict: 'im Rahmen',
+    });
+    const losing = { ...withWeight, goalWeightKg: 72 };
+    const r = row(buildInsights(days, losing, 'week', 2026), 'protein');
+    expect(r).toMatchObject({ verdict: 'zu wenig', tone: 'low' });
+    expect(r?.meaning).toContain('Beim Abnehmen schützt mehr Protein deine Muskeln');
+    expect(r?.scale).toMatchObject({ bandMin: 1.6, bandMax: 2.4 });
+    expect(
+      row(
+        buildInsights(
+          week(() => ({ protein: 70 })),
+          withWeight,
+          'week',
+          2026,
+        ),
+        'protein',
+      )?.verdict,
+    ).toBe('deutlich zu wenig');
+  });
+});
+
 describe('processingRow (17.2)', () => {
   const summary = {
     totalKcal: 2000,
