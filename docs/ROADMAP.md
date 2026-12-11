@@ -215,8 +215,8 @@ Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile a
 
 | ID | Item | Status |
 |---|---|---|
-| 16.1 | Einstellungen „Körperdaten“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | in Arbeit (Entwurf `design/proposals/einstellungen-aufraeumen/`, wartet auf Freigabe) |
-| 16.2 | Einstellungen „Shakes“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | in Arbeit (Entwurf `design/proposals/einstellungen-aufraeumen/`, wartet auf Freigabe) |
+| 16.1 | Einstellungen „Körperdaten“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | in Arbeit (Inhalt freigegeben; Optik im Entwurf `design/proposals/einstellungen-aufraeumen/` mit den Maßen der App, wartet auf Freigabe) |
+| 16.2 | Einstellungen „Shakes“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | in Arbeit (Inhalt freigegeben; Optik im Entwurf `design/proposals/einstellungen-aufraeumen/` mit den Maßen der App, wartet auf Freigabe) |
 | 16.3 | `domain/insights.ts` aufteilen (Einordnung, „Das Wichtigste“, Satzregeln) | fertig (`insightsBase.ts`, `insightRows.ts`, `insightFocus.ts`, `insightPatterns.ts`; `insights.ts` bleibt Einstieg) |
 | 16.4 | `TodayScreen.tsx` verkleinern: Balken, Symbole, Tagesbilanz als eigene Komponenten | fertig (`MacroCard.tsx` mit `DayBalance`, `TodaySkeleton.tsx`; 837 → 529 Zeilen) |
 | 16.5 | Doppelungen zusammenführen: Monatsnamen, KW-Berechnung, Zahlenformat mit Komma (`activity.ts`, `history.ts`, `insights.ts`) | fertig (Monatsnamen und ISO-Woche aus `history.ts`, `formatFixed1` in `format.ts`, ISO-Wochentag in `WeekView`/`ActivityCard` aus `history.ts`) |

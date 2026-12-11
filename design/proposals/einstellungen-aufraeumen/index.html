@@ -7,178 +7,150 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="../verlauf-zusammenfassung/proposal.css">
 <style>
-  .pt { display: flex; align-items: center; gap: 14px; }
-  .pt .bk { width: 44px; height: 44px; border-radius: 999px; background: var(--surface); display: flex; align-items: center; justify-content: center; }
-  .pt h1 { margin: 0; font: 800 30px/1.05 var(--font-display); letter-spacing: -0.035em; }
-  .hint { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
-  .sec { margin: 6px 0 -12px; font: 600 12px var(--font-text); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
-  .card { border-radius: 20px; background: var(--surface); overflow: hidden; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 14px 8px 16px; border-bottom: 1px solid var(--divider); }
-  .row:last-child { border-bottom: 0; }
-  .row b { display: block; font-weight: 600; font-size: 15px; }
-  .row small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--text-muted); line-height: 1.3; }
-  .row small u { text-decoration: none; color: var(--text); border-bottom: 1px dashed var(--text-muted); }
-  .fld { display: inline-flex; align-items: baseline; gap: 6px; }
-  .fld span:first-child { min-width: 54px; padding: 8px 10px; border: 1px solid var(--input-border); border-radius: 12px; background: var(--bg); text-align: right; font: 700 16px var(--font-text); font-variant-numeric: tabular-nums; }
-  .fld span:first-child.empty { color: var(--text-muted); font-weight: 500; }
-  .fld span + span { font-size: 13px; color: var(--text-muted); width: 26px; }
-  .date { padding: 8px 10px; border: 1px solid var(--input-border); border-radius: 12px; font-weight: 600; }
-  .sw { width: 50px; height: 30px; border-radius: 999px; background: var(--accent); position: relative; flex-shrink: 0; }
-  .sw::after { content: ''; position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; border-radius: 999px; background: var(--bg); }
-  .st { display: inline-flex; align-items: center; gap: 8px; }
-  .st i { width: 36px; height: 36px; border-radius: 999px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 600; }
-  .st b { min-width: 66px; text-align: center; font-size: 16px; } .st b small { display: inline; font-size: 12px; font-weight: 500; }
-  .segin { display: grid; gap: 4px; padding: 4px; margin: 8px 12px 12px; border-radius: 14px; background: var(--tonal); }
-  .segin span { min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font: 600 13.5px var(--font-text); color: var(--text-muted); text-align: center; }
-  .segin span.on { background: var(--surface); color: var(--text); }
-  .card .lab { padding: 12px 16px 0; font-weight: 600; font-size: 15px; }
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--accent-track); color: var(--accent-text); font-weight: 600; font-size: 14px; }
-  .ck { color: var(--accent-text); }
-  .sub { padding: 12px 16px 4px; font: 600 12px var(--font-text); color: var(--text-muted); }
-  .notesb { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--divider); }
-  .notesb p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
-  .hl { outline: 2px dashed var(--note); outline-offset: 3px; }
-  .mut { color: var(--text-muted); }
+  /* Values from frontend/src/features/menu/Settings.module.css, MenuScreen.module.css, Stepper and Switch.
+     Own prefix "s-", so the shared proposal.css (.card with 22px padding) cannot leak in. */
+  .s-page { display: flex; flex-direction: column; gap: 18px; padding: 2px 20px 48px; }
+  .s-head { display: flex; align-items: center; gap: 12px; }
+  .s-back { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: var(--tonal); color: var(--text); flex-shrink: 0; }
+  .s-title { margin: 0; font: 800 28px/1.05 var(--font-display); letter-spacing: -0.03em; }
+  .s-lead { margin: -4px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+  .s-section { display: flex; flex-direction: column; gap: 8px; }
+  .s-label { margin: 0; font: 600 12px var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+  .s-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: var(--surface); }
+  .s-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--divider); }
+  .s-row:last-child { border-bottom: 0; }
+  .s-texts { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .s-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .s-hint { font-size: 12px; line-height: 1.35; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .s-hint u { text-decoration: underline; text-decoration-color: var(--input-border); text-underline-offset: 3px; color: var(--text); }
+
+  /* Typed numbers: one input width and one unit column, so every field ends on the same edge. */
+  .s-field { display: inline-flex; align-items: baseline; gap: 6px; flex-shrink: 0; }
+  .s-input { display: inline-flex; align-items: center; justify-content: flex-end; box-sizing: border-box; width: 72px; height: 40px; padding: 0 10px; border: 1px solid var(--input-border); border-radius: 12px; background: var(--bg); font: 700 17px var(--font-text); font-variant-numeric: tabular-nums; }
+  .s-input.empty { color: var(--text-muted); font-weight: 500; }
+  .s-unit { width: 26px; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+
+  .s-switch { position: relative; flex-shrink: 0; width: 52px; height: 32px; border-radius: 999px; background: var(--accent); }
+  .s-switch::after { content: ''; position: absolute; top: 3px; left: 23px; width: 26px; height: 26px; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 3px rgb(0 0 0 / 20%); }
+
+  .s-stepper { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .s-stepper i { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; background: var(--bg); color: var(--text); font: 500 20px/1 var(--font-text); font-style: normal; }
+  .s-stepper i + b + i { background: var(--tonal); }
+  .s-stepper b { min-width: 62px; text-align: center; font: 700 18px var(--font-text); font-variant-numeric: tabular-nums; }
+  .s-stepper b small { margin-left: 4px; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+
+  /* Segment as in the menu: tonal track, pressed segment on --bg. */
+  .s-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--tonal); }
+  .s-seg span { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 12px; font: 600 14px var(--font-text); color: var(--text-muted); white-space: nowrap; }
+  .s-seg span.on { background: var(--bg); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+  .s-segRow { padding: 8px; border-bottom: 1px solid var(--divider); }
+  .s-segRow:last-child { border-bottom: 0; }
+  .s-segRow .s-name { display: block; padding: 4px 8px 10px; }
+
+  /* Checked liquid: the mark sits in the same 40px column as the stepper's plus button. */
+  .s-check { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--accent-text); flex-shrink: 0; }
+  .s-check.off { color: var(--input-border); }
+
+  .s-chev { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--text-muted); }
+
+  /* Explanations collected at the end: small, muted, more space above than between. */
+  .s-notes { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
+  .s-notes p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+  .s-notes b { font-weight: 600; color: var(--text); }
 </style>
 </head>
 <body class="page">
 <header>
   <h1>Einstellungen aufräumen: Körperdaten und Shakes (16.1, 16.2)</h1>
-  <span class="badge trade">Zur Freigabe, je Bereich einzeln</span>
-  <p class="lead">Links der heutige Stand, rechts der Vorschlag. Gestrichelt: was sich ändert. Zahlen aus dem Demo-Konto. Funktion und gespeicherte Daten bleiben gleich, nur Aufbau und Texte ändern sich.</p>
+  <span class="badge trade">Zur Freigabe: Optik</span>
+  <p class="lead">Inhalt und Gliederung sind freigegeben (K1–K4, S1–S3 gruppiert). Diese Fassung setzt sie mit den Maßen der App um: Karten ohne Innenabstand, Zeilen 56 px wie in allen Einstellungen, Segment wie im Menü, Stepper und Schalter aus der App. Zahlen aus dem Demo-Konto.</p>
 </header>
 
-<template id="k-ist" data-label="Körperdaten · heute"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
-<div class="shell" style="gap:18px">
-<div class="pt"><span class="bk"><svg class="i" width="20" height="20"><use href="#chevron-left"/></svg></span><h1>Körperdaten</h1></div>
-<p class="hint">Alles optional. Damit ordnet Primed Kohlenhydrate, Protein und dein Kaloriensoll nach Empfehlungen für Sportler ein.</p>
-<div class="card">
-<div class="row"><div><b>Körpergewicht angeben</b><small>Bedarf vor dem Training, Auswertung im Verlauf</small></div><span class="sw"></span></div>
-<div class="row"><div><b>Aktuell</b><small>Morgens gewogen, vor dem Frühstück</small></div><span class="fld"><span>77</span><span>kg</span></span></div>
-<div class="row"><b>Start</b><span class="fld"><span>82</span><span>kg</span></span></div>
-<div class="row"><b>Start am</b><span class="date">06.12.2025</span></div>
-<div class="row"><div><b>Ziel</b><small>Leer lassen, wenn du kein Ziel hast</small></div><span class="fld"><span>75</span><span>kg</span></span></div>
-</div>
-<p class="hint">Trag dein Gewicht ein, wenn du dich gewogen hast, etwa alle ein bis zwei Monate. Frühere Werte bleiben gespeichert, damit vergangene Zeiträume mit dem damaligen Gewicht rechnen. Ausschalten behält sie.</p>
-<div class="seg" style="grid-template-columns:repeat(3,1fr)"><span class="on">Überwiegend sitzend</span><span>Viel stehend/gehend</span><span>Körperlich schwer</span></div>
-<p class="hint">Dein Alltag ohne Training, wie im Fragebogen. Damit schätzt der Verlauf deinen Verbrauch.</p>
-<p class="hint">Größe, Geburtsjahr und Geschlecht schätzen deinen Grundumsatz. Liegt dein Soll oder dein Essen darunter, weist dich der Verlauf darauf hin.</p>
-<div class="card">
-<div class="row"><b>Größe angeben</b><span class="sw"></span></div>
-<div class="row"><b>Größe</b><span class="st"><i>−</i><b>180 <small>cm</small></b><i>+</i></span></div>
-<div class="row"><b>Geburtsjahr angeben</b><span class="sw"></span></div>
-<div class="row"><b>Geburtsjahr</b><span class="st"><i>−</i><b>1994</b><i>+</i></span></div>
-</div>
-<div class="seg" style="grid-template-columns:repeat(3,1fr)"><span>Weiblich</span><span class="on">Männlich</span><span>Keine Angabe</span></div>
-<p class="hint">Nur für die Formel des Grundumsatzes (Mifflin-St Jeor), die zwischen Frauen und Männern unterscheidet.</p>
-</div></template>
+<template id="koerper" data-label="Körperdaten"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+<div class="s-page">
+<div class="s-head"><span class="s-back"><svg class="i" width="22" height="22" stroke-width="2.2"><use href="#chevron-left"/></svg></span><h1 class="s-title">Körperdaten</h1></div>
+<p class="s-lead">Alles freiwillig. Leere Felder lässt Primed einfach weg.</p>
 
-<template id="k-neu" data-label="Körperdaten · Vorschlag"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
-<div class="shell" style="gap:18px">
-<div class="pt"><span class="bk"><svg class="i" width="20" height="20"><use href="#chevron-left"/></svg></span><h1>Körperdaten</h1></div>
-<p class="hint hl">Alles freiwillig. Leere Felder lässt Primed einfach weg.</p>
-<p class="sec">Gewicht</p>
-<div class="card hl">
-<div class="row"><div><b>Aktuell</b><small>Morgens gewogen</small></div><span class="fld"><span>77</span><span>kg</span></span></div>
-<div class="row"><div><b>Start</b><small>am <u>06.12.2025</u></small></div><span class="fld"><span>82</span><span>kg</span></span></div>
-<div class="row"><b>Ziel</b><span class="fld"><span class="empty">–</span><span>kg</span></span></div>
-</div>
-<p class="sec">Alltag ohne Training</p>
-<div class="card hl"><div class="segin" style="grid-template-columns:repeat(3,1fr)"><span class="on">Sitzend</span><span>Auf den Beinen</span><span>Schwer</span></div></div>
-<p class="sec">Für den Grundumsatz</p>
-<div class="card hl">
-<div class="row"><b>Größe</b><span class="fld"><span>180</span><span>cm</span></span></div>
-<div class="row"><b>Geburtsjahr</b><span class="fld"><span>1994</span><span></span></span></div>
-<div class="lab">Geschlecht</div>
-<div class="segin" style="grid-template-columns:repeat(3,1fr)"><span>Weiblich</span><span class="on">Männlich</span><span>Keine Angabe</span></div>
-</div>
-<div class="notesb hl">
-<p>Gewicht: für den Bedarf vor dem Training und den Verlauf. Trag es ein, wenn du dich gewogen hast, etwa alle ein bis zwei Monate; frühere Werte bleiben, damit vergangene Zeiträume mit dem damaligen Gewicht rechnen.</p>
-<p>Alltag: für den geschätzten Verbrauch im Verlauf.</p>
-<p>Größe, Geburtsjahr und Geschlecht: für den Grundumsatz (Formel nach Mifflin-St Jeor). Liegt dein Soll oder dein Essen darunter, weist dich der Verlauf darauf hin.</p>
+<section class="s-section"><p class="s-label">Gewicht</p>
+<div class="s-card">
+<div class="s-row"><div class="s-texts"><span class="s-name">Aktuell</span><span class="s-hint">Morgens gewogen</span></div><span class="s-field"><span class="s-input">77</span><span class="s-unit">kg</span></span></div>
+<div class="s-row"><div class="s-texts"><span class="s-name">Start</span><span class="s-hint">am <u>06.12.2025</u></span></div><span class="s-field"><span class="s-input">82</span><span class="s-unit">kg</span></span></div>
+<div class="s-row"><span class="s-name">Ziel</span><span class="s-field"><span class="s-input empty">–</span><span class="s-unit">kg</span></span></div>
+</div></section>
+
+<section class="s-section"><p class="s-label">Alltag ohne Training</p>
+<div class="s-seg"><span class="on">Sitzend</span><span>Auf den Beinen</span><span>Schwer</span></div>
+</section>
+
+<section class="s-section"><p class="s-label">Für den Grundumsatz</p>
+<div class="s-card">
+<div class="s-row"><span class="s-name">Größe</span><span class="s-field"><span class="s-input">180</span><span class="s-unit">cm</span></span></div>
+<div class="s-row"><span class="s-name">Geburtsjahr</span><span class="s-field"><span class="s-input">1994</span><span class="s-unit"></span></span></div>
+<div class="s-segRow"><span class="s-name">Geschlecht</span><div class="s-seg"><span>Weiblich</span><span class="on">Männlich</span><span>Keine Angabe</span></div></div>
+</div></section>
+
+<div class="s-notes">
+<p><b>Gewicht</b> für den Bedarf vor dem Training und den Verlauf. Trag es ein, wenn du dich gewogen hast, etwa alle ein bis zwei Monate. Frühere Werte bleiben, damit vergangene Zeiträume mit dem damaligen Gewicht rechnen.</p>
+<p><b>Alltag</b> für den geschätzten Verbrauch im Verlauf.</p>
+<p><b>Größe, Geburtsjahr und Geschlecht</b> für den Grundumsatz (Mifflin-St Jeor). Liegt dein Soll oder dein Essen darunter, weist dich der Verlauf darauf hin.</p>
 </div>
 </div></template>
 
-<template id="s-ist" data-label="Shakes · heute"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
-<div class="shell" style="gap:18px">
-<div class="pt"><span class="bk"><svg class="i" width="20" height="20"><use href="#chevron-left"/></svg></span><h1>Shakes</h1></div>
-<p class="hint">Shakes sind Schnell-Einträge aus deinem Proteinpulver und Milch oder Wasser: ein Tipp im „+“, fertig. Der Zauberstab schlägt sie gezielt vor, wenn dir abends oder nach dem Training noch Protein fehlt – mit wenig Kalorien und ohne Kochen. Trinkst du keine Shakes, schalte sie aus: Dann verschwinden sie aus „+“ und den Vorschlägen, und der Zauberstab schlägt stattdessen proteinreiches Essen vor.</p>
-<div class="card"><div class="row"><div><b>Shakes verwenden</b><small>an</small></div><span class="sw"></span></div></div>
-<p class="sec">Proteinpulver</p>
-<div class="card"><div class="row"><div><b>Aktuelles Proteinpulver</b><small>ESN Designer Whey Milk Chocolate</small></div><svg class="i" width="18" height="18"><use href="#chevron-right"/></svg></div>
-<div class="row"><b>Menge pro Shake</b><span class="st"><i>−</i><b>30 <small>g</small></b><i>+</i></span></div></div>
-<p class="sec">Flüssigkeit</p>
-<div class="pills"><span class="pill">✓ Milch 1,5 %</span><span class="pill">✓ Milch 3,5 %</span><span class="pill">✓ Wasser</span></div>
-<p class="hint">Jede gewählte Flüssigkeit gibt es als Groß (400 ml) und Klein (200 ml), mindestens eine bleibt gewählt. 400 ml: Milch 1,5 % ≈ 188 kcal, Milch 3,5 % ≈ 256 kcal, Wasser 0 kcal. Der Zauberstab nimmt die leichteste, wenn die Kalorien knapp sind, und die reichhaltigste, wenn noch viel offen ist.</p>
-<p class="sec">Vorschläge</p>
-<div class="card">
-<div class="row"><div><b>Shake überhaupt</b><small>ab so viel Protein offen</small></div><span class="st"><i>−</i><b>25 <small>g</small></b><i>+</i></span></div>
-<div class="row"><div><b>Großer Shake</b><small>ab so viel Protein offen</small></div><span class="st"><i>−</i><b>35 <small>g</small></b><i>+</i></span></div>
-<div class="row"><div><b>Großer Shake</b><small>und ab so vielen kcal offen</small></div><span class="st"><i>−</i><b>500 <small>kcal</small></b><i>+</i></span></div>
-<div class="row"><div><b>Leichte Mahlzeit + Shake</b><small>nach dem Training ab kcal offen</small></div><span class="st"><i>−</i><b>700 <small>kcal</small></b><i>+</i></span></div>
-<div class="row"><div><b>Reichhaltigere Flüssigkeit</b><small>z. B. Milch 3,5 % statt Wasser, ab kcal offen</small></div><span class="st"><i>−</i><b>400 <small>kcal</small></b><i>+</i></span></div>
-<div class="row"><div><b>Abend-Shake an Ruhetagen</b><small>ab dieser Uhrzeit</small></div><span class="st"><i>−</i><b>19:00</b><i>+</i></span></div>
-<div class="row"><div><b>Kalorien schon durch</b><small>leichter Shake ab so viel Protein offen</small></div><span class="st"><i>−</i><b>30 <small>g</small></b><i>+</i></span></div>
-</div>
-<p class="hint">Wann der Zauberstab einen Shake vorschlägt und welchen. Protein hat immer Vorrang.</p>
-</div></template>
+<template id="shakes" data-label="Shakes"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
+<div class="s-page">
+<div class="s-head"><span class="s-back"><svg class="i" width="22" height="22" stroke-width="2.2"><use href="#chevron-left"/></svg></span><h1 class="s-title">Shakes</h1></div>
+<p class="s-lead">Schnell-Einträge aus Proteinpulver und Flüssigkeit, im „+“ und als Vorschlag.</p>
 
-<template id="s-neu" data-label="Shakes · Vorschlag"><div class="statusbar"><span>21:10</span><span class="island"></span><span>●●●</span></div>
-<div class="shell" style="gap:18px">
-<div class="pt"><span class="bk"><svg class="i" width="20" height="20"><use href="#chevron-left"/></svg></span><h1>Shakes</h1></div>
-<p class="hint hl">Schnell-Einträge aus Proteinpulver und Flüssigkeit, im „+“ und als Vorschlag.</p>
-<div class="card"><div class="row hl"><b>Shakes verwenden</b><span class="sw"></span></div></div>
-<p class="sec">Proteinpulver</p>
-<div class="card"><div class="row"><div><b>Aktuelles Proteinpulver</b><small>ESN Designer Whey Milk Chocolate</small></div><svg class="i" width="18" height="18"><use href="#chevron-right"/></svg></div>
-<div class="row"><b>Menge pro Shake</b><span class="st"><i>−</i><b>30 <small>g</small></b><i>+</i></span></div></div>
-<p class="sec">Flüssigkeit</p>
-<div class="card hl">
-<div class="row"><div><b>Milch 1,5 %</b><small>188 kcal je 400 ml</small></div><svg class="i ck" width="20" height="20" stroke-width="2.4"><use href="#check"/></svg></div>
-<div class="row"><div><b>Milch 3,5 %</b><small>256 kcal je 400 ml</small></div><svg class="i ck" width="20" height="20" stroke-width="2.4"><use href="#check"/></svg></div>
-<div class="row"><div><b>Wasser</b><small>0 kcal</small></div><svg class="i ck" width="20" height="20" stroke-width="2.4"><use href="#check"/></svg></div>
-</div>
-<p class="sec">Vorschläge</p>
-<div class="card hl">
-<div class="sub">Bei so viel Protein offen</div>
-<div class="row"><b>Shake</b><span class="st"><i>−</i><b>25 <small>g</small></b><i>+</i></span></div>
-<div class="row"><b>Großer Shake</b><span class="st"><i>−</i><b>35 <small>g</small></b><i>+</i></span></div>
-<div class="row"><div><b>Leichter Shake</b><small>wenn die kcal schon erreicht sind</small></div><span class="st"><i>−</i><b>30 <small>g</small></b><i>+</i></span></div>
-<div class="sub">Bei so viel kcal offen</div>
-<div class="row"><div><b>Großer Shake</b><small>zusätzlich zum Protein</small></div><span class="st"><i>−</i><b>500 <small>kcal</small></b><i>+</i></span></div>
-<div class="row"><b>Reichhaltigere Milch</b><span class="st"><i>−</i><b>400 <small>kcal</small></b><i>+</i></span></div>
-<div class="row"><div><b>Mahlzeit + Shake</b><small>nach dem Training</small></div><span class="st"><i>−</i><b>700 <small>kcal</small></b><i>+</i></span></div>
-<div class="sub">Ab Uhrzeit</div>
-<div class="row"><b>Abend-Shake an Ruhetagen</b><span class="st"><i>−</i><b>19:00</b><i>+</i></span></div>
-</div>
-<div class="notesb hl">
-<p>Jede gewählte Flüssigkeit gibt es groß (400 ml) und klein (200 ml), mindestens eine bleibt gewählt. Sind die Kalorien knapp, nimmt der Zauberstab die leichteste, ist noch viel offen, die reichhaltigste. Protein hat immer Vorrang.</p>
-<p>Ohne Shakes verschwinden sie aus „+“ und den Vorschlägen; der Zauberstab schlägt dann proteinreiches Essen vor.</p>
+<div class="s-card"><div class="s-row"><span class="s-name">Shakes verwenden</span><span class="s-switch"></span></div></div>
+
+<section class="s-section"><p class="s-label">Proteinpulver</p>
+<div class="s-card">
+<div class="s-row"><div class="s-texts"><span class="s-name">Aktuelles Proteinpulver</span><span class="s-hint">ESN Designer Whey Milk Chocolate</span></div><span class="s-chev"><svg class="i" width="18" height="18" stroke-width="2.2"><use href="#chevron-right"/></svg></span></div>
+<div class="s-row"><span class="s-name">Menge pro Shake</span><span class="s-stepper"><i>−</i><b>30<small>g</small></b><i>+</i></span></div>
+</div></section>
+
+<section class="s-section"><p class="s-label">Flüssigkeit</p>
+<div class="s-card">
+<div class="s-row"><div class="s-texts"><span class="s-name">Milch 1,5 %</span><span class="s-hint">188 kcal je 400 ml</span></div><span class="s-check"><svg class="i" width="20" height="20" stroke-width="2.6"><use href="#check"/></svg></span></div>
+<div class="s-row"><div class="s-texts"><span class="s-name">Milch 3,5 %</span><span class="s-hint">256 kcal je 400 ml</span></div><span class="s-check"><svg class="i" width="20" height="20" stroke-width="2.6"><use href="#check"/></svg></span></div>
+<div class="s-row"><div class="s-texts"><span class="s-name">Wasser</span><span class="s-hint">0 kcal</span></div><span class="s-check"><svg class="i" width="20" height="20" stroke-width="2.6"><use href="#check"/></svg></span></div>
+</div></section>
+
+<section class="s-section"><p class="s-label">Vorschlag ab Protein offen</p>
+<div class="s-card">
+<div class="s-row"><span class="s-name">Shake</span><span class="s-stepper"><i>−</i><b>25<small>g</small></b><i>+</i></span></div>
+<div class="s-row"><span class="s-name">Großer Shake</span><span class="s-stepper"><i>−</i><b>35<small>g</small></b><i>+</i></span></div>
+<div class="s-row"><div class="s-texts"><span class="s-name">Leichter Shake</span><span class="s-hint">wenn die kcal erreicht sind</span></div><span class="s-stepper"><i>−</i><b>30<small>g</small></b><i>+</i></span></div>
+</div></section>
+
+<section class="s-section"><p class="s-label">Vorschlag ab kcal offen</p>
+<div class="s-card">
+<div class="s-row"><div class="s-texts"><span class="s-name">Großer Shake</span><span class="s-hint">zusätzlich zum Protein</span></div><span class="s-stepper"><i>−</i><b>500<small>kcal</small></b><i>+</i></span></div>
+<div class="s-row"><span class="s-name">Reichhaltigere Milch</span><span class="s-stepper"><i>−</i><b>400<small>kcal</small></b><i>+</i></span></div>
+<div class="s-row"><div class="s-texts"><span class="s-name">Mahlzeit + Shake</span><span class="s-hint">nach dem Training</span></div><span class="s-stepper"><i>−</i><b>700<small>kcal</small></b><i>+</i></span></div>
+</div></section>
+
+<section class="s-section"><p class="s-label">Abends</p>
+<div class="s-card">
+<div class="s-row"><div class="s-texts"><span class="s-name">Shake an Ruhetagen</span><span class="s-hint">ab dieser Uhrzeit</span></div><span class="s-stepper"><i>−</i><b>19:00</b><i>+</i></span></div>
+</div></section>
+
+<div class="s-notes">
+<p><b>Flüssigkeit:</b> jede gewählte gibt es groß (400 ml) und klein (200 ml), mindestens eine bleibt gewählt. Sind die Kalorien knapp, nimmt der Zauberstab die leichteste, ist noch viel offen, die reichhaltigste.</p>
+<p><b>Vorschläge:</b> Protein hat immer Vorrang. Ohne Shakes verschwinden sie aus „+“ und den Vorschlägen; der Zauberstab schlägt dann proteinreiches Essen vor.</p>
 </div>
 </div></template>
 
-<div class="frames" data-screen="k-ist,k-neu" data-tall="true" data-themes="dark"></div>
-<div class="frames" data-screen="s-ist,s-neu" data-tall="true" data-themes="dark"></div>
+<div class="frames" data-screen="koerper,shakes" data-tall="true" data-themes="dark"></div>
 
 <section class="notes">
-  <h2>Was heute stört</h2>
+  <h2>Was sich gegenüber der ersten Fassung ändert (nur Optik)</h2>
   <ol>
-    <li>Körperdaten: fünf Hinweistexte verteilt zwischen den Karten, dazu drei Schalter „… angeben“, die je eine Zeile doppeln. Alltag und Geschlecht hängen als lose Segmente zwischen den Texten, die Labels brechen zweizeilig um. Gewicht als Textfeld, Größe und Jahr als −/+, gleiche Art Wert, zwei Bedienungen.</li>
-    <li>Shakes: der Einleitungstext hat sieben Zeilen, „an“ unter dem Schalter wiederholt den Schalter. Die Flüssigkeiten brechen als Pills um, ihre kcal stehen in einem Absatz darunter. Sieben Schwellen untereinander, zweimal „Großer Shake“, gemischte Einheiten ohne Ordnung, lange Labels über zwei Zeilen.</li>
-  </ol>
-  <h2>Körperdaten: Bereiche zur Freigabe</h2>
-  <ol>
-    <li><b>K1 · Ohne Schalter:</b> leeres Feld heißt „keine Angabe“, die drei Schalter und ihre Zeilen entfallen. Größe und Geburtsjahr als Textfeld wie das Gewicht (antippen, tippen, ein Feld weniger Bedienart). Nachteil: das aktuelle Gewicht leeren ersetzt das Ausschalten, die Verlaufswerte bleiben wie heute.</li>
-    <li><b>K2 · Drei Gruppen mit Überschrift</b> (Gewicht, Alltag ohne Training, Für den Grundumsatz) wie auf der Shakes-Seite; Alltag und Geschlecht als Segment in ihrer Karte. Startdatum als zweite Zeile unter „Start“ statt eigener Zeile.</li>
-    <li><b>K3 · Kürzere Segment-Labels:</b> „Sitzend · Auf den Beinen · Schwer“ statt zweizeiliger Labels. Die Werte und Faktoren bleiben gleich.</li>
-    <li><b>K4 · Texte:</b> ein Satz oben, alle Erklärungen gesammelt am Ende, klein und gedämpft (wie im Verlauf, 12.35).</li>
-  </ol>
-  <h2>Shakes: Bereiche zur Freigabe</h2>
-  <ol>
-    <li><b>S1 · Texte:</b> ein Satz oben, „an“ unter dem Schalter entfällt, Erklärungen gesammelt am Ende.</li>
-    <li><b>S2 · Flüssigkeiten als Liste:</b> eine Karte mit drei Zeilen, kcal je 400 ml direkt am Namen, Häkchen rechts. Der Zahlen-Absatz entfällt.</li>
-    <li><b>S3 · Schwellen gruppiert</b> nach dem, was offen ist: Protein (g), kcal, Uhrzeit. Kürzere Labels, „Großer Shake“ einmal je Gruppe mit Unterzeile. Gleiche Werte, gleiche Regeln.</li>
-    <li><b>S3-Alternative:</b> die Schwellen hinter eine Zeile „Wann der Zauberstab vorschlägt ›“ auf eine eigene Seite. Ruhigere Hauptseite, aber ein Tipp mehr zum Ändern. Empfehlung: S3 wie gezeigt, weil die Werte selten, aber dann gezielt geändert werden und die Gruppen die Seite schon ordnen.</li>
+    <li><b>Abstände wie in der App:</b> Karten ohne Innenabstand, Zeilen 56 px hoch mit 16 px links und 8 px rechts, Trennlinien bis an den Rand. Die erste Fassung erbte versehentlich 22 px Innenabstand und 16 px Lücken aus der Entwurfsvorlage.</li>
+    <li><b>Eine rechte Kante:</b> alle Zahlenfelder gleich breit (72 px) mit fester Einheitenspalte, auch ohne Einheit (Geburtsjahr). Häkchen und Pfeil sitzen in derselben 40-px-Spalte wie das Plus der Stepper.</li>
+    <li><b>Segmente wie im Menü:</b> „Alltag“ steht als Segment direkt unter seiner Überschrift, ohne Karte drumherum; „Geschlecht“ als Zeile mit Segment in der Karte.</li>
+    <li><b>Schwellen ohne Zwischentitel in der Karte:</b> die drei Gruppen bekommen jeweils Überschrift und Karte wie alle anderen Bereiche („Vorschlag ab Protein offen“, „… ab kcal offen“, „Abends“). Gleiche Werte, gleiche Reihenfolge.</li>
+    <li><b>Erklärungen am Ende:</b> 13 px, gedämpft, mit fettem Stichwort, mehr Abstand nach oben als untereinander; keine gestrichelten Markierungen mehr.</li>
   </ol>
 </section>
 <script src="../verlauf-zusammenfassung/mock.js"></script>
