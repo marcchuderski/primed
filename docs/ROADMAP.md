@@ -195,7 +195,7 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.22 | Nacharbeit „nicht gezählt“: automatisch nicht gezählte Tage in Legende und Zeile „nicht mitgezählt“ der Bilanzkarte; Reste von „/“ (`empty`) entfernen; DESIGN.md Tagesauswahl ohne „/“ (D-228) | fertig |
 | 12.23 | Fehler: Bilanzkarte zeigt „Ø Protein / 0“, weil `summarize` das Protein-Soll seit D-216 nicht mehr summiert | fertig |
 | 12.24 | Nacharbeit Tag wählen: Statusspalte nie leer, auch wenn ein Tag nicht geladen ist (D-223) | fertig |
-| 12.25 | „Das Wichtigste“ der Woche erst ab 4 erfassten Tagen, vorher ein Platzhalter („Trag weiter ein …“); Hinweis auf Gönnertag-Häufung erst ab 7 erfassten Tagen; Statistiken und Bilanz bleiben unverändert (D-230) | in Arbeit (umgesetzt, optisch noch nicht geprüft) |
+| 12.25 | „Das Wichtigste“ der Woche erst ab 4 erfassten Tagen, vorher ein Platzhalter („Trag weiter ein …“); Hinweis auf Gönnertag-Häufung erst ab 7 erfassten Tagen; Statistiken und Bilanz bleiben unverändert (D-230) | fertig (Platzhalter ohne Aufnahme freigegeben, D-237) |
 | 12.26 | Nacharbeit Aktivitätskarte Monat und Jahr: Fließtext „Anteil an …“ durch eine zweite Zeile aus Symbol, Label und Zahl ersetzen; oben Kalendertage, erfasst, nicht erfasst; darunter wie bisher Aktivität, Ruhe, Gönner; groß die absolute Zahl, rechts daneben deutlich kleiner der Anteil, unten bündig zur Zahl; `PersonRunning` optisch so groß wie die anderen Symbole; Kalendertage = Tage bis gestern; Anteil „erfasst“ und „nicht erfasst“ an den Kalendertagen, Aktivität, Ruhe, Gönner an den erfassten Tagen; Woche bleibt unverändert (D-233) | geplant |
 | 12.28 | „Das Wichtigste“ passend zum Zeitraum: Woche konkret (einzelne Tage erlaubt), Monat und Jahr nur Schnitte und Anzahl Tage, nie einzelne Tage; höchstens kurze Zusammenfassung, Details bleiben in den Akkordeons (D-234) | fertig |
 | 12.29 | Primed-Tag bei Ziel „aufbauen“: Tag unter Soll mit erreichtem Protein zählt als Primed-Tag (BRIEFING §16 Punkt 12, D-233) | geplant |
@@ -203,11 +203,20 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.31 | Woche: heute als Gönnertag oder nicht gezählt mit grauem Rahmen statt Füllstand (BRIEFING §16 Punkt 14, D-233) | geplant |
 | 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus (D-231) | in Arbeit (umgesetzt, optisch noch nicht geprüft) |
 
-## Phase 13 – Ideen für Vorschläge (Version 2.4.0)
+Reihenfolge nach Phase 12 (D-237): 16 → 14 → 15 → 13. Die Nummern bleiben, damit Verweise stimmen.
+
+## Phase 16 – Aufräumen (Version 2.4.0)
+
+Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile anzuhängen; Code nur in freigegebenen Bereichen vereinfachen.
 
 | ID | Item | Status |
 |---|---|---|
-| 13.1 | Ideen-Sammlung statt Live-KI: Kombinationen aus Richtwerten (z. B. „2 Brötchen mit 150 g Magerquark und 1 TL Honig ≈ … kcal · … g P · … g KH“), nach Situation gewählt und skaliert, Tipp öffnet das Mengen-Sheet; Ideen gemeinsam mit dem Nutzer (mag / mag nicht). Offen: E7 (Sammlung statt Live-KI bestätigen), E8 (gemeinsame Grundsammlung oder je Konto) | geplant (Entscheidungen offen) |
+| 16.1 | Einstellungen „Körperdaten“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | geplant |
+| 16.2 | Einstellungen „Shakes“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | geplant |
+| 16.3 | `domain/insights.ts` aufteilen (Einordnung, „Das Wichtigste“, Satzregeln) | geplant (freigegeben, D-237) |
+| 16.4 | `TodayScreen.tsx` verkleinern: Balken, Symbole, Tagesbilanz als eigene Komponenten | geplant (freigegeben, D-237) |
+| 16.5 | Doppelungen zusammenführen: Monatsnamen, KW-Berechnung, Zahlenformat mit Komma (`activity.ts`, `history.ts`, `insights.ts`) | geplant (freigegeben, D-237) |
+| 16.6 | `AiPhotoSheet.tsx` und `AddSheet.tsx` prüfen und vereinfachen | geplant (freigegeben, D-237) |
 
 ## Phase 14 – Verarbeitung (NOVA) prüfen und verbessern (Version 2.5.0)
 
@@ -216,21 +225,17 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 14.1 | Diagnose: Leseabfrage auf dem Server (größte NOVA-4-Quellen, kcal ohne NOVA-Gruppe, Abdeckung); Nutzer empfindet den Anteil als zu hoch | geplant |
 | 14.2 | Je nach Diagnose: E1 NOVA-Gruppe bei eigenen Produkten von Hand setzen (hebt Teil von D-190 auf), E2 „Woher kommt der Anteil?“ (größte NOVA-4-Quellen in der Karte); Grundlage bleibt der kcal-Anteil | geplant (Entscheidungen offen) |
 
-## Phase 15 – Gerichte: Portionen oder Teilmenge (nach Phase 14)
+## Phase 15 – Gerichte: Portionen oder Teilmenge (Version 2.6.0)
 
 | ID | Item | Status |
 |---|---|---|
 | 15.1 | Gericht wahlweise „portionieren“ (wie bisher) oder „Gesamtmasse“ (z. B. Nudelsalat: beim Eintragen die entnommene Menge in g angeben); statt der Portions-Kacheln ein Balken für den Rest; Wechsel auch nachträglich (Rest portionieren oder Rest als Teilmasse entnehmen). Entwurf, Datenmodell und Migration vorher abstimmen | geplant (Entwurf und Fragen offen) |
 
-## Phase 16 – Aufräumen (nach Phase 15)
-
-Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile anzuhängen; Code nur in freigegebenen Bereichen vereinfachen.
+## Phase 13 – Ideen für Vorschläge (Version 2.7.0)
 
 | ID | Item | Status |
 |---|---|---|
-| 16.1 | Einstellungen „Körperdaten“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | geplant |
-| 16.2 | Einstellungen „Shakes“ aufräumen: Screen als Ganzes analysieren, Entwurf vorlegen, nach Freigabe umsetzen | geplant |
-| 16.3 | Code-Bereiche zum Vereinfachen (je einzeln vom Nutzer freizugeben): siehe Vorschläge vom 11.12.2026 | geplant (Freigabe je Bereich) |
+| 13.1 | Ideen-Sammlung statt Live-KI: Kombinationen aus Richtwerten (z. B. „2 Brötchen mit 150 g Magerquark und 1 TL Honig ≈ … kcal · … g P · … g KH“), nach Situation gewählt und skaliert, Tipp öffnet das Mengen-Sheet; Ideen gemeinsam mit dem Nutzer (mag / mag nicht). Offen: E7 (Sammlung statt Live-KI bestätigen), E8 (gemeinsame Grundsammlung oder je Konto) | geplant (Entscheidungen offen) |
 
 ## Später / vielleicht
 
