@@ -83,6 +83,12 @@ describe('activitySummary (D-225)', () => {
       'Bisher 2 Aktivitätstage weniger als im November zur gleichen Zeit.',
     );
     expect(monthSentence(s, [], null)).toBe('Im Schnitt 3,5 Aktivitätstage pro Woche.');
+    // A difference of one day between the weeks is not worth a sentence.
+    const close = [
+      { label: '49', active: 2, tracked: 6 },
+      { label: '50', active: 3, tracked: 4 },
+    ];
+    expect(monthSentence(s, close, null)).toBe('Im Schnitt 3,5 Aktivitätstage pro Woche.');
     expect(monthSentence({ ...s, active: 0, rest: 0, flex: 0, tracked: 0 }, [], null)).toBeNull();
   });
 

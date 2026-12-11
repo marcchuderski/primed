@@ -178,7 +178,7 @@ describe('buildInsights', () => {
     expect(row(r, 'sugar')).toMatchObject({ tone: 'high', verdict: 'etwas viel' });
     expect(row(r, 'sugar')?.value).toContain('12 %');
     expect(row(r, 'fat')).toMatchObject({ tone: 'high', verdict: 'viel' });
-    expect(r?.focus.sentences.some((x) => x.includes('höchstens 10 % freier Zucker'))).toBe(true);
+    expect(r?.focus.sentences.some((x) => x.includes('empfohlen sind höchstens 10 %'))).toBe(true);
   });
 
   it('treats generous protein as fine, low protein as a problem', () => {
@@ -190,7 +190,9 @@ describe('buildInsights', () => {
     const little = goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, protein: 80 } }));
     const r = buildInsights(little, withWeight, 'week', 2026);
     expect(row(r, 'protein')).toMatchObject({ tone: 'low', verdict: 'zu wenig' });
-    expect(r?.focus.sentences.some((x) => x.includes('20–40 g Protein'))).toBe(true);
+    expect(r?.focus.sentences).toContain(
+      'Mit 1,0 g pro kg liegst du unter den 1,2–2,0 g/kg, die für Sportler empfohlen werden.',
+    );
   });
 
   it('notices calories landing on the wrong days', () => {
@@ -243,7 +245,9 @@ describe('buildInsights', () => {
     const over = goodWeek().map((d) => ({ ...d, eaten: { ...d.eaten, kcal: 4200 } }));
     const loud = buildInsights(over, { ...energySettings, goalWeightKg: 74 }, 'week', 2026);
     expect(row(loud, 'energy')?.verdict).toBe('Zunahme statt Abnahme');
-    expect(loud?.focus.sentences.some((x) => x.includes('Gegen deinen geschätzten Verbrauch'))).toBe(true);
+    expect(
+      loud?.focus.sentences.some((x) => x.includes('über deinem geschätzten Verbrauch, rechnerisch')),
+    ).toBe(true);
   });
 
   it('notes many Gönnertage in "Das Wichtigste" (D-216)', () => {
@@ -254,7 +258,7 @@ describe('buildInsights', () => {
     ];
     const r = buildInsights(week, settings, 'week', 2026);
     expect(r?.focus.sentences).toContain(
-      '2 von 7 Tagen waren Gönnertage. Die Bewertung zeigt nur die übrigen Tage, in der Energiebilanz zählen sie voll mit.',
+      '2 von 7 Tagen waren Gönnertage. Die Bewertung zeigt nur die übrigen Tage.',
     );
   });
 
@@ -308,14 +312,40 @@ describe('buildInsights', () => {
     ];
     const r = buildInsights(week, withWeight, 'week', 2026);
     expect(r?.focus.sentences).toContain(
-      'Vor dem Spiel am Sa, 17.10. lagen die Kohlenhydrate am Vortag unter 6–10 g/kg. Für intensive Tage lohnt es sich, schon am Vortag aufzuladen.',
+      'Am Tag vor dem Spiel am Sa, 17.10. lagen die Kohlenhydrate unter 6 g/kg. Lade schon am Vortag auf.',
     );
+    // Month and year never name a single day (D-234): one case of one is not enough for a count.
+    expect(buildInsights(week, withWeight, 'month', 2026)?.focus.sentences.join(' ')).not.toContain('Vortag');
+    const month = [
+      ...week,
+      rest('2026-10-23'),
+      game('2026-10-24'),
+      rest('2026-10-30', { carbs: 500 }),
+      game('2026-10-31'),
+    ];
+    const m = buildInsights(month, withWeight, 'month', 2026);
+    expect(m?.focus.sentences).toContain(
+      'Vor 2 von 3 intensiven Tagen lagen die Kohlenhydrate am Vortag unter 6 g/kg. Lade schon am Vortag auf.',
+    );
+    // One sentence per topic: no second carbs sentence next to the eve.
+    expect(m?.focus.sentences.filter((x) => x.includes('Kohlenhydrat')).length).toBe(1);
+    expect(m?.focus.sentences.join(' ')).not.toMatch(/\d\d\.10\./);
     // Well fuelled the day before: no sentence; without weight none either.
     const fuelled = week.map((d) => (d.date === '2026-10-16' ? rest(d.date, { carbs: 500 }) : d));
     expect(buildInsights(fuelled, withWeight, 'week', 2026)?.focus.sentences.join(' ')).not.toContain(
       'Vortag',
     );
     expect(buildInsights(week, settings, 'week', 2026)?.focus.sentences.join(' ')).not.toContain('Vortag');
+  });
+
+  it('says at most three sentences in every period (D-234)', () => {
+    const bad = goodWeek().map((d) => ({
+      ...d,
+      eaten: { ...d.eaten, protein: 80, sugar: (d.eaten.kcal * 0.12) / 4, fat: (d.eaten.kcal * 0.4) / 9 },
+    }));
+    for (const period of ['week', 'month', 'year'] as const) {
+      expect(buildInsights(bad, withWeight, period, 2026)?.focus.sentences.length).toBeLessThanOrEqual(3);
+    }
   });
 
   it('leaves out the surplus sentence when training days are under their target (4.7)', () => {

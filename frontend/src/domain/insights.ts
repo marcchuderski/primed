@@ -91,6 +91,12 @@ export const FOCUS_PLACEHOLDER =
 
 export type Period = 'week' | 'month' | 'year';
 
+/** "Das Wichtigste" says at most this many sentences, the details are in the rows (D-234). */
+export const FOCUS_MAX = 3;
+/** Month and year mention missing carbs on the eve of intensive days from this many cases and share (D-234). */
+const EVE_MIN = 2;
+const EVE_SHARE = 1 / 3;
+
 /** The card needs at least three counted days; fewer would be chance. */
 export const MIN_DAYS = 3;
 /** A pre-workout target counts as reached at 90 % of its carbs. */
@@ -627,7 +633,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
     blocks.push({
       key: 'kcal',
       headline: 'Du isst weniger als dein Grundumsatz.',
-      sentence: `Im Schnitt hast du ${formatInt(eatenKcalAvg)} kcal gegessen, weniger als dein geschätzter Grundumsatz von ${formatInt(ree)} kcal. Mit Training ist das auf Dauer zu wenig für Leistung, Hormone und Knochen; iss an Trainingstagen mindestens bis zum Soll.`,
+      sentence: `Im Schnitt ${formatInt(eatenKcalAvg)} kcal, weniger als dein geschätzter Grundumsatz von ${formatInt(ree)} kcal. Iss an Trainingstagen mindestens bis zum Soll.`,
     });
   } else if (ree !== null) {
     const low = facts.find((f) => f.training && f.day.targets.kcal < ree);
@@ -635,7 +641,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
       blocks.push({
         key: 'kcal',
         headline: 'Dein Soll liegt unter deinem Grundumsatz.',
-        sentence: `Dein Soll für ${low.day.dayTypeName} liegt unter deinem geschätzten Grundumsatz (${formatInt(ree)} kcal). Prüf deine Richtwerte unter Einstellungen › Tagesarten & Sollwerte.`,
+        sentence: `Dein Soll für ${low.day.dayTypeName} liegt unter deinem geschätzten Grundumsatz (${formatInt(ree)} kcal). Prüf es unter Einstellungen › Tagesarten & Sollwerte.`,
       });
     }
   }
@@ -648,17 +654,25 @@ function buildFocus(input: FocusInput): Insights['focus'] {
     blocks.push({
       key: 'preworkout',
       headline: 'Vor dem Training fehlen dir Kohlenhydrate.',
-      sentence: `An ${String(missed)} von ${String(checked.length)} Trainingstagen hast du das Ziel bis zum Checkpoint verfehlt. 1–4 g Kohlenhydrate pro kg in den 1–4 Stunden davor halten die Speicher voll; eine Banane oder ein Brötchen mit Honig eine Stunde vorher reicht oft.`,
+      sentence: `An ${String(missed)} von ${String(checked.length)} Trainingstagen hast du das Ziel bis zum Checkpoint verfehlt. Eine Banane eine Stunde vorher reicht oft.`,
     });
   }
 
-  // 4.0 Eve of an intensive day (needs weight): the latest case in the period.
-  const eve = eveShortfalls(facts, allDays, s.bodyWeightKg).at(-1);
-  if (eve !== undefined) {
+  // 4.0 Eve of an intensive day (needs weight). Week: the latest day; month and year only as a count (D-234).
+  const eves = eveShortfalls(facts, allDays, s.bodyWeightKg);
+  const eve = eves.at(-1);
+  const hardDays = eveChecked(facts, allDays, s.bodyWeightKg);
+  if (period === 'week' && eve !== undefined) {
     blocks.push({
       key: 'carbs',
       headline: 'Vor intensiven Tagen fehlen Kohlenhydrate.',
-      sentence: `Vor ${/spiel/i.test(eve.day.dayTypeName) ? 'dem Spiel' : 'dem intensiven Tag'} am ${formatShortDay(eve.day.date)} lagen die Kohlenhydrate am Vortag unter ${range(CARB_RANGE.hard)} g/kg. Für intensive Tage lohnt es sich, schon am Vortag aufzuladen.`,
+      sentence: `Am Tag vor ${/spiel/i.test(eve.day.dayTypeName) ? 'dem Spiel' : 'dem intensiven Tag'} am ${formatShortDay(eve.day.date)} lagen die Kohlenhydrate unter ${String(CARB_RANGE.hard[0])} g/kg. Lade schon am Vortag auf.`,
+    });
+  } else if (period !== 'week' && eves.length >= EVE_MIN && eves.length / hardDays >= EVE_SHARE) {
+    blocks.push({
+      key: 'carbs',
+      headline: 'Vor intensiven Tagen fehlen Kohlenhydrate.',
+      sentence: `Vor ${String(eves.length)} von ${String(hardDays)} intensiven Tagen lagen die Kohlenhydrate am Vortag unter ${String(CARB_RANGE.hard[0])} g/kg. Lade schon am Vortag auf.`,
     });
   }
 
@@ -674,29 +688,28 @@ function buildFocus(input: FocusInput): Insights['focus'] {
         key: 'kcal',
         keep: true,
         headline: 'Die Kalorien landen am falschen Tag.',
-        sentence: `An Trainingstagen lagst du im Schnitt ${formatInt(-trDev)} % unter Soll, an Ruhetagen ${formatInt(rsDev)} % darüber. Verschieb etwas vom Ruhetag auf den Tag mit Training, am einfachsten als Kohlenhydrate vor der Einheit.`,
+        sentence: `An Trainingstagen lagst du im Schnitt ${formatInt(-trDev)} % unter Soll, an Ruhetagen ${formatInt(rsDev)} % darüber. Verschieb etwas auf die Tage mit Training.`,
       });
     } else if (trDev < -tol) {
       blocks.push({
         key: 'kcal',
         keep: true,
         headline: 'An Trainingstagen fehlt Energie.',
-        sentence: `An Trainingstagen lagst du im Schnitt ${formatInt(-trDev)} % unter Soll, gerade dort brauchst du die Energie. Eine zusätzliche kohlenhydratreiche Mahlzeit 2–3 Stunden vor der Einheit schließt die Lücke.`,
+        sentence: `An Trainingstagen lagst du im Schnitt ${formatInt(-trDev)} % unter Soll. Eine Mahlzeit mehr vor der Einheit schließt die Lücke.`,
       });
     } else if (dev < -tol && Math.abs(trDev) <= tol && rsDev < -tol) {
       blocks.push({
         key: 'kcal',
         keep: true,
         headline: 'Defizit an den richtigen Tagen.',
-        sentence:
-          'An Trainingstagen lagst du im Rahmen, das Defizit kommt von den Ruhetagen. So bleibt die Energie fürs Training erhalten.',
+        sentence: 'An Trainingstagen lagst du im Rahmen, das Defizit kommt von den Ruhetagen.',
       });
     } else if (rsDev > tol) {
       blocks.push({
         key: 'kcal',
         keep: true,
         headline: 'Ruhetage über Soll.',
-        sentence: `An Ruhetagen lagst du im Schnitt ${formatInt(rsDev)} % über Soll. Dort reicht weniger, vor allem weniger Kohlenhydrate.`,
+        sentence: `An Ruhetagen lagst du im Schnitt ${formatInt(rsDev)} % über Soll, dort reicht weniger.`,
       });
     } else if (period === 'week') {
       // Single days in the week (largest deviations).
@@ -707,7 +720,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
           key: 'kcal',
           keep: true,
           headline: 'Die Kalorien landen am falschen Tag.',
-          sentence: `Am Trainingstag ${weekday(worstTr.day.date)} lagst du ${formatInt(-worstTr.kcalDev)} % unter Soll, am Ruhetag ${weekday(worstRs.day.date)} ${formatInt(worstRs.kcalDev)} % darüber. Die Kalorien sind eher am falschen Tag gelandet: Verschieb etwas vom Ruhetag auf den Tag mit Training.`,
+          sentence: `Am Trainingstag ${weekday(worstTr.day.date)} lagst du ${formatInt(-worstTr.kcalDev)} % unter Soll, am Ruhetag ${weekday(worstRs.day.date)} ${formatInt(worstRs.kcalDev)} % darüber.`,
         });
       }
     }
@@ -723,28 +736,28 @@ function buildFocus(input: FocusInput): Insights['focus'] {
       key: null,
       keep: true,
       headline: 'Viele Gönnertage.',
-      sentence: `${String(flexDays)} von ${String(counted.length)} Tagen waren Gönnertage. Die Bewertung zeigt nur die übrigen Tage, in der Energiebilanz zählen sie voll mit.`,
+      sentence: `${String(flexDays)} von ${String(counted.length)} Tagen waren Gönnertage. Die Bewertung zeigt nur die übrigen Tage.`,
     });
   }
 
   // Energy balance only when it stands out (D-218); replaces the former deficit-rate sentence (4.2).
   if (energy !== null && energyIsNotable(energy)) {
-    const r = row('energy');
     blocks.push({
       key: 'energy',
       keep: true,
       headline: energyHeadline(energy),
-      sentence: `${r?.meaning ?? ''} ${r?.tip ?? ''}`.trim(),
+      sentence: `Im Schnitt ${formatInt(Math.abs(energy.perDay))} kcal pro Tag ${energy.perDay < 0 ? 'unter' : 'über'} deinem geschätzten Verbrauch, rechnerisch etwa ${dec1(Math.abs(energy.kg))} kg ${energy.kg < 0 ? 'weniger' : 'mehr'}.`,
     });
   }
 
   // 4.6 / 4.5 / 4.4 / carbs
   const carbs = row('carbs');
-  if (carbs?.tone === 'low' && pre?.tone !== 'low') {
+  // One sentence per topic (D-234): the eve sentence already speaks about carbs.
+  if (carbs?.tone === 'low' && pre?.tone !== 'low' && !blocks.some((b) => b.key === 'carbs')) {
     blocks.push({
       key: 'carbs',
       headline: 'An Trainingstagen fehlen Kohlenhydrate.',
-      sentence: carbs.meaning,
+      sentence: firstSentence(carbs.meaning),
     });
   }
   const sugar = row('sugar');
@@ -752,7 +765,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
     blocks.push({
       key: 'sugar',
       headline: 'Der Zucker ist etwas hoch.',
-      sentence: `Zucker machte ${sugar.scale.label} deiner Kalorien aus, empfohlen sind höchstens 10 % freier Zucker (Zucker aus Milch und Obst zählt dort nicht mit). Süßes rund ums Training ist sinnvoll, im Rest des Tages lohnt sich der Tausch gegen Vollkorn und Obst.`,
+      sentence: `Zucker machte ${sugar.scale.label} deiner Kalorien aus, empfohlen sind höchstens 10 %. Süßes passt am besten rund ums Training.`,
     });
   }
   const fat = row('fat');
@@ -760,7 +773,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
     blocks.push({
       key: 'fat',
       headline: fat.tone === 'low' ? 'Wenig Fett.' : 'Viel Fett.',
-      sentence: fat.meaning,
+      sentence: firstSentence(fat.meaning),
     });
   }
   const protein = row('protein');
@@ -768,7 +781,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
     blocks.push({
       key: 'protein',
       headline: 'Protein fehlt.',
-      sentence: `${protein.meaning} ${protein.tip ?? ''}`.trim(),
+      sentence: firstSentence(protein.meaning),
     });
   }
   // 4.7 Surplus, only when training days are not under their target; with a gain goal the energy row says it.
@@ -776,7 +789,7 @@ function buildFocus(input: FocusInput): Insights['focus'] {
     blocks.push({
       key: 'kcal',
       headline: 'Über dem Soll.',
-      sentence: `Im Schnitt ${formatInt(kcalPerDay)} kcal über Soll. Wenn du gerade aufbauen willst, passt das; sonst reicht es, an Ruhetagen etwas weniger zu essen.`,
+      sentence: `Im Schnitt ${formatInt(kcalPerDay)} kcal über Soll. An Ruhetagen reicht etwas weniger.`,
     });
   }
 
@@ -789,23 +802,32 @@ function buildFocus(input: FocusInput): Insights['focus'] {
         : [];
 
   const closing = period === 'year' ? yearClosing(energy) : null;
-  const max = (period === 'year' ? 5 : 4) - (closing === null ? 0 : 1);
   const end = closing === null ? [] : [closing];
+  // At most FOCUS_MAX sentences (D-234); the year keeps its closing and at least one pattern.
+  const room = FOCUS_MAX - end.length;
 
   if (blocks.length === 0) {
     const base = period === 'year' ? 'Über das ganze Jahr gut versorgt.' : 'Rundum gut versorgt.';
     const sentences =
       patterns.length > 0 || closing !== null
-        ? patterns.slice(0, max)
-        : ['Alle Werte liegen im empfohlenen Bereich. Genau so versorgst du Training und Regeneration gut.'];
+        ? patterns.slice(0, room)
+        : ['Alle Werte liegen im empfohlenen Bereich.'];
     return { headline: base, sentences: [...sentences, ...end], key: null };
   }
 
-  // The year always shows at least two of its patterns (4.10), the weight sentence included.
-  const room = period === 'year' ? 5 - Math.min(2, patterns.length + end.length) : 4;
-  const kept = blocks.filter((b, i) => i < 3 || b.keep === true).slice(0, Math.min(4, room));
+  const blockRoom = room - (period === 'year' ? Math.min(1, patterns.length) : 0);
+  // The first block names the headline; then the blocks that must be said, then the rest, in their order.
+  const indexed = blocks.map((b, i) => ({ b, i }));
+  const kept = [
+    ...indexed.slice(0, 1),
+    ...indexed.slice(1).filter((x) => x.b.keep === true),
+    ...indexed.slice(1).filter((x) => x.b.keep !== true),
+  ]
+    .slice(0, Math.max(1, blockRoom))
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.b);
   const [first] = kept;
-  const sentences = [...kept.map((b) => b.sentence), ...patterns].slice(0, max);
+  const sentences = [...kept.map((b) => b.sentence), ...patterns].slice(0, room);
   return { headline: first?.headline ?? '', sentences: [...sentences, ...end], key: first?.key ?? null };
 }
 
@@ -813,6 +835,21 @@ function buildFocus(input: FocusInput): Insights['focus'] {
  * Intensive days whose day before had carbs below the range for hard days (ACSM 2016: 6–10 g/kg; fuelling for
  * the next day happens the day before). The day before only needs to be counted, Gönnertage included.
  */
+/** Intensive days whose eve was tracked (the base of the eve count, D-234); 0 without weight. */
+function eveChecked(facts: DayFacts[], allDays: readonly HistoryDay[], kg: number | null): number {
+  if (kg === null) {
+    return 0;
+  }
+  const tracked = new Set(allDays.filter(counts).map((d) => d.date));
+  return facts.filter((f) => f.intensity === 'hard' && tracked.has(addDays(f.day.date, -1))).length;
+}
+
+/** The first sentence of a row's meaning, for the short form in "Das Wichtigste". */
+function firstSentence(text: string): string {
+  const end = text.indexOf('. ');
+  return end === -1 ? text : text.slice(0, end + 1);
+}
+
 function eveShortfalls(facts: DayFacts[], allDays: readonly HistoryDay[], kg: number | null): DayFacts[] {
   if (kg === null) {
     return [];
@@ -1004,7 +1041,8 @@ function monthPatterns(input: FocusInput): string[] {
   const sorted = [...weeks].sort((a, b) => a.missed / a.total - b.missed / b.total);
   const best = sorted[0];
   const worst = sorted[sorted.length - 1];
-  if (best === undefined || worst === undefined || worst.missed === 0 || best.w === worst.w) {
+  // Only worth a sentence from two missed sessions in a week (D-234).
+  if (best === undefined || worst === undefined || worst.missed < 2 || best.w === worst.w) {
     return [];
   }
   return [

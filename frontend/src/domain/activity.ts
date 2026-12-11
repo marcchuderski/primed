@@ -169,7 +169,7 @@ export function monthSentence(
   if (full.length >= 2) {
     const most = full.reduce((a, b) => (b.active > a.active ? b : a));
     const least = full.reduce((a, b) => (b.active < a.active ? b : a));
-    if (most.active > least.active) {
+    if (most.active - least.active >= MONTH_DIFF_MIN) {
       parts.push(
         `Am meisten war in KW ${weekNr(most.label)} los (${plural(most.active, 'Tag', 'Tage')}), in KW ${weekNr(least.label)} nur ${String(least.active)}.`,
       );
