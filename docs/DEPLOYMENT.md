@@ -15,6 +15,11 @@ Wird von Claude Code mit jedem Schritt präzisiert (Befehle, Dateilisten, Migrat
 7. In Plesk unter **Apache & nginx-Einstellungen** für die Subdomain: „Proxymodus“ **an**, „Intelligente Bearbeitung statischer Dateien“ **aus** und „Statische Dateien direkt durch nginx bedienen“ **aus** (beim ersten Deploy-Check bestätigt: mit der intelligenten Bearbeitung fehlten alle Sicherheits-Header) (sonst gelten die Header und Cache-Regeln aus `.htaccess` nicht für JS/CSS/Bilder/`sw.js`). Falls möglich `ServerTokens Prod` (sonst bleibt der `Server`-Header; unkritisch).
 8. Ersten User anlegen: `/opt/plesk/php/8.3/bin/php primed-app/bin/user-create.php --set-password` (Username `marcch`, Display-Name „Marc“, Passwort verdeckt eingeben); für den Betreiber zusätzlich `--owner-defaults` (persönliche Wochenvorlage). Bestehende User ohne Startdaten: `bin/user-seed.php`. Freunde: ohne `--set-password` → zufälliges Startpasswort wird einmalig angezeigt. Passwort zurücksetzen: `bin/user-password.php`.
 
+## Lokal (DDEV)
+
+- Demo-Konto für Aufnahmen und optische Prüfung: Benutzer `demo`, nur in der lokalen DDEV-Datenbank. Zugangsdaten stehen in `.env.local` im Projektordner (`PRIMED_DEMO_USER`, `PRIMED_DEMO_PASSWORD`, per `.gitignore` ausgeschlossen, nie committen). Aufnahmen: `set -a; source ../.env.local; set +a; npm run screens` in `frontend/` (D-210).
+- Passwort lokal ändern, ohne verdeckte Eingabe: `ddev exec -s web "cd api && php -r '\$a = require \"bin/cli-bootstrap.php\"; \$a->resetPassword(\"demo\", \"<passwort>\");'"`. Auf dem Server immer `bin/user-password.php` verwenden.
+
 ## Erster Deploy-Check (einmalig, vor der Freigabe an Freunde)
 
 1. Erstes Release nach „Jedes Release“ einspielen, alle Migrationen `001`–`017` in Reihenfolge.
