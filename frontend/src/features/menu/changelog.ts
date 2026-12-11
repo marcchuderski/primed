@@ -11,6 +11,15 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.6.0',
+    date: '2026-12-11',
+    changes: [
+      'Gerichte nach Gewicht: fertiges Gericht einmal wiegen, beim Essen die Gramm eintragen, „Rest“ nimmt alles Übrige',
+      'Gericht bearbeiten: einstellen, was noch übrig ist, auch wenn du etwas verschenkt hast',
+      'Gerichte im Überblick: Gesamtwerte und Werte pro Portion oder 100 g auf einen Blick',
+    ],
+  },
+  {
     version: '2.5.0',
     date: '2026-12-11',
     changes: [
