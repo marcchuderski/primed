@@ -46,7 +46,8 @@ export function ActivityCard({
   const s = activitySummary(list);
   // Month and year (12.26): calendar days up to yesterday, tracked and untracked. Every share uses the calendar
   // days as base, so activity, rest, Gönnertage and untracked add up to 100 % (D-240).
-  const cal = calendarSummary(dates, today, s.tracked);
+  // From the account start on (17.3): the first day the history returns for the period.
+  const cal = calendarSummary(dates, today, s.tracked, list[0]?.date ?? null);
   const share = (n: number) => sharePct(n, cal.calendar);
   const sentence =
     scope === 'week'

@@ -37,15 +37,18 @@ export function activitySummary(days: HistoryDay[]): ActivitySummary {
 }
 
 /**
- * Calendar days of a period up to yesterday, and how many of them were tracked (12.26, D-233). "Nicht erfasst" is
- * everything else up to yesterday: left out, no entries, or before the account existed.
+ * Calendar days of a period up to yesterday, and how many of them were tracked (12.26, D-233). They start with the
+ * account (17.3, D-248): `start` is the first day the history returns for the period (the API leaves out days
+ * before the account existed), null when it returns none. "Nicht erfasst" is everything else from there up to
+ * yesterday: left out or no entries.
  */
 export function calendarSummary(
   dates: readonly string[],
   today: string,
   tracked: number,
+  start: string | null,
 ): { calendar: number; tracked: number; untracked: number } {
-  const calendar = dates.filter((d) => d < today).length;
+  const calendar = start === null ? 0 : dates.filter((d) => d >= start && d < today).length;
   return { calendar, tracked, untracked: Math.max(0, calendar - tracked) };
 }
 

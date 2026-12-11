@@ -44,9 +44,28 @@ describe('activitySummary (D-225)', () => {
 
   it('counts calendar days up to yesterday and the untracked rest (12.26)', () => {
     const dates = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'];
-    expect(calendarSummary(dates, '2026-12-04', 2)).toEqual({ calendar: 3, tracked: 2, untracked: 1 });
+    expect(calendarSummary(dates, '2026-12-04', 2, '2026-12-01')).toEqual({
+      calendar: 3,
+      tracked: 2,
+      untracked: 1,
+    });
     // A finished period counts all its days.
-    expect(calendarSummary(dates, '2027-01-01', 5)).toEqual({ calendar: 5, tracked: 5, untracked: 0 });
+    expect(calendarSummary(dates, '2027-01-01', 5, '2026-12-01')).toEqual({
+      calendar: 5,
+      tracked: 5,
+      untracked: 0,
+    });
+  });
+
+  it('counts calendar days only from the account start on (17.3)', () => {
+    const dates = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'];
+    expect(calendarSummary(dates, '2027-01-01', 2, '2026-12-04')).toEqual({
+      calendar: 2,
+      tracked: 2,
+      untracked: 0,
+    });
+    // A period before the account existed has no calendar days.
+    expect(calendarSummary(dates, '2027-01-01', 0, null)).toEqual({ calendar: 0, tracked: 0, untracked: 0 });
   });
 
   it('shares and averages use the tracked days as base', () => {
