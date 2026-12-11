@@ -196,7 +196,11 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 12.23 | Fehler: Bilanzkarte zeigt „Ø Protein / 0“, weil `summarize` das Protein-Soll seit D-216 nicht mehr summiert | fertig |
 | 12.24 | Nacharbeit Tag wählen: Statusspalte nie leer, auch wenn ein Tag nicht geladen ist (D-223) | fertig |
 | 12.25 | „Das Wichtigste“ der Woche erst ab 4 erfassten Tagen, vorher ein Platzhalter („Trag weiter ein …“); Hinweis auf Gönnertag-Häufung erst ab 7 erfassten Tagen; Statistiken und Bilanz bleiben unverändert (D-230) | in Arbeit (umgesetzt, optisch noch nicht geprüft) |
-| 12.26 | Nacharbeit Aktivitätskarte Monat und Jahr: Fließtext „Anteil an …“ durch eine zweite Zeile aus Symbol, Label und Zahl ersetzen; oben Kalendertage, erfasst, nicht erfasst; darunter wie bisher Aktivität, Ruhe, Gönner; groß die absolute Zahl, rechts daneben deutlich kleiner der Anteil, unten bündig zur Zahl; `PersonRunning` optisch so groß wie die anderen Symbole | geplant (Fragen offen, BRIEFING §16 Punkt 15) |
+| 12.26 | Nacharbeit Aktivitätskarte Monat und Jahr: Fließtext „Anteil an …“ durch eine zweite Zeile aus Symbol, Label und Zahl ersetzen; oben Kalendertage, erfasst, nicht erfasst; darunter wie bisher Aktivität, Ruhe, Gönner; groß die absolute Zahl, rechts daneben deutlich kleiner der Anteil, unten bündig zur Zahl; `PersonRunning` optisch so groß wie die anderen Symbole; Kalendertage = Tage bis gestern; Anteil „erfasst“ und „nicht erfasst“ an den Kalendertagen, Aktivität, Ruhe, Gönner an den erfassten Tagen; Woche bleibt unverändert (D-233) | geplant |
+| 12.28 | „Das Wichtigste“ passend zum Zeitraum: Woche konkret (einzelne Tage erlaubt), Monat und Jahr nur Schnitte und Anzahl Tage, nie einzelne Tage; höchstens kurze Zusammenfassung, Details bleiben in den Akkordeons (D-234) | geplant |
+| 12.29 | Primed-Tag bei Ziel „aufbauen“: Tag unter Soll mit erreichtem Protein zählt als Primed-Tag (BRIEFING §16 Punkt 12, D-233) | geplant |
+| 12.30 | Tagesart-Chip auf Heute mit `PersonRunning` statt `Dumbbell` wie im Entwurf `heute2.html` (BRIEFING §16 Punkt 13, D-233) | geplant |
+| 12.31 | Woche: heute als Gönnertag oder nicht gezählt mit grauem Rahmen statt Füllstand (BRIEFING §16 Punkt 14, D-233) | geplant |
 | 12.27 | KI-Schätzung: Gewicht bei „Ich gebe an“ antippen und eintippen wie im Mengen-Sheet, nicht nur mit Plus und Minus (D-231) | in Arbeit (umgesetzt, optisch noch nicht geprüft) |
 
 ## Phase 13 – Ideen für Vorschläge (Version 2.4.0)
@@ -212,13 +216,13 @@ Ziel: die tatsächliche Energiebilanz realistisch abbilden, ohne dass einzelne A
 | 14.1 | Diagnose: Leseabfrage auf dem Server (größte NOVA-4-Quellen, kcal ohne NOVA-Gruppe, Abdeckung); Nutzer empfindet den Anteil als zu hoch | geplant |
 | 14.2 | Je nach Diagnose: E1 NOVA-Gruppe bei eigenen Produkten von Hand setzen (hebt Teil von D-190 auf), E2 „Woher kommt der Anteil?“ (größte NOVA-4-Quellen in der Karte); Grundlage bleibt der kcal-Anteil | geplant (Entscheidungen offen) |
 
-## Phase 15 – Gerichte: Portionen oder Teilmenge (Version offen)
+## Phase 15 – Gerichte: Portionen oder Teilmenge (nach Phase 14)
 
 | ID | Item | Status |
 |---|---|---|
 | 15.1 | Gericht wahlweise „portionieren“ (wie bisher) oder „Gesamtmasse“ (z. B. Nudelsalat: beim Eintragen die entnommene Menge in g angeben); statt der Portions-Kacheln ein Balken für den Rest; Wechsel auch nachträglich (Rest portionieren oder Rest als Teilmasse entnehmen). Entwurf, Datenmodell und Migration vorher abstimmen | geplant (Entwurf und Fragen offen) |
 
-## Phase 16 – Aufräumen (Version offen)
+## Phase 16 – Aufräumen (nach Phase 15)
 
 Ziel: weniger ist mehr. Bestehende Screens als Ganzes prüfen statt neue Teile anzuhängen; Code nur in freigegebenen Bereichen vereinfachen.
 
