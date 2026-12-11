@@ -694,69 +694,6 @@ button.dayHead {
   font-weight: 800;
 }
 
-/* Year bars */
-.bars {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.barCol {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.barUp,
-.barDown {
-  display: flex;
-  height: 70px;
-}
-
-.barUp {
-  align-items: flex-end;
-}
-
-.barDown {
-  align-items: flex-start;
-}
-
-.bar {
-  width: 100%;
-}
-
-.barUp .bar {
-  border-radius: 6px 6px 2px 2px;
-}
-
-.barDown .bar {
-  border-radius: 2px 2px 6px 6px;
-}
-
-.bar.ok {
-  background: var(--status-ok-solid);
-}
-
-.bar.low {
-  background: var(--status-low-solid);
-}
-
-.bar.high {
-  background: var(--status-high-solid);
-}
-
-.zero {
-  height: 1px;
-  background: var(--divider);
-}
-
-.barLabel {
-  margin-top: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-}
-
 .monthList {
   display: flex;
   flex-direction: column;

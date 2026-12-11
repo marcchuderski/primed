@@ -322,20 +322,16 @@ describe('HistoryScreen (6.2–6.4)', () => {
     // Tiles as absolute day counts (D-209): 3 of 4 counted days within the range (deficit counts as passt, D-224), 1 above.
     // Tiles of the draft (D-225, 12.18): Primed-Tage, the other fitting days, over target; no "zu wenig" tile
     // without the goal "aufbauen".
-    // The tiles sit in the balance card before the rated values, the bars stay on their own (12.33).
-    const chart = screen.getByRole('region', { name: 'Monate im Vergleich' });
     expect(card).toHaveTextContent('2Primed-Tage');
     expect(card).toHaveTextContent('1im Rahmen o. darunter');
     expect(card).toHaveTextContent('1über Soll');
     expect(card).not.toHaveTextContent('zu wenig');
-    expect(chart).not.toHaveTextContent('Primed-Tage');
     expect(card).not.toHaveTextContent('Ø Protein / 0'); // 12.23
     expect(card).not.toHaveTextContent(/\d+ % ✓ im Rahmen/);
     expect(within(card).getByRole('list', { name: 'Werte im Überblick' })).toBeInTheDocument(); // D-215
-    // No sentence about the months, the tiles and the bars say it (D-209).
+    // No sentence about the months, the tiles say it (D-209).
     expect(card).not.toHaveTextContent('Soll:');
-    expect(within(chart).getByRole('img', { name: 'Monatsbilanzen als Balken' })).toBeInTheDocument();
-    expect(card.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Monate im Vergleich' })).not.toBeInTheDocument();
     expect(screen.getByText('Oktober')).toBeInTheDocument();
     expect(screen.getByText(/3 \/ 4 passt/)).toBeInTheDocument();
   });

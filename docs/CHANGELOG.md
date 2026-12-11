@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 2.5.0 (in Arbeit)
+- Verlauf Jahr: Karte mit den Monatsbilanzen als Balken entfernt (D-245); `YearBars` und die zugehörigen Styles gelöscht.
+
 ## 2026-12-11 – Version 2.4.0: Aufräumen (Phase 16)
 - 16.2: Shakes aufgeräumt: ein Satz oben, Schalter ohne „an/aus“, Flüssigkeiten als Liste mit kcal je 400 ml und Häkchen, Schwellen in drei Gruppen (ab Protein offen, ab kcal offen, abends) mit kürzeren Labels, Erklärungen gesammelt am Ende (D-243).
 - 16.1: Körperdaten aufgeräumt nach Entwurf `einstellungen-aufraeumen`: keine Schalter mehr (leeres Feld = keine Angabe), drei Gruppen (Gewicht, Alltag ohne Training, Für den Grundumsatz), Größe und Geburtsjahr eintippbar wie das Gewicht, Startdatum als unterstrichener Text in der Zeile „Start“, kurze Segment-Labels, Erklärungen gesammelt am Ende (D-242).

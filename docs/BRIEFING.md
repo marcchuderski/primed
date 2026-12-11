@@ -225,7 +225,7 @@ Aus Gerichten und Bibliothek die Optionen wählen, die die offenen Werte (bis Ch
 
 **Energiebilanz (D-218, geplant für 2.3.0):** Neue bewertete Zeile in der Bilanzkarte (Entwurf `design/proposals/verlauf-zusammenfassung/bilanzkarte.html`, Variante A). Gegessen gegen geschätzten Verbrauch je Tag: Grundumsatz (Mifflin-St Jeor, Gewicht des Tages) × Alltag (überwiegend sitzend 1,4 · viel stehend/gehend 1,6 · körperlich schwer 1,8) + Training (Dauer × (MET − 1) × kg, MET 4/6/8 nach Intensität). Mit Gönnertagen, ohne nicht mitgezählte Tage. Ergebnis rechnerisch in kg (7.700 kcal/kg) und in % Körpergewicht pro Woche; Band nach Ziel-Richtung (abnehmen 0,5–1 %, aufbauen 0,25–0,5 %, halten ±0,25 %). Liegen zwei Gewichte ≥ 21 Tage auseinander und sind ≥ 70 % der Tage dazwischen erfasst, steht der Wert der Waage daneben. Ohne vollständige Körperdaten keine Zeile.
 
-**Jahr:** Bilanzkarte mit Durchschnittswerten und Kacheln in absoluten Tageszahlen, Monatsbilanzen als Balken über/unter der Nulllinie in eigener Karte, Liste der Monate mit Ø Protein und Tagen im Rahmen (D-209, D-211).
+**Jahr:** Bilanzkarte mit Durchschnittswerten und Kacheln in absoluten Tageszahlen, Liste der Monate mit Ø Protein und Tagen im Rahmen (D-209, D-211; Balkenkarte entfernt D-245).
 
 ## 12. Menü und Einstellungen
 

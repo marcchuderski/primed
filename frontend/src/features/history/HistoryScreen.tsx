@@ -29,7 +29,7 @@ import { ProcessingCard } from './ProcessingCard.tsx';
 import { summarizeProcessing } from '../../domain/processing.ts';
 import { MonthView } from './MonthView.tsx';
 import { StripeLegend, WeekView } from './WeekView.tsx';
-import { MonthList, YearBars } from './YearView.tsx';
+import { MonthList } from './YearView.tsx';
 import styles from './History.module.css';
 import { LoadError } from '../../components/LoadError/LoadError.tsx';
 
@@ -336,11 +336,6 @@ export function HistoryScreen({
             planned={planned}
             comparison={comparison}
           />
-          {view === 'year' && (
-            <section className={styles['card']} aria-label="Monate im Vergleich">
-              <YearBars year={year} months={months} tolerancePct={tolerance} gaining={gaining} />
-            </section>
-          )}
           {view === 'week' && (
             <WeekView
               dates={dateRange(range.from, range.to)}
