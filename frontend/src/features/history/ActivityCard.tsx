@@ -1,13 +1,12 @@
-import { CircleSlash2, Hamburger, Moon, PersonRunning } from 'lucide-react';
+import { Calendar, CalendarCheck, CircleSlash2, Hamburger, Moon, PersonRunning } from 'lucide-react';
 import { formatInt } from '../../domain/format.ts';
 import type { HistoryDay } from '../../domain/history.ts';
 import {
   activeByWeek,
   activitySummary,
+  calendarSummary,
   monthSentence,
   monthSeries,
-  perMonth,
-  perWeek,
   sharePct,
   weekSentence,
   yearSentence,
@@ -46,6 +45,9 @@ export function ActivityCard({
   });
   const s = activitySummary(list);
   const share = (n: number) => sharePct(n, s.tracked);
+  // Month and year (12.26): calendar days up to yesterday, tracked and untracked, shares of the calendar days.
+  const cal = calendarSummary(dates, today, s.tracked);
+  const calShare = (n: number) => sharePct(n, cal.calendar);
   const sentence =
     scope === 'week'
       ? weekSentence(s)
@@ -62,34 +64,44 @@ export function ActivityCard({
       {scope === 'week' && <WeekStrip dates={dates} days={days} today={today} planned={planned} />}
 
       <dl className={styles['figures']}>
+        {scope !== 'week' && (
+          <>
+            <Figure icon={<Calendar {...ICON} size={16} />} value={cal.calendar} label="Kalendertage" />
+            <Figure
+              icon={<CalendarCheck {...ICON} size={16} />}
+              value={cal.tracked}
+              pct={calShare(cal.tracked)}
+              label="Erfasst"
+            />
+            <Figure
+              icon={<CircleSlash2 {...ICON} />}
+              value={cal.untracked}
+              pct={calShare(cal.untracked)}
+              label="Nicht erfasst"
+            />
+          </>
+        )}
         <Figure
-          icon={<PersonRunning size={14} strokeWidth={2.2} aria-hidden="true" />}
+          icon={<PersonRunning {...ICON} size={18} />}
           value={s.active}
+          pct={scope === 'week' ? null : share(s.active)}
           label="Aktivitätstage"
         />
         <Figure
-          icon={<Moon size={14} strokeWidth={2.2} aria-hidden="true" />}
+          icon={<Moon {...ICON} />}
           value={s.rest}
-          label="Ruhetage"
+          pct={scope === 'week' ? null : share(s.rest)}
+          label={s.rest === 1 ? 'Ruhetag' : 'Ruhetage'}
         />
         <Figure
-          icon={<Hamburger size={14} strokeWidth={2.2} aria-hidden="true" />}
+          icon={<Hamburger {...ICON} />}
           value={s.flex}
+          pct={scope === 'week' ? null : share(s.flex)}
           label={s.flex === 1 ? 'Gönnertag' : 'Gönnertage'}
         />
       </dl>
 
-      {scope !== 'week' && s.tracked > 0 && (
-        <p className={styles['shares']}>
-          {`Anteil an ${formatInt(s.tracked)} erfassten Tagen: ${pct(share(s.active))} Aktivität, ${pct(share(s.rest))} Ruhe, ${pct(share(s.flex))} Gönner`}
-        </p>
-      )}
-      {scope === 'year' && s.tracked > 0 && (
-        <p className={styles['shares']}>
-          {`Ø ${fmt(perWeek(s.active, s.tracked))} Aktivitätstage pro Woche · Ø ${fmt(perWeek(s.rest, s.tracked))} Ruhetage pro Woche · Ø ${fmt(perMonth(s.flex, s.tracked))} Gönnertage pro Monat`}
-        </p>
-      )}
-      {s.notCounted > 0 && (
+      {scope === 'week' && s.notCounted > 0 && (
         <p className={styles['notCounted']}>{`${formatInt(s.notCounted)} nicht gezählt`}</p>
       )}
 
@@ -101,14 +113,31 @@ export function ActivityCard({
   );
 }
 
-function Figure({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
+// The glyphs differ in size inside their box; running figure and calendars are drawn larger to look equal.
+const ICON = { size: 14, strokeWidth: 2.2, 'aria-hidden': true } as const;
+
+/** Icon and label, then the count large and its share small beside it, on the number's baseline (12.26). */
+function Figure({
+  icon,
+  value,
+  pct = null,
+  label,
+}: {
+  icon: React.ReactNode;
+  value: number;
+  pct?: number | null;
+  label: string;
+}) {
   return (
     <div className={styles['figure']}>
       <dt className={styles['figureLabel']}>
         {icon}
         {label}
       </dt>
-      <dd className={styles['figureValue']}>{formatInt(value)}</dd>
+      <dd className={styles['figureValue']}>
+        {formatInt(value)}
+        {pct !== null && <span className={styles['figurePct']}>{`${String(pct)}\u00a0%`}</span>}
+      </dd>
     </div>
   );
 }
@@ -160,7 +189,7 @@ function WeekStrip({
             aria-label={label}
           >
             <span className={styles['cellIcon']} aria-hidden="true">
-              {kind === 'active' && <PersonRunning size={16} strokeWidth={2.2} />}
+              {kind === 'active' && <PersonRunning size={19} strokeWidth={2.2} />}
               {kind === 'rest' && <Moon size={16} strokeWidth={2.2} />}
               {kind === 'none' && !future && <CircleSlash2 size={16} strokeWidth={2.2} />}
               {flex && (
@@ -230,12 +259,4 @@ function MonthsBars({ days, year }: { days: HistoryDay[]; year: string }) {
       </div>
     </div>
   );
-}
-
-function pct(n: number | null): string {
-  return n === null ? '–' : `${formatInt(n)}\u00a0%`;
-}
-
-function fmt(n: number | null): string {
-  return n === null ? '–' : n.toFixed(1).replace('.', ',');
 }

@@ -34,7 +34,7 @@ export function FocusCard({ focus, activity }: { focus: Insights['focus']; activ
       {activity !== undefined && (
         <p className={styles['activity']}>
           <span>
-            <PersonRunning size={16} strokeWidth={2.2} aria-hidden="true" />
+            <PersonRunning size={18} strokeWidth={2.2} aria-hidden="true" />
             <b>{activity.active}</b> Aktivität
           </span>
           <span>

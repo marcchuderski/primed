@@ -3,6 +3,7 @@ import type { HistoryDay } from './history.ts';
 import {
   activitySummary,
   activeByWeek,
+  calendarSummary,
   compareMonths,
   comparisonShort,
   monthSentence,
@@ -40,6 +41,13 @@ describe('activitySummary (D-225)', () => {
       day('2026-12-06', { entryCount: 0 }),
     ]);
     expect(s).toEqual({ active: 1, rest: 1, flex: 1, tracked: 3, notCounted: 2 });
+  });
+
+  it('counts calendar days up to yesterday and the untracked rest (12.26)', () => {
+    const dates = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'];
+    expect(calendarSummary(dates, '2026-12-04', 2)).toEqual({ calendar: 3, tracked: 2, untracked: 1 });
+    // A finished period counts all its days.
+    expect(calendarSummary(dates, '2027-01-01', 5)).toEqual({ calendar: 5, tracked: 5, untracked: 0 });
   });
 
   it('shares and averages use the tracked days as base', () => {

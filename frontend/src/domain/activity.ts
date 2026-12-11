@@ -35,6 +35,19 @@ export function activitySummary(days: HistoryDay[]): ActivitySummary {
   return { active, rest, flex, tracked: active + rest + flex, notCounted };
 }
 
+/**
+ * Calendar days of a period up to yesterday, and how many of them were tracked (12.26, D-233). "Nicht erfasst" is
+ * everything else up to yesterday: left out, no entries, or before the account existed.
+ */
+export function calendarSummary(
+  dates: readonly string[],
+  today: string,
+  tracked: number,
+): { calendar: number; tracked: number; untracked: number } {
+  const calendar = dates.filter((d) => d < today).length;
+  return { calendar, tracked, untracked: Math.max(0, calendar - tracked) };
+}
+
 /** Share of the tracked days in percent, rounded; null without tracked days. */
 export function sharePct(part: number, tracked: number): number | null {
   return tracked > 0 ? Math.round((part / tracked) * 100) : null;
@@ -43,11 +56,6 @@ export function sharePct(part: number, tracked: number): number | null {
 /** Average per week over the tracked days (D-225): 7 × part ÷ tracked. Null without tracked days. */
 export function perWeek(part: number, tracked: number): number | null {
   return tracked > 0 ? (7 * part) / tracked : null;
-}
-
-/** Average per month over the tracked days: 30.4 × part ÷ tracked. */
-export function perMonth(part: number, tracked: number): number | null {
-  return tracked > 0 ? (30.4 * part) / tracked : null;
 }
 
 /** Activity days and tracked days per ISO week of a period, in date order (for the bars of Monat). */

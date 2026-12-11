@@ -83,8 +83,10 @@
 
 .figures {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  /* Columns as wide as their longest label, shared by both rows (12.26). */
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 14px 8px;
   margin: 0;
 }
 
@@ -97,18 +99,31 @@
 .figureLabel {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  height: 18px;
   font-size: 13px;
   color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.figureLabel svg {
+  flex-shrink: 0;
 }
 
 .figureValue {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   margin: 0;
   font: 800 28px/1.1 var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 
-.shares,
+.figurePct {
+  font: 500 13px var(--font-text);
+  color: var(--text-muted);
+}
+
 .notCounted {
   margin: 0;
   font-size: 13px;
