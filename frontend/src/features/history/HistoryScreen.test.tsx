@@ -344,5 +344,7 @@ describe('HistoryScreen (6.2–6.4)', () => {
     expect(screen.queryByRole('region', { name: 'Monate im Vergleich' })).not.toBeInTheDocument();
     expect(screen.getByText('Oktober')).toBeInTheDocument();
     expect(screen.getByText(/3 \/ 4 passt/)).toBeInTheDocument();
+    // No stripe legend under the month list (17.5).
+    expect(screen.queryByText('Gönnertag, nicht gezählt')).not.toBeInTheDocument();
   });
 });

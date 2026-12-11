@@ -360,8 +360,8 @@ export function HistoryScreen({
             />
           )}
           {view === 'year' && <MonthList months={months} />}
-          {/* The colour legend under the calendar and the year, as under the week days (D-225 draft). */}
-          {view !== 'week' && <StripeLegend gaining={gaining} />}
+          {/* The colour legend under the calendar, as under the week days (D-225 draft); not in the year (17.5). */}
+          {view === 'month' && <StripeLegend gaining={gaining} />}
           {/* Order of the approved draft (D-225): days or calendar, then processing. */}
           {settings?.processingEnabled !== false && (
             <ProcessingCard summary={processing} periodKey={key} sources={upfSources} />
