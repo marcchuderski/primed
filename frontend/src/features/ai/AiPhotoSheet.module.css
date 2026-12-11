@@ -96,7 +96,8 @@
   color: var(--text-muted);
 }
 
-.field input {
+/* Only the field's own input: the typed weight of the stepper keeps its own look (17.7). */
+.field > input {
   min-height: 48px;
   padding: 12px 14px;
   border: 1px solid var(--input-border);
